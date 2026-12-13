@@ -15,6 +15,7 @@ const DISCORD_INVITE_URL='https://discord.gg/6nHcaTSxsa';
 
 // 更新紀錄：新版本往陣列最前面加一筆即可（version / date / tag 可選 / items 條列）。
 const CHANGELOG=[
+ {version:'v2.0',date:'2026-12-14',tag:'五大交易平台',items:['新增 Eldorado.gg、PlayerAuctions、G2G、U7BUY、ZeusX 五大第三方交易平台價格查證（2026-12-14，刊登價），與原有來源取多來源中位數共識','Game Pass 價格加入五站實價校準：Dark Blade、2x Money、Fruit Notifier、RIVALS Energy／Heavy Duty 等以 Eldorado／G2G／PlayerAuctions 刊登中位數修正','toy code／禮品卡飾品新增 Eldorado／G2G／PlayerAuctions 查證品項','帳齡價值加入 G2G／Eldorado／ZeusX 老帳號刊登樣本交叉驗證','明細逐件標價格來源站名與查核日期；刊登價不等於成交價，異常灌水與盜號低價刊登已用中位數過濾']},
  {version:'v1.9',date:'2026-12-14',tag:'第三方市場價',items:['飾品大量查第三方市場價：Rolimons v3 即時（2,432 件）＋RBXInvest 即時單品查（最低轉售掛單）＋Adurite／GGWTB／eBay toy code 資料庫，有第三方價就用第三方價計入並標來源','Game Pass 大量查第三方價格：Blox Fruits 六件多來源（RB Blox／Stashly／PetMart／Itemku）中位數，其餘通行證依第三方代送行情共識（US$7.5/1,000 R$）推估並標示，帳號轉售實現率計入','明細逐件標價格來源與查核日期，檢測清單顯示第三方覆蓋率','掛單價與成交價差異註明；查不到第三方價誠實標推估，不編數字']},
  {version:'v1.8',date:'2026-12-14',tag:'即時查價',items:['Game Pass 改即時發現：直接抓帳號實際擁有的全部通行證，不再只查固定 10 遊戲，冷門遊戲與已下架通行證也會出現','飾品即時查價：官方售價即時查詢，查核時間標在明細','toy code／禮品卡／活動限定飾品改查第三方市場價（Rolimons／轉售 RAP），不用官方價；查不到誠實標示無第三方市場價並保守推估','明細逐件標價格來源：即時官方價／第三方市場價／推估','捐贈型通行證防灌水：自己建立的不計價、單一通行證計價封頂 10,000 R$ 並標示','帳齡價值改依第三方帳號市場行情校準（PlayerAuctions／GameBoost／MicroExchange 老帳號刊登價，2026-12-14 查核），2014 後無可靠分年數據者標示推估']},
  {version:'v1.7',date:'2026-12-13',tag:'教學新增',items:['首頁新增醒目的「公開道具欄」教學：電腦版與手機版逐步說明','道具欄未公開時，結果頁會跳出提醒並附教學連結，避免估價被低估','說明 Friends 不夠、必須選 Everyone，估完可再改回私人']},
@@ -371,8 +372,8 @@ function ageValue(created){
   const tier=y0<=2010?'2006-2010 老帳號':y0<=2013?'2011-2013':y0<=2015?'2014-2015':y0<=2017?'2016-2017':y0<=2019?'2018-2019':y0<=2021?'2020-2021':'2022 後';
   const verified=y0<=2013;
   const basis=verified
-    ?`第三方市場行情（PlayerAuctions／GameBoost／MicroExchange 老帳號刊登 US$5-15，2026-12-14 查核）`
-    :'無可靠分年成交數據，依老帳號行情遞減推估';
+    ?`第三方市場行情（G2G 2010/2011 空帳 US$11.20・Eldorado 2012 老帳中位 US$12・ZeusX 2009/2011 含資產帳 US$58-67・PlayerAuctions／GameBoost 老帳 US$5-15，2026-12-14 刊登價查核）`
+    :'無可靠分年成交數據，依五大交易平台老帳號刊登行情遞減推估（2026-12-14 查核）';
   return{valueR,tier,basis,verified,createdYear:y0};
 }
 function compute(data){
@@ -476,7 +477,7 @@ function checklist(data,v){
    ['收藏品全量',coll?.error?'檢測失敗':coll?.blocked?'無法檢測':'已檢測',coll?.blocked?'庫存未公開':(coll?.unique||0)+' 種 / '+(coll?.totalInstances||0)+' 件'],
    ['Rolimons 第三方價格',coll?.rolimons?'已檢測':'無法檢測',coll?.rolimons?`Rolimons 追蹤 ${coll.rolimons.covered}/${coll.unique} 種，其中 ${coll.rolimons.valueAssigned ?? '—'} 種有定價 value，其餘以 RAP 計`:(coll?.roliError||'無法取得')],
    ['公開庫存全分類',inv?.error?'檢測失敗':'已檢測',inv?inv.categories.filter(c=>c.status==='ok').length+'/'+inv.categories.length+' 分類成功，共 '+fmt(inv.totalItems)+' 件':''],
-   ['飾品逐件查價',inv?'已檢測':'檢測失敗',inv?`第三方市場價 ${inv.marketOk||0} 件（Rolimons／RBXInvest／Adurite 等）、即時官方價 ${inv.pricedOk} 件、推估 ${inv.estimateCount||0} 件，共覆蓋 ${inv.coveredCount??inv.pricedOk}/${inv.pricedTotal} 件（${String(inv.fetchedAt||'').slice(0,16).replace('T',' ')} 查核）`:''],
+   ['飾品逐件查價',inv?'已檢測':'檢測失敗',inv?`第三方市場價 ${inv.marketOk||0} 件（Rolimons／RBXInvest／Eldorado／G2G／PlayerAuctions／Adurite 等）、即時官方價 ${inv.pricedOk} 件、推估 ${inv.estimateCount||0} 件，共覆蓋 ${inv.coveredCount??inv.pricedOk}/${inv.pricedTotal} 件（${String(inv.fetchedAt||'').slice(0,16).replace('T',' ')} 查核）`:''],
    ['官方飾品計價',st(true),v.official.length+' 件'],
    ['UGC 飾品計價',st(true),v.ugc.length+' 件（封頂 '+fmt(params.ugcCap)+' R$）'],
    ['角色禮包檢查',bun?.error?'檢測失敗':'已檢測',bun?`檢查 ${bun.checked} 個，持有 ${bun.owned.length} 個`:''],
@@ -529,7 +530,7 @@ function renderResult(){
     <p class="small muted">第三方價格來源：Rolimons${data.collectibles?.rolimons?'（'+esc(data.collectibles.rolimons.fetchedAt)+'，追蹤 '+data.collectibles.rolimons.covered+'/'+v.coll.length+' 種、'+(data.collectibles.rolimons.valueAssigned ?? '—')+' 種有定價 value，未定價者依 Rolimons 慣例以 RAP 計價）':'（無法取得，改用 RAP）'}。計入 = value（或 RAP）× 數量 × ${params.collectibleRate}。</p>
     ${data.collectibles?.blocked?'<p class="err">庫存未公開，收藏品無法檢測。</p>':table(['圖','名稱','數量','RAP','Rolimons value','Demand','Trend','標記','計入 NT$'],v.coll.map(x=>`<tr><td>${thumbHtml(x)}</td><td>${esc(x.name)}${x.serials.length?`<div class="small muted">序號 ${x.serials.join(', ')}</div>`:''}</td><td>${x.qty}</td><td class="num">${fmt(x.rap)}</td><td class="num">${x.rolimons?.value?fmt(x.rolimons.value):(x.rolimons?'<span class="small muted">未定價・以 RAP 計</span>':'<span class="small muted">Rolimons 未追蹤・以 RAP 計</span>')}</td><td>${x.rolimons?demandTxt[x.rolimons.demand]||'—':'—'}</td><td>${x.rolimons?trendTxt[x.rolimons.trend]||'—':'—'}</td><td>${x.rolimons?.projected?'<span class="badge bad">Projected</span>':''}${x.rolimons?.hyped?'<span class="badge warn">Hyped</span>':''}${x.rolimons?.rare?'<span class="badge good">Rare</span>':''}</td><td class="num">${nt(x.contribR*params.rate)}</td></tr>`))}</div>`,
   '飾品':`<div class="card"><h3>飾品（官方 ${v.official.length} 件計入 ${nt(v.officialR*params.rate)}；UGC ${v.ugc.length} 件計入 ${nt(v.ugcR*params.rate)}）</h3>
-    <p class="small muted">有第三方市場價的官方飾品（含 toy code／禮品卡／活動限定）用第三方價×${params.collectibleRate} 計入，來源逐件標示（Rolimons／RBXInvest／Adurite／GGWTB／eBay，掛單價普遍高於成交價）；無第三方價的一般官方飾品維持即時售價×${params.officialRate}、下架再加 ${params.offSalePremium*100}% 溢價並標示。UGC：${params.ugcRate} 低折算、遞減、封頂 ${fmt(params.ugcCap)} R$。價格查核時間 ${esc(String(data.inventory?.fetchedAt||'').slice(0,16).replace('T',' '))}。已計入收藏品/禮包部件不重複計算（${v.invItems.filter(x=>x.status!=='counted').length} 件排除）。</p>
+    <p class="small muted">有第三方市場價的官方飾品（含 toy code／禮品卡／活動限定）用第三方價×${params.collectibleRate} 計入，來源逐件標示（Rolimons／RBXInvest／Eldorado.gg／G2G／PlayerAuctions／U7BUY／ZeusX／Adurite／GGWTB／eBay，2026-12-14 查核，刊登價普遍高於成交價）；無第三方價的一般官方飾品維持即時售價×${params.officialRate}、下架再加 ${params.offSalePremium*100}% 溢價並標示。UGC：${params.ugcRate} 低折算、遞減、封頂 ${fmt(params.ugcCap)} R$。價格查核時間 ${esc(String(data.inventory?.fetchedAt||'').slice(0,16).replace('T',' '))}。已計入收藏品/禮包部件不重複計算（${v.invItems.filter(x=>x.status!=='counted').length} 件排除）。</p>
     <div class="controls no-print"><input type="text" id="accSearch" placeholder="搜尋飾品" value="${esc(accSearch)}">
     <select id="accFilter"><option value="all">全部</option><option value="官方" ${accFilter==='官方'?'selected':''}>官方</option><option value="UGC" ${accFilter==='UGC'?'selected':''}>UGC</option></select>
     <select id="accSort"><option value="value">依計入價值</option><option value="price" ${accSort==='price'?'selected':''}>依售價</option></select>
@@ -541,7 +542,7 @@ function renderResult(){
     <p class="small muted">看市場價：Headless 25,000 R$、Korblox 8,500 R$（第三方市場價）×${params.bundleMarketRate}；其餘無市場價以原價×${params.bundleEstimateRate} 推估並標示。</p>
     ${table(['圖','名稱','原價 R$','市場價 R$','來源','計入 NT$'],v.bundles.map(b=>`<tr><td>${thumbHtml(b)}</td><td>${esc(b.name)}</td><td class="num">${fmt(b.price)}</td><td class="num">${b.market?fmt(b.market):'—'}</td><td class="small">${b.market?esc(b.marketSource):'<span class="badge warn">無市場價・推估</span>'}</td><td class="num">${nt(b.contribR*params.rate)}</td></tr>`))}</div>`,
   'Game Pass':`<div class="card"><h3>Game Pass（即時發現持有 ${v.gps.length} 個）</h3>
-    <p class="small muted">即時抓帳號實際擁有的全部通行證（不限固定 10 遊戲），大量對照第三方市場價：Blox Fruits 六件多來源中位數，其餘依第三方代送行情共識推估並標示，帳號轉售實現率計入；查不到的才用即時官方價×${params.gamepassRate}。捐贈型防灌水：自己建立的不計價、單一通行證以 ${fmt(data.gamepasses?.priceCap||10000)} R$ 封頂。查核時間 ${esc(String(data.gamepasses?.fetchedAt||'').slice(0,16).replace('T',' '))}。${data.gamepasses?.blocked?'庫存未公開，無法檢測。':''}</p>
+    <p class="small muted">即時抓帳號實際擁有的全部通行證（不限固定 10 遊戲），大量對照第三方市場價：Blox Fruits／RIVALS 熱門通行證以 Eldorado.gg／G2G／PlayerAuctions／U7BUY／ZeusX 等多來源刊登中位數計價，其餘依第三方代送行情共識推估並標示，帳號轉售實現率計入；查不到的才用即時官方價×${params.gamepassRate}。捐贈型防灌水：自己建立的不計價、單一通行證以 ${fmt(data.gamepasses?.priceCap||10000)} R$ 封頂。查核時間 ${esc(String(data.gamepasses?.fetchedAt||'').slice(0,16).replace('T',' '))}。${data.gamepasses?.blocked?'庫存未公開，無法檢測。':''}</p>
     ${table(['圖','遊戲／創作者','名稱','即時官方價 R$','價格來源／折算依據','計入 NT$'],v.gps.slice(0,500).map(x=>`<tr><td>${thumbHtml(x)}</td><td>${esc(x.game)}</td><td>${esc(x.name)}${x.isForSale?'':' <span class="badge warn">已下架</span>'}</td><td class="num">${fmt(x.price)}</td><td class="small">${esc(x.priceSource||'即時官方價')}；${esc(x.basis)}</td><td class="num">${nt(x.contribR*params.rate)}</td></tr>`))}
     <p class="small muted">固定 10 遊戲對照檢查數：${(data.gamepasses?.games||[]).map(g=>esc(g.game)+' '+g.checked).join('・')}。${v.gps.length>500?'明細僅顯示前 500 個，計價包含全部。':''}</p></div>`,
   '庫存':`<div class="card"><h3>公開庫存全分類（${data.inventory?.categories?.length||0} 類，共 ${fmt(data.inventory?.totalItems||0)} 件）</h3>
