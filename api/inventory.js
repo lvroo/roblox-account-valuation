@@ -1,5 +1,5 @@
 import { jfetch, send, rateLimited, assetThumbs, assetDetail, pool, rolimons, roliInfo, resaleRap, rbxInvestItem } from '../lib/roblox.mjs';
-import { toycodePrice, THIRDPARTY_CHECKED_AT } from '../lib/thirdparty-data.mjs';
+import { toycodePrice, isKnownPromo, THIRDPARTY_CHECKED_AT } from '../lib/thirdparty-data.mjs';
 // 49 valid inventory asset types (verified against inventory API 2026-12-13)
 export const TYPES = {2:'T恤',3:'音效',8:'帽子',9:'場景 Place',10:'模型',11:'上衣',12:'褲子',13:'貼圖 Decal',17:'頭部',18:'臉部',19:'裝備 Gear',24:'動畫',27:'軀幹',28:'右臂',29:'左臂',30:'左腿',31:'右腿',32:'套裝 Package',38:'插件',40:'MeshPart',41:'頭髮飾品',42:'臉部飾品',43:'頸部飾品',44:'肩部飾品',45:'正面飾品',46:'背部飾品',47:'腰部飾品',48:'攀爬動畫',49:'死亡動畫',50:'掉落動畫',51:'待機動畫',52:'跳躍動畫',53:'跑步動畫',54:'游泳動畫',55:'走路動畫',56:'姿勢動畫',61:'表情動作',62:'影片',64:'T恤配件',65:'襯衫配件',66:'褲子配件',67:'連身衣',68:'左鞋',69:'右鞋',70:'裙子',71:'毛衣',72:'短褲',76:'眉毛',77:'睫毛',78:'心情動畫',79:'動態頭部',88:'臉部動畫',89:'頭部配件',90:'身體配件'};
 // Types priced as accessories/clothing/body (others counted only)
@@ -48,8 +48,14 @@ export default async function handler(req, res) {
       const d = details[i] && !details[i].__error ? details[i] : null;
       const official = d?.creator?.name === 'Roblox';
       const promoText = PROMO_RE.test(`${d?.name || ''} ${d?.description || ''}`);
-      // 有正常售價的官方飾品維持官方價規則；只有無售價/免費且疑似兌換/贈送的才走第三方價
-      const promo = !!(official && !d?.forSale && (d?.price == null || d?.price === 0) && (d?.price == null || promoText) && ACCESSORY_TYPES.has(pricedIds.get(id)));
+      // 禮品卡/toy code/活動限定辨識（v2.1 修 Lost Diver's Helm 漏抓：官方價為
+      // 占位價 1 R$、非 null/0，舊邏輯誤判一般官方飾品）：已知品名名錄或
+      // 資料庫有第三方價者直接判定；無售價、免費、或占位價 ≤1 且描述含兌換/
+      // 禮品卡等字樣者判定（免費品須含關鍵字，避免禮包部件誤判）。
+      // 有正常售價的一般官方飾品維持官方價規則。
+      const knownPromo = isKnownPromo(d?.name) || !!toycodePrice(d?.name);
+      const promo = !!(official && ACCESSORY_TYPES.has(pricedIds.get(id)) &&
+        (knownPromo || (!d?.forSale && (d?.price == null || (d?.price <= 1 && promoText)))));
       return { id, d, official, promo };
     });
     // 第二輪：promo 飾品查第三方價（Rolimons value/RAP 優先，其次官方轉售 RAP）
@@ -58,11 +64,13 @@ export default async function handler(req, res) {
       const info = roli ? roliInfo(roli.items[String(x.id)]) : null;
       if (info && (info.value || info.rap)) return { marketPrice: info.value || info.rap, marketSource: info.value ? '第三方市場價（Rolimons value，即時）' : '第三方市場價（Rolimons RAP，即時）' };
       const tc = toycodePrice(x.d?.name);
-      if (tc) return { marketPrice: tc.marketPrice, marketSource: tc.source };
+      if (tc && !tc.estimate) return { marketPrice: tc.marketPrice, marketSource: tc.source };
       const rb = await rbxInvestItem(x.id).catch(() => null);
       if (rb && (rb.lowest || rb.rap)) return { marketPrice: rb.lowest || rb.rap, marketSource: `第三方市場價（RBXInvest ${rb.lowest ? '最低轉售掛單' : 'RAP'}，${rb.asOf || '即時'}）` };
       const rr = await resaleRap(x.id).catch(() => null);
       if (rr?.rap) return { marketPrice: rr.rap, marketSource: '官方轉售 RAP（即時）' };
+      // 已知禮品卡/toy code/活動品查無第三方價：保守推估（標已查來源，不用官方價）
+      if (tc?.estimate) return { marketPrice: null, marketSource: null, estimatePrice: tc.marketPrice, estimateSource: tc.source };
       return { marketPrice: null, marketSource: null };
     });
     const marketMap = new Map(needMarket.map((x, i) => [x.id, resale[i] && !resale[i].__error ? resale[i] : { marketPrice: null, marketSource: null }]));
@@ -71,19 +79,26 @@ export default async function handler(req, res) {
       const typeId = pricedIds.get(id);
       const info = roli ? roliInfo(roli.items[String(id)]) : null;
       let marketPrice = null, marketSource = null, estimatePrice = null, priceSource;
+      if (promo) promoCount++;
+      let estimateSource = null;
       if (d?.limited && info && (info.value || info.rap)) {
         marketPrice = info.value || info.rap;
         marketSource = info.value ? '第三方市場價（Rolimons value，即時）' : '第三方市場價（Rolimons RAP，即時）';
       } else if (marketMap.has(id)) {
-        if (promo) promoCount++;
         const m = marketMap.get(id) || {};
         marketPrice = m.marketPrice ?? null; marketSource = m.marketSource ?? null;
-        if (promo && !marketPrice) { estimatePrice = promoEstimate(typeId); if (estimatePrice > 0) estimateCount++; }
+        if (promo && !marketPrice) {
+          // 資料庫推估（已知品名，含免費品 0）優先，金額依類型校準；其餘用類型推估
+          estimatePrice = m.estimatePrice === 0 ? 0 : (promoEstimate(typeId) || m.estimatePrice || 0);
+          estimateSource = m.estimateSource || null;
+          if (estimatePrice > 0) estimateCount++;
+        }
       }
       if (marketPrice) marketOk++;
       if (d && d.price != null) pricedOk++;
       if (marketPrice) priceSource = marketSource;
-      else if (promo && estimatePrice > 0) priceSource = '無第三方市場價・保守推估（toy code／禮品卡／活動限定）';
+      else if (promo && estimatePrice > 0) priceSource = estimateSource ? estimateSource.replace(/推估 \d+ R\$/, `推估 ${estimatePrice} R$`) : '無第三方市場價・保守推估（toy code／禮品卡／活動限定）';
+      else if (promo && estimatePrice === 0) priceSource = estimateSource || '免費 promo code 品・不計價';
       else if (promo) priceSource = '無第三方市場價（toy code／禮品卡／活動限定）';
       else if (d?.price != null) priceSource = official ? '即時官方售價' : '即時官方售價（UGC）';
       else priceSource = '無價格資料';
@@ -99,7 +114,7 @@ export default async function handler(req, res) {
       categories: categories.map(c => ({ typeId: c.typeId, label: c.label, status: c.status, count: c.count })),
       totalItems: categories.reduce((s, c) => s + c.count, 0),
       items, pricedOk, pricedTotal: ids.length,
-      marketOk, estimateCount, promoCount, thirdPartyCheckedAt: THIRDPARTY_CHECKED_AT, thirdPartySources: 'Rolimons v3 即時（2,432 件 Limited）＋RBXInvest 即時單品查＋Eldorado.gg/G2G/PlayerAuctions/U7BUY/ZeusX 五大交易平台查證資料庫（2026-12-14 刊登價）＋Adurite/GGWTB/eBay toy code 資料庫',
+      marketOk, estimateCount, promoCount, thirdPartyCheckedAt: THIRDPARTY_CHECKED_AT, thirdPartySources: 'Rolimons v3 即時（2,432 件 Limited）＋RBXInvest 即時單品查＋Eldorado.gg/G2G/PlayerAuctions/U7BUY/ZeusX 五大交易平台＋Adurite/GGWTB/eBay/Eneba toy code・禮品卡資料庫（122 件第三方價＋265 件已知品名名錄，2026-12-14 刊登價）',
       coveredCount: items.filter(x => x.price != null || x.marketPrice || x.estimatePrice > 0).length,
       thumbCovered: items.filter(x => x.thumb).length,
       fetchedAt,
