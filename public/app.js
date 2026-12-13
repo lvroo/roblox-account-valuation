@@ -119,8 +119,11 @@ function compute(data){
   if(prof.previousNames.length>5)risks.push({label:'曾用名較多',pct:-5});
   const projVal=coll.filter(x=>x.rolimons?.projected).reduce((s,x)=>s+x.contribR,0);
   if(collR>0&&projVal/collR>0.3)risks.push({label:'Projected 收藏品占比高',pct:-5});
-  if(supplement.email==='unbound')risks.push({label:'信箱未綁定（補填）',pct:-15});
-  if(supplement.email==='bound')risks.push({label:'信箱已綁定（補填）',pct:0});
+  // 信箱狀態：未綁最值錢（買家可直接綁自己信箱）；可換綁次之；
+  // 已綁且不可換綁，原號主可用信箱找回，風險最高、折價最多。
+  if(supplement.email==='unbound')risks.push({label:'信箱未綁定，可綁買家信箱（補填）',pct:0});
+  if(supplement.email==='changeable')risks.push({label:'信箱可換綁（補填）',pct:-5});
+  if(supplement.email==='bound')risks.push({label:'信箱已綁定且不可換綁，原號主可找回（補填）',pct:-25});
   const riskPct=Math.max(-95,risks.reduce((s,r)=>s+r.pct,0));
   const supplementNT=(Number(supplement.robux)||0)*p.rate*0.8+(supplement.premium==='yes'?300:0)+supplement.manual.reduce((s,m)=>s+(Number(m.value)||0),0);
   const baseNT=totalR*p.rate;
@@ -234,7 +237,7 @@ function renderResult(){
     <h3>仍缺圖清單（${missingImgs.length} 件）</h3><p class="small muted">已查官方 thumbnails（150/420）與 Rolimons 備援仍無圖：${missingImgs.slice(0,60).map(esc).join('、')||'無'}${missingImgs.length>60?'…':''}</p></div>`,
   '補填・模型':`<div class="grid g2"><div class="card no-print"><h3>補填（公開資料查不到，即時重算）</h3>
     <label class="f">Robux 餘額</label><input type="number" id="supRobux" value="${supplement.robux}">
-    <label class="f">信箱綁定</label><select id="supEmail"><option value="unknown">未知</option><option value="bound" ${supplement.email==='bound'?'selected':''}>已綁定</option><option value="unbound" ${supplement.email==='unbound'?'selected':''}>未綁定（-15%）</option></select>
+    <label class="f">信箱綁定</label><select id="supEmail"><option value="unknown">未知（不調整）</option><option value="unbound" ${supplement.email==='unbound'?'selected':''}>未綁定，可綁買家信箱（不折價，價格最高）</option><option value="changeable" ${supplement.email==='changeable'?'selected':''}>可換綁，可換成買家信箱（-5%）</option><option value="bound" ${supplement.email==='bound'?'selected':''}>已綁定，不可換綁（-25%）</option></select>
     <label class="f">Premium</label><select id="supPremium"><option value="unknown">未知</option><option value="yes" ${supplement.premium==='yes'?'selected':''}>有</option><option value="no" ${supplement.premium==='no'?'selected':''}>無</option></select>
     <h4>遊戲內物品/角色/寵物（手動）</h4><p class="small muted">第三方價格表參考：<a href="https://bloxfruitsprices.com/" target="_blank" rel="noopener">Blox Fruits 價格</a>・<a href="https://www.rolimons.com/" target="_blank" rel="noopener">Rolimons</a></p>
     <div id="manualRows">${supplement.manual.map((m,i)=>`<div class="controls"><input type="text" data-mi="${i}" data-mf="name" value="${esc(m.name)}" placeholder="名稱"><input type="number" data-mi="${i}" data-mf="value" value="${m.value}" placeholder="NT$"></div>`).join('')}</div>
