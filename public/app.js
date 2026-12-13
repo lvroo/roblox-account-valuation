@@ -15,6 +15,7 @@ const DISCORD_INVITE_URL='https://discord.gg/6nHcaTSxsa';
 
 // 更新紀錄：新版本往陣列最前面加一筆即可（version / date / tag 可選 / items 條列）。
 const CHANGELOG=[
+ {version:'v1.7',date:'2026-12-13',tag:'教學新增',items:['首頁新增醒目的「公開道具欄」教學：電腦版與手機版逐步說明','道具欄未公開時，結果頁會跳出提醒並附教學連結，避免估價被低估','說明 Friends 不夠、必須選 Everyone，估完可再改回私人']},
  {version:'v1.6',date:'2026-12-13',tag:'驗證方式更新',items:['帳號驗證改用個人簡介驗證碼：輸入 username 取得驗證碼，貼到 Roblox 個人簡介即可完成驗證','所有人都能用，不需要密碼、不用授權，驗證完成後可移除簡介中的驗證碼','驗證後的雲端同步不變：快照、估價參數、補填設定與搜尋紀錄照常跨裝置同步，附詳細教學與自動偵測']},
  {version:'v1.5',date:'2026-12-13',tag:'新功能',items:['新增 Roblox 登入：透過 Roblox 官方 OAuth 授權，不收集密碼、不保存 token','登入後快照、估價參數與補填設定自動同步到雲端，換裝置也看得到','快照紀錄頁新增「我的搜尋紀錄」，可查看與清除自己估價過的帳號','新增隱私與使用條款頁，說明登入與雲端同步的資料處理方式']},
  {version:'v1.4',date:'2026-12-13',tag:'介面升級',items:['介面全面升級：深色專業儀表板風、置中標題與圓角搜尋列','分段式分頁膠囊與三張功能卡，結果頁、後台同步新設計','新增更新紀錄與 Discord 伺服器入口','淺色／深色／跟隨系統與手機版面逐頁打磨']},
@@ -531,8 +532,10 @@ function renderResult(){
     <div class="card"><h3>六種估價模型</h3>${table(['模型','估價'],Object.entries(v.models).map(([k,val])=>`<tr><td>${k}</td><td class="num">${nt(val)}</td></tr>`))}
     <h3>敏感度</h3><p class="small">匯率 ±20% 時合理價約 ${nt(v.marketNT*0.8)} – ${nt(v.marketNT*1.2)}（補填金額不隨匯率變動部分已包含，僅供參考）。</p></div></div>`,
   };
+  const invBlocked=data.collectibles?.blocked||prof.canViewInventory===false||(data.inventory?.categories||[]).some(c=>c.status==='blocked');
+  const invBanner=invBlocked?`<div class="invbanner"><b>⚠ 這個帳號的道具欄未公開，估價會被低估！</b><br>收藏品、飾品、角色禮包與 Game Pass 查不到，所以下面的價格不是完整價格。請先照教學把 Inventory visibility 改成 <b>Everyone（所有人）</b>，等約 1 分鐘後重新估價。<br><a href="#inventoryGuide">看公開道具欄教學（電腦版／手機版）</a></div>`:'';
   const tabNames=Object.keys(sections);
-  $('#result').innerHTML=`<div class="card fade">
+  $('#result').innerHTML=invBanner+`<div class="card fade">
     <div class="summaryHead">${prof.avatarFull||prof.headshot?`<img class="avatar" src="${esc(prof.avatarFull||prof.headshot)}" alt="">`:''}
     <div style="flex:1;min-width:240px"><h2 style="margin:0">${esc(u.name)} <span class="muted" style="font-size:16px">${esc(u.displayName)}</span></h2>
     <div class="muted small">帳齡 ${v.ageYears.toFixed(1)} 年・追蹤者 ${fmt(prof.counts.followers)}・信心分數 ${chk.score}/100</div>
