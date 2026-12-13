@@ -15,6 +15,7 @@ const DISCORD_INVITE_URL='https://discord.gg/6nHcaTSxsa';
 
 // 更新紀錄：新版本往陣列最前面加一筆即可（version / date / tag 可選 / items 條列）。
 const CHANGELOG=[
+ {version:'v1.6',date:'2026-12-13',tag:'驗證方式更新',items:['帳號驗證改用個人簡介驗證碼：輸入 username 取得驗證碼，貼到 Roblox 個人簡介即可完成驗證','所有人都能用，不需要密碼、不用授權，驗證完成後可移除簡介中的驗證碼','驗證後的雲端同步不變：快照、估價參數、補填設定與搜尋紀錄照常跨裝置同步，附詳細教學與自動偵測']},
  {version:'v1.5',date:'2026-12-13',tag:'新功能',items:['新增 Roblox 登入：透過 Roblox 官方 OAuth 授權，不收集密碼、不保存 token','登入後快照、估價參數與補填設定自動同步到雲端，換裝置也看得到','快照紀錄頁新增「我的搜尋紀錄」，可查看與清除自己估價過的帳號','新增隱私與使用條款頁，說明登入與雲端同步的資料處理方式']},
  {version:'v1.4',date:'2026-12-13',tag:'介面升級',items:['介面全面升級：深色專業儀表板風、置中標題與圓角搜尋列','分段式分頁膠囊與三張功能卡，結果頁、後台同步新設計','新增更新紀錄與 Discord 伺服器入口','淺色／深色／跟隨系統與手機版面逐頁打磨']},
  {version:'v1.3',date:'2026-12-13',tag:'估價修正',items:['信箱估價邏輯修正：未綁定不折價、價格最高','新增「可換綁」選項（-5%）','已綁定不可換綁改為 -25%（原號主可找回風險）']},
@@ -68,9 +69,9 @@ function plainUsername(raw){
   return /^[A-Za-z0-9_]{3,20}$/.test(s)?s:null;
 }
 
-// ---------- Roblox login + cloud sync ----------
-// Not logged in: everything stays in localStorage exactly as before.
-// Logged in: snapshots / params / supplement sync to Supabase via
+// ---------- Account verification (profile-description code) + cloud sync ----------
+// Not verified: everything stays in localStorage exactly as before.
+// Verified: snapshots / params / supplement sync to Supabase via
 // /api/user-data, and searches are listed under 我的搜尋紀錄.
 let authUser=null, authConfigured=false, myHistory=[];
 const syncTimers={};
@@ -161,28 +162,116 @@ async function pullCloud(){
 function renderAuth(){
   const el=$('#authArea');if(!el)return;
   if(authUser){
-    el.innerHTML=`<div class="authuser">${authUser.avatar?`<img src="${esc(authUser.avatar)}" alt="">`:''}<span class="aname">${esc(authUser.username)}</span><button class="logout" id="logoutBtn" type="button">登出</button></div>`;
+    el.innerHTML=`<div class="authuser">${authUser.avatar?`<img src="${esc(authUser.avatar)}" alt="">`:''}<span class="aname">${esc(authUser.username)}</span><span class="verified">已驗證</span><button class="logout" id="logoutBtn" type="button">登出</button></div>`;
     $('#logoutBtn').onclick=async()=>{
       try{await fetch('/api/auth/logout',{method:'POST'});}catch{}
       authUser=null;myHistory=[];renderAuth();renderHistory();
       setSyncStatus('已登出，快照與參數改存本機瀏覽器');
-      const note=$('#snapNote');if(note)note.textContent='快照存在你自己的瀏覽器（localStorage）。用 Roblox 登入後會自動同步到雲端，換裝置也看得到。';
+      const note=$('#snapNote');if(note)note.textContent='快照存在你自己的瀏覽器（localStorage）。驗證你的 Roblox 帳號後會自動同步到雲端，換裝置也看得到。';
     };
-    const note=$('#snapNote');if(note)note.textContent='已登入 '+authUser.username+'，快照會自動同步到雲端，換裝置登入同一個 Roblox 帳號即可看到。';
+    const note=$('#snapNote');if(note)note.textContent='已驗證 '+authUser.username+'，快照會自動同步到雲端，換裝置驗證同一個 Roblox 帳號即可看到。';
   }else if(authConfigured){
-    el.innerHTML=`<button class="authbtn" id="loginBtn" type="button"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.4 3.6-5.2 7-5.2s6.2 1.8 7 5.2"/></svg>用 Roblox 登入</button>`;
-    $('#loginBtn').onclick=()=>{location.href='/api/auth/login';};
+    el.innerHTML=`<button class="authbtn" id="loginBtn" type="button"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4.5"/></svg>驗證我的帳號</button>`;
+    $('#loginBtn').onclick=openVerify;
   }else{
-    el.innerHTML=`<button class="authbtn" type="button" disabled title="站長尚未完成 Roblox 登入設定">登入功能設定中</button>`;
+    el.innerHTML=`<button class="authbtn" type="button" disabled title="站長尚未完成驗證功能設定">驗證功能設定中</button>`;
   }
 }
+// Outfit-name verification modal: username -> code -> save outfit named
+// with the code -> auto-poll /api/verify/check every 5s until success/expiry.
+let verifyBusy=false, verifyPollTimer=null, verifyTickTimer=null, verifyDeadline=0, verifyStartedAt=0, verifyDone=false;
+function verifyMsg(kind,text){
+  const err=$('#verifyError'),ok=$('#verifyOk');
+  if(err){err.hidden=kind!=='error';err.textContent=kind==='error'?text:'';}
+  if(ok){ok.hidden=kind!=='ok';ok.textContent=kind==='ok'?text:'';}
+}
+function stopVerifyTimers(){clearInterval(verifyPollTimer);clearInterval(verifyTickTimer);verifyPollTimer=verifyTickTimer=null;}
+function openVerify(){
+  const m=$('#verifyModal');if(!m)return;
+  stopVerifyTimers();verifyDone=false;
+  $('#verifyStep1').hidden=false;$('#verifyCodeArea').hidden=true;$('#verifyStep2').hidden=true;verifyMsg('','');
+  m.classList.add('open');
+  setTimeout(()=>$('#verifyUsername')?.focus(),50);
+}
+function closeVerify(){stopVerifyTimers();$('#verifyModal')?.classList.remove('open');}
+function verifyTick(){
+  const left=Math.max(0,Math.round((verifyDeadline-Date.now())/1000));
+  const mm=String(Math.floor(left/60)),ss=String(left%60).padStart(2,'0');
+  const cd=$('#verifyCountdown');if(cd)cd.textContent='（剩餘 '+mm+':'+ss+'）';
+  const waited=Math.round((Date.now()-verifyStartedAt)/1000);
+  const dt=$('#verifyDetectText');
+  if(dt&&!verifyDone)dt.textContent='自動偵測中…存好 outfit 後不用按任何按鈕，本站每 5 秒檢查一次（已等待 '+waited+' 秒）。';
+  if(left<=0&&!verifyDone){verifyDone=true;stopVerifyTimers();
+    if(dt)dt.textContent='驗證碼已過期。';
+    const d=$('#verifyDetect');if(d)d.querySelector('.vspin')?.remove();
+    verifyMsg('error','驗證碼已過期（10 分鐘），請按「換一個帳號」重新取得一組新的，再存一次 outfit。');}
+}
+async function verifyPoll(manual){
+  if(verifyDone)return;
+  try{
+    const r=await fetch('/api/verify/check',{method:'POST'});
+    const j=await r.json().catch(()=>({}));
+    if(r.ok&&j.user){
+      verifyDone=true;stopVerifyTimers();
+      authUser=j.user;authConfigured=true;
+      verifyMsg('ok','驗證成功，歡迎 '+authUser.username+'！那個 outfit 現在可以刪掉了。');
+      renderAuth();pullCloud();
+      setTimeout(closeVerify,1600);return;
+    }
+    if(j.code==='expired'||j.code==='invalid'||j.code==='not_started'){
+      verifyDone=true;stopVerifyTimers();
+      verifyMsg('error',j.error||'驗證碼已失效，請重新取得。');return;
+    }
+    if(manual)verifyMsg('error','還沒偵測到驗證碼。請確認 outfit 名稱整組正確（包含 VC-）、存的是同一個帳號，自動偵測會繼續，不用一直按。');
+  }catch{ if(manual)verifyMsg('error','連不上伺服器，自動偵測會繼續重試，請稍等。'); }
+}
+async function verifyStart(){
+  if(verifyBusy)return;
+  const username=($('#verifyUsername').value||'').trim().replace(/^@/,'');
+  if(!/^[A-Za-z0-9_]{3,20}$/.test(username)){verifyMsg('error','username 格式不正確（3–20 字，英數字與底線）。');return;}
+  verifyBusy=true;const btn=$('#verifyStartBtn');btn.disabled=true;btn.textContent='查詢帳號中…';verifyMsg('','');
+  try{
+    const r=await fetch('/api/verify/start',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({username})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(j.error||('HTTP '+r.status));
+    $('#verifyCodeText').textContent=j.code;
+    $('#verifyWho').textContent=j.username;
+    $('#verifyStep1').hidden=true;$('#verifyCodeArea').hidden=false;$('#verifyStep2').hidden=false;
+    verifyDone=false;verifyStartedAt=Date.now();
+    verifyDeadline=Date.now()+((j.expiresInSeconds||600)*1000);
+    stopVerifyTimers();verifyTick();
+    verifyTickTimer=setInterval(verifyTick,1000);
+    verifyPollTimer=setInterval(()=>verifyPoll(false),5000);
+  }catch(e){verifyMsg('error',e.message||'取得驗證碼失敗，請稍後再試。');}
+  finally{verifyBusy=false;btn.disabled=false;btn.textContent='取得驗證碼';}
+}
+(function initVerifyModal(){
+  const m=$('#verifyModal');if(!m)return;
+  $('#verifyStartBtn').onclick=verifyStart;
+  $('#verifyCheckBtn').onclick=()=>verifyPoll(true);
+  $('#verifyCancel1').onclick=closeVerify;
+  $('#verifyCloseBtn').onclick=closeVerify;
+  $('#verifyRestartBtn').onclick=openVerify;
+  $('#verifyUsername').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();verifyStart();}});
+  $('#verifyCopyBtn').onclick=async()=>{
+    const code=$('#verifyCodeText').textContent;
+    try{await navigator.clipboard.writeText(code);verifyMsg('ok','驗證碼已複製。去 Roblox 存 outfit，名稱整組貼上，不要加其他字。');}
+    catch{verifyMsg('error','自動複製失敗，請手動複製驗證碼：'+code);}
+  };
+  const tabPc=$('#vTabPc'),tabMo=$('#vTabMobile');
+  const setTab=mobile=>{tabPc.classList.toggle('on',!mobile);tabMo.classList.toggle('on',mobile);
+    $('#vGuidePc').hidden=mobile;$('#vGuideMobile').hidden=!mobile;};
+  tabPc.onclick=()=>setTab(false);tabMo.onclick=()=>setTab(true);
+  if(/Android|iPhone|iPad/i.test(navigator.userAgent))setTab(true);
+  m.addEventListener('click',e=>{if(e.target===m)closeVerify();});
+})();
 function loginNotice(){
   const q=new URLSearchParams(location.search).get('login');
   if(!q)return;
   const msgs={
-    ok:'已用 Roblox 登入，快照、參數與搜尋紀錄開始同步到雲端。',
-    error:'Roblox 登入沒有完成，請再試一次；如果一直失敗，可能是站長的登入設定尚未完成。',
-    unconfigured:'登入功能設定中，站長完成設定後即可使用；估價功能不受影響。',
+    ok:'帳號驗證完成，快照、參數與搜尋紀錄開始同步到雲端。',
+    error:'帳號驗證沒有完成，請按頁首「驗證我的帳號」再試一次。',
+    unconfigured:'驗證功能設定中，站長完成設定後即可使用；估價功能不受影響。',
   };
   const el=$('#loginNotice');
   if(el&&msgs[q])el.innerHTML=`<div class="loginnotice">${esc(msgs[q])}</div>`;
@@ -204,8 +293,8 @@ function renderHistory(){
   const el=$('#historyList');if(!el)return;
   const note=$('#historyNote');
   if(!authUser){
-    if(note)note.textContent='用 Roblox 登入後，你估價過的帳號會記錄在這裡。';
-    el.innerHTML='<p class="muted" style="text-align:center;padding:20px 0">尚未登入。</p>';
+    if(note)note.textContent='驗證你的 Roblox 帳號後，你估價過的帳號會記錄在這裡。';
+    el.innerHTML='<p class="muted" style="text-align:center;padding:20px 0">尚未驗證帳號。按頁首「驗證我的帳號」，把驗證碼存成 outfit 名稱即可完成，不用密碼。</p>';
     return;
   }
   if(note)note.textContent=authUser.username+' 估價過的帳號（最近 100 筆）。';
@@ -432,7 +521,7 @@ function renderResult(){
   '檢測清單':`<div class="card"><h3>完整檢測清單（${chk.rows.length} 項，信心分數 ${chk.score}/100）</h3>
     ${table(['項目','狀態','說明'],chk.rows.map(r=>`<tr><td>${esc(r[0])}</td><td><span class="badge ${r[1]==='已檢測'?'good':r[1]==='無法檢測'||r[1]==='檢測失敗'?'bad':'warn'}">${r[1]}</span></td><td class="small">${esc(r[2])}</td></tr>`))}
     <h3>仍缺圖清單（${missingImgs.length} 件）</h3><p class="small muted">已查官方 thumbnails（150/420）與 Rolimons 備援仍無圖：${missingImgs.slice(0,60).map(esc).join('、')||'無'}${missingImgs.length>60?'…':''}</p></div>`,
-  '補填・模型':`<div class="grid g2"><div class="card no-print"><h3>補填（公開資料查不到，即時重算）</h3><p class="small muted">補填設定會保留在本機，登入後同步到雲端；換一個帳號估價前請確認內容是否適用。</p>
+  '補填・模型':`<div class="grid g2"><div class="card no-print"><h3>補填（公開資料查不到，即時重算）</h3><p class="small muted">補填設定會保留在本機，驗證帳號後同步到雲端；換一個帳號估價前請確認內容是否適用。</p>
     <label class="f">Robux 餘額</label><input type="number" id="supRobux" value="${supplement.robux}">
     <label class="f">信箱綁定</label><select id="supEmail"><option value="unknown">未知（不調整）</option><option value="unbound" ${supplement.email==='unbound'?'selected':''}>未綁定，可綁買家信箱（不折價，價格最高）</option><option value="changeable" ${supplement.email==='changeable'?'selected':''}>可換綁，可換成買家信箱（-5%）</option><option value="bound" ${supplement.email==='bound'?'selected':''}>已綁定，不可換綁（-25%）</option></select>
     <label class="f">Premium</label><select id="supPremium"><option value="unknown">未知</option><option value="yes" ${supplement.premium==='yes'?'selected':''}>有</option><option value="no" ${supplement.premium==='no'?'selected':''}>無</option></select>
