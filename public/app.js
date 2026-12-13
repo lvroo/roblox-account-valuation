@@ -24,6 +24,18 @@ $('#paramReset').onclick=()=>{params={...DEFAULT_PARAMS};localStorage.removeItem
 
 async function api(path){const r=await fetch(path);const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('HTTP '+r.status));return j;}
 
+// Search records: fire-and-forget; never blocks or breaks the valuation.
+function logSearch(username,estimateTwd,mode,success){
+  try{
+    fetch('/api/log-search',{method:'POST',headers:{'content-type':'application/json'},keepalive:true,
+      body:JSON.stringify({username,estimateTwd,mode,success})}).catch(()=>{});
+  }catch{}
+}
+function plainUsername(raw){
+  const s=String(raw||'').trim().replace(/^@/,'');
+  return /^[A-Za-z0-9_]{3,20}$/.test(s)?s:null;
+}
+
 async function fetchAll(username,onStep){
   const steps={profile:'基本資料',collectibles:'收藏品',inventory:'庫存飾品',bundles:'角色禮包',gamepasses:'Game Pass'};
   const state={};const draw=()=>onStep&&onStep(steps,state);draw();
@@ -299,7 +311,10 @@ $('#searchForm').onsubmit=async e=>{
       $('#progress').innerHTML=`<div class="card"><div class="bar"><i style="width:${done/5*100}%"></i></div><div class="progress" style="margin-top:12px">${Object.entries(steps).map(([k,label])=>`<div class="pstep">${state[k]==='done'?'✓':state[k]==='fail'?'✕':state[k]==='run'?'<span class="spin"></span>':'…'} ${label}</div>`).join('')}</div></div>`;
     });
     $('#progress').innerHTML='';renderResult();
-  }catch(err){$('#progress').innerHTML=`<div class="card"><p class="err">${esc(err.message)}</p><p class="muted small">請確認 username 正確，或稍後再試。</p></div>`;}
+    try{logSearch(current.profile.user.name,Math.round(compute(current).marketNT),'single',true);}catch{}
+  }catch(err){
+    const plain=plainUsername(username);if(plain)logSearch(plain,null,'single',false);
+    $('#progress').innerHTML=`<div class="card"><p class="err">${esc(err.message)}</p><p class="muted small">請確認 username 正確，或稍後再試。</p></div>`;}
   $('#goBtn').disabled=false;
 };
 
@@ -311,8 +326,10 @@ $('#batchGo').onclick=async()=>{
   $('#batchGo').disabled=true;batchRows=[];
   for(let i=0;i<names.length;i++){
     $('#batchProgress').textContent=`估價中 ${i+1}/${names.length}：${names[i]}`;
-    try{const d=await fetchAll(names[i]);const v=compute(d);batchRows.push({username:d.profile.user.name,marketNT:Math.round(v.marketNT),rap:Math.round(v.rapTotal),coll:d.collectibles?.unique||0,error:''});}
-    catch(e){batchRows.push({username:names[i],marketNT:0,rap:0,coll:0,error:e.message});}
+    try{const d=await fetchAll(names[i]);const v=compute(d);batchRows.push({username:d.profile.user.name,marketNT:Math.round(v.marketNT),rap:Math.round(v.rapTotal),coll:d.collectibles?.unique||0,error:''});
+      logSearch(d.profile.user.name,Math.round(v.marketNT),'batch',true);}
+    catch(e){batchRows.push({username:names[i],marketNT:0,rap:0,coll:0,error:e.message});
+      const plain=plainUsername(names[i]);if(plain)logSearch(plain,null,'batch',false);}
     renderBatch();
   }
   $('#batchProgress').textContent='完成';$('#batchGo').disabled=false;$('#batchCsv').disabled=false;

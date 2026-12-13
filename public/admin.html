@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>搜尋紀錄後台｜Roblox 帳號一鍵估價</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#173f5f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23173f5f'/%3E%3Ctext x='50' y='68' font-size='56' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3ER%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#f4f2ee;--surface:#fff;--surface2:#faf8f4;--text:#1d2733;--muted:#66727f;--border:#e2ddd2;--accent:#173f5f;--accent2:#20639b;--bad:#b3402e;--shadow:0 10px 30px rgba(29,39,51,.08);--radius:16px}
+html[data-theme=dark]{--bg:#11161c;--surface:#1a222c;--surface2:#151d26;--text:#e8edf2;--muted:#9aa7b4;--border:#2b3744;--accent:#7db3dd;--accent2:#a8cbe8;--bad:#e07a63;--shadow:0 10px 30px rgba(0,0,0,.35)}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+a{color:var(--accent2)}button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:20px 16px 64px}
+header.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0 18px}
+.logo{font-weight:800;font-size:20px}.logo span{color:var(--accent2)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:14px 0}
+input[type=text],input[type=password],input[type=date]{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:11px 14px;width:100%}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:12px;padding:11px 18px;font-weight:700;cursor:pointer;white-space:nowrap}
+html[data-theme=dark] .btn{color:#0e1620}.btn:disabled{opacity:.5;cursor:wait}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--border)}.btn.small{padding:7px 12px;font-size:14px}
+.grid{display:grid;gap:12px}.g4{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.stat b{font-size:30px;font-variant-numeric:tabular-nums}.muted{color:var(--muted)}.small{font-size:13px}.err{color:var(--bad);font-weight:650}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.controls>*{flex:1;min-width:150px}.controls .btn{flex:0}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px;border-bottom:1px solid var(--border);text-align:left;vertical-align:middle}
+th{color:var(--muted);position:sticky;top:0;background:var(--surface)}
+.tblwrap{max-height:620px;overflow:auto;border:1px solid var(--border);border-radius:12px}
+.num{font-variant-numeric:tabular-nums;text-align:right}
+.badge{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;border:1px solid var(--border);background:var(--surface2);white-space:nowrap;margin:2px 0}
+.pager{display:flex;gap:8px;align-items:center;justify-content:center;margin:14px 0;flex-wrap:wrap}
+ol{padding-left:22px}code{background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:1px 6px}
+@media(max-width:640px){.card{padding:16px}th,td{padding:7px 5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div class="logo">搜尋紀錄<span>後台</span></div>
+<div><a href="/" class="small">回估價網站</a>
+<select id="themeSel" style="width:auto;padding:8px 10px;margin-left:10px"><option value="system">跟隨系統</option><option value="light">淺色</option><option value="dark">深色</option></select></div></header>
+
+<div id="setupBox" class="card" hidden>
+  <h2>尚未設定搜尋紀錄</h2>
+  <p id="setupDetail" class="muted"></p>
+  <p>請照 <a href="https://github.com/lvroo/roblox-account-valuation/blob/main/README-RECORDS.md" target="_blank" rel="noopener">README-RECORDS.md 設定教學</a> 完成：</p>
+  <ol>
+    <li>註冊 Supabase 並建立專案，在 SQL Editor 執行教學裡的建表 SQL</li>
+    <li>複製 Project URL 與 <code>service_role</code> key</li>
+    <li>在 Vercel 專案 Settings → Environment Variables 加入 <code>SUPABASE_URL</code>、<code>SUPABASE_SERVICE_ROLE_KEY</code>、<code>ADMIN_PASSWORD</code></li>
+    <li>上傳更新檔到 GitHub，或在 Vercel 按 Redeploy，部署完成後重新整理這一頁</li>
+  </ol>
+  <p class="small muted">未設定完成前，估價網站照常運作，只是不會記錄搜尋。</p>
+</div>
+
+<div id="loginBox" class="card" hidden style="max-width:440px;margin:40px auto">
+  <h2>管理員登入</h2>
+  <p class="muted small">密碼是你設定在 Vercel 環境變數 <code>ADMIN_PASSWORD</code> 的值，只會送到本站後端驗證。</p>
+  <form id="loginForm">
+    <input type="password" id="pw" placeholder="管理員密碼" autocomplete="current-password" required>
+    <div class="controls"><button class="btn" type="submit" style="flex:1">登入查看紀錄</button></div>
+    <p id="loginErr" class="err small"></p>
+  </form>
+</div>
+
+<div id="dash" hidden>
+  <div class="grid g4">
+    <div class="card stat"><div class="muted small">今日搜尋</div><b id="stToday">—</b></div>
+    <div class="card stat"><div class="muted small">總搜尋數</div><b id="stTotal">—</b></div>
+    <div class="card stat"><div class="muted small">不重複被查 username</div><b id="stUnique">—</b></div>
+    <div class="card stat"><div class="muted small">目前篩選結果</div><b id="stFiltered">—</b></div>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">熱門被查 Top 10</h3>
+    <div id="topList" class="small muted">—</div>
+  </div>
+  <div class="card">
+    <div class="controls">
+      <input type="text" id="q" placeholder="搜尋 username 關鍵字">
+      <input type="date" id="from" title="起始日期">
+      <input type="date" id="to" title="結束日期">
+      <button class="btn" id="searchBtn">篩選</button>
+      <button class="btn ghost" id="csvBtn">匯出 CSV</button>
+      <button class="btn ghost" id="logoutBtn">登出</button>
+    </div>
+    <p id="dashErr" class="err small"></p>
+    <div class="tblwrap"><table>
+      <thead><tr><th>時間</th><th>被查 username</th><th class="num">估價 NT$</th><th>模式</th><th>結果</th><th>國家</th><th>裝置</th><th>瀏覽器</th><th>來源</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+    <div class="pager">
+      <button class="btn ghost small" id="prevBtn">上一頁</button>
+      <span id="pageInfo" class="small muted"></span>
+      <button class="btn ghost small" id="nextBtn">下一頁</button>
+    </div>
+    <p class="small muted">時間為台灣時間。IP 只存雜湊值，不存完整位址。紀錄刪除與保留方式見 README-RECORDS.md。</p>
+  </div>
+</div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n||0).toLocaleString('zh-TW');
+const themeSel=$('#themeSel');
+function applyTheme(){const v=localStorage.getItem('rv_theme')||'system';themeSel.value=v;
+  document.documentElement.dataset.theme=v==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):v;}
+themeSel.onchange=()=>{localStorage.setItem('rv_theme',themeSel.value);applyTheme();};
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',applyTheme);applyTheme();
+
+let pw=sessionStorage.getItem('rv_admin_pw')||'';
+let page=1;const pageSize=25;let totalPages=1;
+
+function filters(){const p=new URLSearchParams();
+  const q=$('#q').value.trim();if(q)p.set('q',q);
+  if($('#from').value)p.set('from',$('#from').value);
+  if($('#to').value)p.set('to',$('#to').value);
+  return p;}
+async function apiFetch(params){
+  const r=await fetch('/api/admin-records?'+params.toString(),{headers:{'x-admin-password':pw}});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw Object.assign(new Error(j.error||('HTTP '+r.status)),{status:r.status});
+  return j;}
+function fmtTime(iso){try{return new Date(iso).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false});}catch{return iso;}}
+async function load(){
+  const p=filters();p.set('page',page);p.set('pageSize',pageSize);
+  const d=await apiFetch(p);
+  $('#stToday').textContent=fmt(d.stats.today);
+  $('#stTotal').textContent=fmt(d.stats.totalAll)+(d.stats.statsCapped?'+':'');
+  $('#stUnique').textContent=fmt(d.stats.uniqueUsernames);
+  $('#stFiltered').textContent=fmt(d.total);
+  $('#topList').innerHTML=d.stats.top.length
+    ? d.stats.top.map((t,i)=>`<span class="badge">${i+1}. ${esc(t.username)} × ${fmt(t.count)}</span>`).join(' ')
+    : '尚無紀錄';
+  $('#rows').innerHTML=d.records.length?d.records.map(r=>`<tr>
+    <td class="small">${esc(fmtTime(r.created_at))}</td>
+    <td><b>${esc(r.username)}</b></td>
+    <td class="num">${r.estimate_twd==null?'—':fmt(r.estimate_twd)}</td>
+    <td>${r.mode==='batch'?'批次':'單一'}</td>
+    <td>${r.success?'成功':'<span class="err">失敗</span>'}</td>
+    <td>${esc(r.country||'—')}</td><td class="small">${esc(r.device||'—')}</td>
+    <td class="small">${esc(r.browser||'—')}</td><td class="small">${esc(r.referer_host||'—')}</td></tr>`).join('')
+    : '<tr><td colspan="9" class="muted">沒有符合條件的紀錄。</td></tr>';
+  totalPages=Math.max(1,Math.ceil(d.total/pageSize));
+  $('#pageInfo').textContent=`第 ${page} / ${totalPages} 頁（共 ${fmt(d.total)} 筆）`;
+  $('#prevBtn').disabled=page<=1;$('#nextBtn').disabled=page>=totalPages;
+}
+async function showDash(){
+  $('#loginBox').hidden=true;$('#setupBox').hidden=true;$('#dash').hidden=false;
+  try{await load();$('#dashErr').textContent='';}
+  catch(e){$('#dashErr').textContent=e.message;
+    if(e.status===401){sessionStorage.removeItem('rv_admin_pw');pw='';$('#dash').hidden=true;$('#loginBox').hidden=false;$('#loginErr').textContent='密碼錯誤或已失效，請重新登入。';}}
+}
+$('#loginForm').onsubmit=async e=>{e.preventDefault();
+  pw=$('#pw').value;$('#loginErr').textContent='';
+  try{const p=new URLSearchParams({page:1,pageSize:1});await apiFetch(p);
+    sessionStorage.setItem('rv_admin_pw',pw);page=1;showDash();}
+  catch(err){$('#loginErr').textContent=err.message;}};
+$('#searchBtn').onclick=()=>{page=1;load().catch(e=>$('#dashErr').textContent=e.message);};
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){page=1;load().catch(()=>{});}});
+$('#prevBtn').onclick=()=>{if(page>1){page--;load().catch(()=>{});}};
+$('#nextBtn').onclick=()=>{if(page<totalPages){page++;load().catch(()=>{});}};
+$('#logoutBtn').onclick=()=>{sessionStorage.removeItem('rv_admin_pw');pw='';location.reload();};
+$('#csvBtn').onclick=async()=>{
+  const p=filters();p.set('export','csv');
+  const r=await fetch('/api/admin-records?'+p.toString(),{headers:{'x-admin-password':pw}});
+  if(!r.ok){$('#dashErr').textContent='匯出失敗';return;}
+  const blob=await r.blob();const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download='search-records.csv';a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);};
+
+(async()=>{
+  try{
+    const r=await fetch('/api/admin-records?action=status');
+    const s=await r.json();
+    if(!s.configured){
+      $('#setupBox').hidden=false;
+      const missing=[];
+      if(!s.supabaseConfigured)missing.push('Supabase 環境變數（SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY）');
+      if(!s.adminConfigured)missing.push('ADMIN_PASSWORD');
+      $('#setupDetail').textContent='目前缺少：'+missing.join('、')+'。';
+      return;
+    }
+  }catch{}
+  if(pw)showDash();else $('#loginBox').hidden=false;
+})();
+</script>
+</body></html>

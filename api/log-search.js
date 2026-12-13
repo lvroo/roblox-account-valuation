@@ -1,0 +1,37 @@
+// POST /api/log-search — record one valuation search into Supabase.
+// Fail-soft: if records are not configured or the insert fails, the visitor
+// still gets a 200 and the valuation result is never affected.
+import { sendJson, readJson, ipHash, parseUa, refererHost, rateHit, supabase, supabaseConfigured } from './_records.js';
+
+export default async function handler(req, res) {
+  if (req.method !== 'POST') return sendJson(res, 405, { error: 'method not allowed' });
+  if (!supabaseConfigured()) return sendJson(res, 200, { ok: true, skipped: true, reason: 'not-configured' });
+  try {
+    const hash = ipHash(req);
+    if (rateHit('log:' + hash, 90, 60000)) return sendJson(res, 429, { error: 'too many requests' });
+    const b = await readJson(req);
+    const username = String(b.username || '').trim();
+    if (!/^[A-Za-z0-9_]{3,20}$/.test(username)) return sendJson(res, 400, { error: 'invalid username' });
+    const mode = b.mode === 'batch' ? 'batch' : 'single';
+    const success = b.success !== false;
+    let estimate = Number(b.estimateTwd);
+    if (!success || !Number.isFinite(estimate) || estimate < 0 || estimate > 1e12) estimate = null;
+    else estimate = Math.round(estimate);
+    const { device, browser } = parseUa(req.headers['user-agent']);
+    const country = String(req.headers['x-vercel-ip-country'] || '').slice(0, 8) || null;
+    const row = {
+      username, estimate_twd: estimate, mode, success,
+      country, ip_hash: hash, device, browser,
+      referer_host: refererHost(req),
+    };
+    const r = await supabase('/rest/v1/search_logs', {
+      method: 'POST',
+      headers: { prefer: 'return=minimal' },
+      body: JSON.stringify(row),
+    });
+    if (!r.ok) return sendJson(res, 200, { ok: false, skipped: true, reason: 'insert-failed' });
+    return sendJson(res, 200, { ok: true, stored: true });
+  } catch {
+    return sendJson(res, 200, { ok: false, skipped: true, reason: 'error' });
+  }
+}
