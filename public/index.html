@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Roblox 帳號一鍵估價</title>
+<meta name="description" content="只輸入 Roblox username，完整檢測公開資料並估計帳號市場價值。">
+<style>
+:root{--bg:#f4f2ee;--surface:#fff;--surface2:#faf8f4;--text:#1d2733;--muted:#66727f;--border:#e2ddd2;--accent:#173f5f;--accent2:#20639b;--good:#2e7d5b;--warn:#b7791f;--bad:#b3402e;--shadow:0 10px 30px rgba(29,39,51,.08);--radius:16px}
+html[data-theme=dark]{--bg:#11161c;--surface:#1a222c;--surface2:#151d26;--text:#e8edf2;--muted:#9aa7b4;--border:#2b3744;--accent:#7db3dd;--accent2:#a8cbe8;--good:#5cb894;--warn:#d9a84e;--bad:#e07a63;--shadow:0 10px 30px rgba(0,0,0,.35)}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+a{color:var(--accent2)}button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:20px 16px 64px}
+header.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0 18px}
+.logo{font-weight:800;font-size:20px}.logo span{color:var(--accent2)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:14px 0}
+.hero{text-align:center;padding:34px 20px}.hero h1{margin:0 0 8px;font-size:clamp(28px,5vw,42px)}.hero p{color:var(--muted);margin:0 auto 20px;max-width:620px}
+.searchrow{display:flex;gap:10px;max-width:640px;margin:0 auto}
+input[type=text],input[type=number],select,textarea{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:12px 14px;width:100%}
+textarea{min-height:110px;resize:vertical}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:12px;padding:12px 20px;font-weight:700;cursor:pointer;white-space:nowrap;transition:transform .15s,opacity .15s}
+html[data-theme=dark] .btn{color:#0e1620}.btn:hover{opacity:.92}.btn:active{transform:scale(.98)}.btn:disabled{opacity:.5;cursor:wait}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--border)}.btn.small{padding:7px 12px;font-size:14px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+.tabs button{border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:8px 16px;cursor:pointer;font-weight:600}
+.tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}html[data-theme=dark] .tabs button.on{color:#0e1620}
+.mainTabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.mainTabs button{padding:10px 4px;font-size:15px}
+.grid{display:grid;gap:12px}.g2{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.g3{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.g4{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.muted{color:var(--muted)}.small{font-size:13px}.big{font-size:clamp(34px,6vw,54px);font-weight:850;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.num{font-variant-numeric:tabular-nums;text-align:right}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px;border-bottom:1px solid var(--border);text-align:left;vertical-align:middle}
+th{color:var(--muted);font-weight:650;position:sticky;top:0;background:var(--surface)}
+.tblwrap{max-height:560px;overflow:auto;border:1px solid var(--border);border-radius:12px}
+.badge{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;border:1px solid var(--border);background:var(--surface2);margin-right:4px;white-space:nowrap}
+.badge.good{color:var(--good)}.badge.warn{color:var(--warn)}.badge.bad{color:var(--bad)}
+.thumb{width:52px;height:52px;object-fit:contain;border-radius:10px;background:var(--surface2);border:1px solid var(--border);cursor:zoom-in}
+.thumbph{width:52px;height:52px;border-radius:10px;background:var(--surface2);border:1px dashed var(--border);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px;text-align:center}
+.itemgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.itemcard{border:1px solid var(--border);border-radius:14px;padding:12px;background:var(--surface2);text-align:center}
+.itemcard img{width:96px;height:96px;object-fit:contain;cursor:zoom-in}.itemcard .nm{font-weight:650;font-size:14px;word-break:break-word}
+.progress{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.pstep{border:1px solid var(--border);border-radius:12px;padding:12px;background:var(--surface2)}
+.bar{height:8px;background:var(--border);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent2);transition:width .4s}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--border);border-top-color:var(--accent2);border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px}
+@keyframes sp{to{transform:rotate(360deg)}}@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.fade{animation:fade .25s ease both}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.summaryHead{display:flex;gap:18px;flex-wrap:wrap;align-items:center}.avatar{width:110px;height:110px;object-fit:contain;border-radius:18px;background:var(--surface2);border:1px solid var(--border)}
+.pricecards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.pricecard{border:1px solid var(--border);border-radius:14px;padding:14px;background:var(--surface2)}.pricecard b{font-size:20px;font-variant-numeric:tabular-nums}
+.compbar{display:flex;height:18px;border-radius:99px;overflow:hidden;margin:10px 0;border:1px solid var(--border)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px}.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.controls>*{flex:1;min-width:140px}.controls .btn{flex:0}
+label.f{display:block;font-size:14px;font-weight:650;margin:10px 0 4px}
+.modal{position:fixed;inset:0;background:rgba(10,15,20,.62);display:none;align-items:center;justify-content:center;z-index:50;padding:18px}
+.modal.open{display:flex}.modal .box{background:var(--surface);border-radius:18px;max-width:460px;width:100%;padding:22px;text-align:center;max-height:90vh;overflow:auto}
+.modal img{width:220px;height:220px;object-fit:contain}
+.err{color:var(--bad);font-weight:650}.ok{color:var(--good)}
+details{border:1px solid var(--border);border-radius:12px;padding:12px 16px;margin:10px 0;background:var(--surface2)}summary{cursor:pointer;font-weight:700}
+footer{color:var(--muted);font-size:13px;text-align:center;padding:26px 10px}
+@media(max-width:640px){.searchrow{flex-direction:column}.mainTabs button{font-size:13px;padding:9px 2px}.card{padding:16px}th,td{padding:7px 5px}}
+@media print{header.top,.tabs,.controls,.btn,.no-print{display:none!important}body{background:#fff}.card{box-shadow:none;break-inside:avoid}.tblwrap{max-height:none;overflow:visible}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div class="logo">Roblox <span>帳號一鍵估價</span></div>
+<div><select id="themeSel" style="width:auto;padding:8px 10px"><option value="system">跟隨系統</option><option value="light">淺色</option><option value="dark">深色</option></select></div></header>
+<nav class="tabs mainTabs" id="mainTabs">
+<button data-tab="single" class="on">一鍵估價</button><button data-tab="batch">批次估價</button><button data-tab="snapshots">快照紀錄</button><button data-tab="params">估價參數</button>
+</nav>
+<section id="tab-single">
+  <div class="card hero">
+    <h1>只打 username，完整估價</h1>
+    <p>檢測收藏品、飾品、角色禮包、Game Pass、庫存、社群與名字，參考 Rolimons 等第三方價格，逐項列出明細。</p>
+    <form class="searchrow" id="searchForm">
+      <input type="text" id="username" placeholder="Roblox username 或 profile 連結" autocomplete="off" required>
+      <button class="btn" id="goBtn" type="submit">開始估價</button>
+    </form>
+    <p class="small muted" style="margin-top:12px">只查公開資料，不需要密碼，也不會儲存密碼。</p>
+  </div>
+  <div id="progress"></div>
+  <div id="result"></div>
+</section>
+<section id="tab-batch" hidden>
+  <div class="card"><h2>批次估價</h2><p class="muted">一行一個 username，依序完整估價。帳號越多越久，請耐心等候。</p>
+  <textarea id="batchInput" placeholder="builderman&#10;Roblox"></textarea>
+  <div class="controls"><button class="btn" id="batchGo">開始批次估價</button><button class="btn ghost" id="batchCsv" disabled>匯出 CSV</button></div>
+  <div id="batchProgress" class="muted"></div><div id="batchResult"></div></div>
+</section>
+<section id="tab-snapshots" hidden><div class="card"><h2>快照紀錄</h2><p class="muted">快照存在你自己的瀏覽器（localStorage），換裝置不會同步。</p><div id="snapList"></div></div></section>
+<section id="tab-params" hidden><div class="card"><h2>估價參數</h2><p class="muted">調整後重新估價即可套用。參數存在瀏覽器。</p><div id="paramForm"></div>
+<div class="controls"><button class="btn" id="paramSave">儲存參數</button><button class="btn ghost" id="paramReset">恢復預設</button></div>
+<details><summary>計價規則說明</summary><div class="small">
+<p>收藏品：Rolimons value 為主（無 value 用 RAP）× 變現率。官方飾品：售價 ×0.9，已下架再加 35% 稀缺溢價。UGC 飾品：0.1 低折算、依價格遞減、合計封頂 4,000 R$。</p>
+<p>角色禮包看市場價：Headless Horseman 25,000 R$、Korblox Deathspeaker 8,500 R$（第三方帳號市場價，2026-12-13 查證）×0.85；其餘官方禮包無市場價，以原價 ×0.3 推估並標示。</p>
+<p>Game Pass：官方價 ×0.3 推估；Blox Fruits 依第三方交易價值保值係數（Fruit Notifier ×1.5、Dark Blade／2x 系列 ×1.4），其餘無第三方資料者標示推估。</p>
+</div></details></div></section>
+<footer>估價僅供參考，實際成交價依市場與買賣雙方而定。本站與 Roblox Corporation 無關聯，Roblox 為其商標。資料來源：Roblox 官方公開 API、Rolimons（第三方）。</footer>
+</div>
+<div class="modal" id="modal"><div class="box"><div id="modalBody"></div><button class="btn ghost" onclick="document.getElementById('modal').classList.remove('open')">關閉</button></div></div>
+<script src="/app.js"></script>
+</body></html>

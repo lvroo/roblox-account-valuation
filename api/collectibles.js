@@ -1,0 +1,37 @@
+import { jfetch, send, rateLimited, assetThumbs, rolimons, roliInfo } from '../lib/roblox.mjs';
+export default async function handler(req, res) {
+  if (rateLimited(req)) return send(res, 429, { error: '查詢太頻繁' });
+  const userId = Number(req.query.userId);
+  if (!userId) return send(res, 400, { error: '缺少 userId' });
+  try {
+    let items = [], cursor = '', pages = 0, blocked = false;
+    while (pages < 30) {
+      const r = await jfetch(`https://inventory.roblox.com/v1/users/${userId}/assets/collectibles?limit=100&sortOrder=Asc${cursor ? '&cursor=' + encodeURIComponent(cursor) : ''}`);
+      if (r.status === 403) { blocked = true; break; }
+      if (!r.ok) break;
+      items.push(...(r.body.data || [])); pages++;
+      cursor = r.body.nextPageCursor; if (!cursor) break;
+    }
+    // aggregate by assetId
+    const byAsset = new Map();
+    for (const it of items) {
+      const cur = byAsset.get(it.assetId) || { assetId: it.assetId, name: it.name, rap: it.recentAveragePrice || 0, originalPrice: it.originalPrice ?? null, stock: it.assetStock ?? null, qty: 0, serials: [] };
+      cur.qty++; if (it.serialNumber) cur.serials.push(it.serialNumber);
+      byAsset.set(it.assetId, cur);
+    }
+    let roli = null, roliError = null;
+    try { roli = await rolimons(); } catch (e) { roliError = e.message; }
+    const list = [...byAsset.values()];
+    const thumbs = await assetThumbs(list.map(x => x.assetId));
+    let roliCovered = 0;
+    for (const x of list) {
+      x.thumb = thumbs[x.assetId] || null;
+      x.thumbSource = x.thumb ? '官方' : null;
+      const info = roli ? roliInfo(roli.items[String(x.assetId)]) : null;
+      x.rolimons = info;
+      if (info?.value) roliCovered++;
+      if (!x.thumb && info) { x.thumb = `https://www.rolimons.com/images/${x.assetId}.png`; x.thumbSource = 'Rolimons（第三方）'; }
+    }
+    send(res, 200, { blocked, totalInstances: items.length, unique: list.length, items: list, rolimons: roli ? { fetchedAt: roli.fetchedAt, count: roli.count, covered: roliCovered } : null, roliError });
+  } catch (e) { send(res, 502, { error: e.message }); }
+}
