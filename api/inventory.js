@@ -99,7 +99,7 @@ export default async function handler(req, res) {
       categories: categories.map(c => ({ typeId: c.typeId, label: c.label, status: c.status, count: c.count })),
       totalItems: categories.reduce((s, c) => s + c.count, 0),
       items, pricedOk, pricedTotal: ids.length,
-      marketOk, estimateCount, promoCount, thirdPartyCheckedAt: THIRDPARTY_CHECKED_AT, thirdPartySources: 'Rolimons v3 即時（2,432 件 Limited）＋RBXInvest 即時單品查＋Adurite/GGWTB/eBay toy code 資料庫',
+      marketOk, estimateCount, promoCount, thirdPartyCheckedAt: THIRDPARTY_CHECKED_AT, thirdPartySources: 'Rolimons v3 即時（2,432 件 Limited）＋RBXInvest 即時單品查＋Eldorado.gg/G2G/PlayerAuctions/U7BUY/ZeusX 五大交易平台查證資料庫（2026-12-14 刊登價）＋Adurite/GGWTB/eBay toy code 資料庫',
       coveredCount: items.filter(x => x.price != null || x.marketPrice || x.estimatePrice > 0).length,
       thumbCovered: items.filter(x => x.thumb).length,
       fetchedAt,
