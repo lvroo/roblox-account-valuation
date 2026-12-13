@@ -1,13 +1,27 @@
-import { jfetch, send, rateLimited, assetThumbs, assetDetail, pool } from '../lib/roblox.mjs';
+import { jfetch, send, rateLimited, assetThumbs, assetDetail, pool, rolimons, roliInfo, resaleRap, rbxInvestItem } from '../lib/roblox.mjs';
+import { toycodePrice, THIRDPARTY_CHECKED_AT } from '../lib/thirdparty-data.mjs';
 // 49 valid inventory asset types (verified against inventory API 2026-12-13)
 export const TYPES = {2:'T恤',3:'音效',8:'帽子',9:'場景 Place',10:'模型',11:'上衣',12:'褲子',13:'貼圖 Decal',17:'頭部',18:'臉部',19:'裝備 Gear',24:'動畫',27:'軀幹',28:'右臂',29:'左臂',30:'左腿',31:'右腿',32:'套裝 Package',38:'插件',40:'MeshPart',41:'頭髮飾品',42:'臉部飾品',43:'頸部飾品',44:'肩部飾品',45:'正面飾品',46:'背部飾品',47:'腰部飾品',48:'攀爬動畫',49:'死亡動畫',50:'掉落動畫',51:'待機動畫',52:'跳躍動畫',53:'跑步動畫',54:'游泳動畫',55:'走路動畫',56:'姿勢動畫',61:'表情動作',62:'影片',64:'T恤配件',65:'襯衫配件',66:'褲子配件',67:'連身衣',68:'左鞋',69:'右鞋',70:'裙子',71:'毛衣',72:'短褲',76:'眉毛',77:'睫毛',78:'心情動畫',79:'動態頭部',88:'臉部動畫',89:'頭部配件',90:'身體配件'};
 // Types priced as accessories/clothing/body (others counted only)
 const PRICED = new Set([2,8,11,12,17,18,19,24,27,28,29,30,31,32,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,61,64,65,66,67,68,69,70,71,72,76,77,78,79,88,89,90]);
+// 飾品類（toy code/禮品卡/活動限定多屬這類；身體部件與動畫多為禮包部件，不推估）
+const ACCESSORY_TYPES = new Set([8,19,41,42,43,44,45,46,47,64,65,66,68,69,70,71,72,76,77,89,90]);
+// 非商店販售官方飾品辨識：描述/名稱含兌換、禮品卡、玩具、活動、會員贈送等字樣
+const PROMO_RE = /toy|gift\s*card|redeem|promo|exclusive|event|limited\s*time|builder'?s club|premium|membership|reward|bonus|chaser|code\b/i;
+// 無第三方市場價時的保守推估（R$，依類型；誠實標示為推估，不拿官方價充數）
+function promoEstimate(typeId) {
+  if ([8, 19].includes(typeId)) return 150;
+  if (ACCESSORY_TYPES.has(typeId)) return 100;
+  if ([2, 11, 12, 67].includes(typeId)) return 50;
+  if ([17, 18, 79].includes(typeId)) return 100;
+  return 0;
+}
 export default async function handler(req, res) {
   if (rateLimited(req)) return send(res, 429, { error: '查詢太頻繁' });
   const userId = Number(req.query.userId);
   if (!userId) return send(res, 400, { error: '缺少 userId' });
   try {
+    const fetchedAt = new Date().toISOString();
     const typeIds = Object.keys(TYPES).map(Number);
     const categories = await pool(typeIds, 10, async (typeId) => {
       let items = [], cursor = '', pages = 0, status = 'ok';
@@ -20,23 +34,75 @@ export default async function handler(req, res) {
       }
       return { typeId, label: TYPES[typeId], status, count: items.length, assetIds: items.map(x => x.assetId), names: Object.fromEntries(items.map(x => [x.assetId, x.assetName])) };
     });
-    // unique priced items
     const pricedIds = new Map();
     for (const c of categories) if (PRICED.has(c.typeId)) for (const id of c.assetIds) if (!pricedIds.has(id)) pricedIds.set(id, c.typeId);
     const ids = [...pricedIds.keys()];
-    const details = await pool(ids, 24, id => assetDetail(id));
-    const thumbs = await assetThumbs(ids);
-    let pricedOk = 0;
-    const items = ids.map((id, i) => {
+    // 即時查價：economy details（快取縮短為 1 小時）+ Rolimons 第三方市場價
+    const [details, thumbs, roli] = await Promise.all([
+      pool(ids, 24, id => assetDetail(id)),
+      assetThumbs(ids),
+      rolimons().catch(() => null),
+    ]);
+    // 第一輪分類：找出需要第三方市場價的官方飾品（無售價或疑似 toy code/禮品卡/活動限定）
+    const prelim = ids.map((id, i) => {
       const d = details[i] && !details[i].__error ? details[i] : null;
+      const official = d?.creator?.name === 'Roblox';
+      const promoText = PROMO_RE.test(`${d?.name || ''} ${d?.description || ''}`);
+      // 有正常售價的官方飾品維持官方價規則；只有無售價/免費且疑似兌換/贈送的才走第三方價
+      const promo = !!(official && !d?.forSale && (d?.price == null || d?.price === 0) && (d?.price == null || promoText) && ACCESSORY_TYPES.has(pricedIds.get(id)));
+      return { id, d, official, promo };
+    });
+    // 第二輪：promo 飾品查第三方價（Rolimons value/RAP 優先，其次官方轉售 RAP）
+    const needMarket = prelim.filter(x => x.official && ACCESSORY_TYPES.has(pricedIds.get(x.id)) && (x.promo || x.d?.limited || (!x.d?.forSale && (x.d?.price ?? 0) >= 500)));
+    const resale = await pool(needMarket, 16, async x => {
+      const info = roli ? roliInfo(roli.items[String(x.id)]) : null;
+      if (info && (info.value || info.rap)) return { marketPrice: info.value || info.rap, marketSource: info.value ? '第三方市場價（Rolimons value，即時）' : '第三方市場價（Rolimons RAP，即時）' };
+      const tc = toycodePrice(x.d?.name);
+      if (tc) return { marketPrice: tc.marketPrice, marketSource: tc.source };
+      const rb = await rbxInvestItem(x.id).catch(() => null);
+      if (rb && (rb.lowest || rb.rap)) return { marketPrice: rb.lowest || rb.rap, marketSource: `第三方市場價（RBXInvest ${rb.lowest ? '最低轉售掛單' : 'RAP'}，${rb.asOf || '即時'}）` };
+      const rr = await resaleRap(x.id).catch(() => null);
+      if (rr?.rap) return { marketPrice: rr.rap, marketSource: '官方轉售 RAP（即時）' };
+      return { marketPrice: null, marketSource: null };
+    });
+    const marketMap = new Map(needMarket.map((x, i) => [x.id, resale[i] && !resale[i].__error ? resale[i] : { marketPrice: null, marketSource: null }]));
+    let pricedOk = 0, marketOk = 0, estimateCount = 0, promoCount = 0;
+    const items = prelim.map(({ id, d, official, promo }) => {
+      const typeId = pricedIds.get(id);
+      const info = roli ? roliInfo(roli.items[String(id)]) : null;
+      let marketPrice = null, marketSource = null, estimatePrice = null, priceSource;
+      if (d?.limited && info && (info.value || info.rap)) {
+        marketPrice = info.value || info.rap;
+        marketSource = info.value ? '第三方市場價（Rolimons value，即時）' : '第三方市場價（Rolimons RAP，即時）';
+      } else if (marketMap.has(id)) {
+        if (promo) promoCount++;
+        const m = marketMap.get(id) || {};
+        marketPrice = m.marketPrice ?? null; marketSource = m.marketSource ?? null;
+        if (promo && !marketPrice) { estimatePrice = promoEstimate(typeId); if (estimatePrice > 0) estimateCount++; }
+      }
+      if (marketPrice) marketOk++;
       if (d && d.price != null) pricedOk++;
-      return { id, typeId: pricedIds.get(id), typeLabel: TYPES[pricedIds.get(id)], name: d?.name || null, price: d?.price ?? null, forSale: d?.forSale ?? null, limited: d?.limited ?? false, creator: d?.creator || null, official: d?.creator?.name === 'Roblox', thumb: thumbs[id] || null, thumbSource: thumbs[id] ? '官方' : null };
+      if (marketPrice) priceSource = marketSource;
+      else if (promo && estimatePrice > 0) priceSource = '無第三方市場價・保守推估（toy code／禮品卡／活動限定）';
+      else if (promo) priceSource = '無第三方市場價（toy code／禮品卡／活動限定）';
+      else if (d?.price != null) priceSource = official ? '即時官方售價' : '即時官方售價（UGC）';
+      else priceSource = '無價格資料';
+      return {
+        id, typeId, typeLabel: TYPES[typeId], name: d?.name || null,
+        price: d?.price ?? null, forSale: d?.forSale ?? null, limited: d?.limited ?? false,
+        creator: d?.creator || null, official, promo,
+        marketPrice, marketSource, estimatePrice, priceSource, fetchedAt,
+        thumb: thumbs[id] || null, thumbSource: thumbs[id] ? '官方' : null,
+      };
     });
     send(res, 200, {
       categories: categories.map(c => ({ typeId: c.typeId, label: c.label, status: c.status, count: c.count })),
       totalItems: categories.reduce((s, c) => s + c.count, 0),
       items, pricedOk, pricedTotal: ids.length,
+      marketOk, estimateCount, promoCount, thirdPartyCheckedAt: THIRDPARTY_CHECKED_AT, thirdPartySources: 'Rolimons v3 即時（2,432 件 Limited）＋RBXInvest 即時單品查＋Adurite/GGWTB/eBay toy code 資料庫',
+      coveredCount: items.filter(x => x.price != null || x.marketPrice || x.estimatePrice > 0).length,
       thumbCovered: items.filter(x => x.thumb).length,
+      fetchedAt,
     });
   } catch (e) { send(res, 502, { error: e.message }); }
 }
