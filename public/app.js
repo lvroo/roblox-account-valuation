@@ -5,22 +5,53 @@ const fmt=n=>n==null||isNaN(n)?'—':Math.round(n).toLocaleString('en-US');
 const nt=n=>'NT$'+fmt(n);
 const DEFAULT_PARAMS={rate:0.30,collectibleRate:0.85,officialRate:0.9,offSalePremium:0.35,ugcRate:0.1,ugcCap:4000,bundleMarketRate:0.85,bundleEstimateRate:0.3,gamepassRate:0.3};
 let params={...DEFAULT_PARAMS,...JSON.parse(localStorage.getItem('rv_params')||'{}')};
-let current=null, supplement={robux:0,email:'unknown',premium:'unknown',manual:[]};
+let current=null;
+let supplement={robux:0,email:'unknown',premium:'unknown',manual:[],...JSON.parse(localStorage.getItem('rv_supplement')||'{}')};
+if(!Array.isArray(supplement.manual))supplement.manual=[];
 let accView='list', accFilter='all', accSearch='', accSort='value';
+
+// Discord 伺服器邀請連結：拿到邀請連結後填在這裡即可，頁尾按鈕會自動生效。
+const DISCORD_INVITE_URL='https://discord.gg/6nHcaTSxsa';
+
+// 更新紀錄：新版本往陣列最前面加一筆即可（version / date / tag 可選 / items 條列）。
+const CHANGELOG=[
+ {version:'v1.5',date:'2026-12-13',tag:'新功能',items:['新增 Roblox 登入：透過 Roblox 官方 OAuth 授權，不收集密碼、不保存 token','登入後快照、估價參數與補填設定自動同步到雲端，換裝置也看得到','快照紀錄頁新增「我的搜尋紀錄」，可查看與清除自己估價過的帳號','新增隱私與使用條款頁，說明登入與雲端同步的資料處理方式']},
+ {version:'v1.4',date:'2026-12-13',tag:'介面升級',items:['介面全面升級：深色專業儀表板風、置中標題與圓角搜尋列','分段式分頁膠囊與三張功能卡，結果頁、後台同步新設計','新增更新紀錄與 Discord 伺服器入口','淺色／深色／跟隨系統與手機版面逐頁打磨']},
+ {version:'v1.3',date:'2026-12-13',tag:'估價修正',items:['信箱估價邏輯修正：未綁定不折價、價格最高','新增「可換綁」選項（-5%）','已綁定不可換綁改為 -25%（原號主可找回風險）']},
+ {version:'v1.2',date:'2026-12-13',tag:'新功能',items:['新增搜尋紀錄：記錄每次查詢的 username、估價、時間、國家與裝置','新增管理後台：統計、熱門被查 Top 10、篩選與 CSV 匯出','IP 只存雜湊值，頁尾加上隱私說明']},
+ {version:'v1.1',date:'2026-12-13',tag:'顯示修正',items:['Rolimons 覆蓋顯示修正：區分「有追蹤」與「有定價」，未定價者標示以 RAP 計','新增分享預覽標題、說明與網站小圖示']},
+ {version:'v1.0',date:'2026-12-13',tag:'上架',items:['網站上架：輸入 username 一鍵完整估價','收藏品、飾品、角色禮包、Game Pass 逐件查價，附檢測清單','批次估價、快照比較、估價參數與複製報告']},
+];
+function renderChangelog(){
+  const el=$('#changelogBody');if(!el)return;
+  el.innerHTML=CHANGELOG.map(v=>`<div class="cl-ver"><b>${esc(v.version)}</b><span class="cl-date">${esc(v.date)}</span>${v.tag?`<span class="cl-tag">${esc(v.tag)}</span>`:''}</div><ul class="cl-list">${v.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`).join('');
+}
+renderChangelog();
+const clBtn=$('#changelogBtn'),clModal=$('#changelogModal');
+if(clBtn&&clModal){
+  clBtn.onclick=()=>clModal.classList.add('open');
+  $('#changelogClose').onclick=()=>clModal.classList.remove('open');
+  clModal.addEventListener('click',e=>{if(e.target===clModal)clModal.classList.remove('open');});
+}
+const discordBtn=$('#discordBtn');
+if(discordBtn){
+  if(DISCORD_INVITE_URL){discordBtn.href=DISCORD_INVITE_URL;discordBtn.target='_blank';}
+  else{discordBtn.classList.add('disabled');discordBtn.removeAttribute('href');$('#discordLabel').textContent='Discord 伺服器（即將開放）';}
+}
 
 // theme
 function applyTheme(){const v=localStorage.getItem('rv_theme')||'system';$('#themeSel').value=v;const dark=v==='dark'||(v==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=dark?'dark':'light';}
 $('#themeSel').onchange=e=>{localStorage.setItem('rv_theme',e.target.value);applyTheme();};applyTheme();
 
 // main tabs
-$$('#mainTabs button').forEach(b=>b.onclick=()=>{$$('#mainTabs button').forEach(x=>x.classList.toggle('on',x===b));['single','batch','snapshots','params'].forEach(t=>$('#tab-'+t).hidden=t!==b.dataset.tab);if(b.dataset.tab==='snapshots')renderSnapshots();});
+$$('#mainTabs button').forEach(b=>b.onclick=()=>{$$('#mainTabs button').forEach(x=>x.classList.toggle('on',x===b));['single','batch','snapshots','params'].forEach(t=>$('#tab-'+t).hidden=t!==b.dataset.tab);if(b.dataset.tab==='snapshots'){renderSnapshots();renderHistory();}});
 
 // params form
 const PARAM_LABELS={rate:'Robux → NT$ 匯率（每 1 R$）',collectibleRate:'收藏品變現率（Rolimons value ×）',officialRate:'官方飾品折算率',offSalePremium:'官方下架飾品稀缺溢價',ugcRate:'UGC 飾品折算率',ugcCap:'UGC 合計封頂（R$）',bundleMarketRate:'角色禮包市場價變現率',bundleEstimateRate:'無市場價禮包推估率（原價 ×）',gamepassRate:'Game Pass 推估率（官方價 ×）'};
 function renderParams(){$('#paramForm').innerHTML=Object.keys(DEFAULT_PARAMS).map(k=>`<label class="f">${PARAM_LABELS[k]}</label><input type="number" step="any" id="p_${k}" value="${params[k]}">`).join('');}
 renderParams();
-$('#paramSave').onclick=()=>{for(const k of Object.keys(DEFAULT_PARAMS)){const v=parseFloat($('#p_'+k).value);if(!isNaN(v))params[k]=v;}localStorage.setItem('rv_params',JSON.stringify(params));alert('參數已儲存');if(current)renderResult();};
-$('#paramReset').onclick=()=>{params={...DEFAULT_PARAMS};localStorage.removeItem('rv_params');renderParams();if(current)renderResult();};
+$('#paramSave').onclick=()=>{for(const k of Object.keys(DEFAULT_PARAMS)){const v=parseFloat($('#p_'+k).value);if(!isNaN(v))params[k]=v;}localStorage.setItem('rv_params',JSON.stringify(params));localStorage.setItem('rv_params_updated_at',new Date().toISOString());queueSync('params');alert('參數已儲存');if(current)renderResult();};
+$('#paramReset').onclick=()=>{params={...DEFAULT_PARAMS};localStorage.removeItem('rv_params');localStorage.setItem('rv_params_updated_at',new Date().toISOString());queueSync('params');renderParams();if(current)renderResult();};
 
 async function api(path){const r=await fetch(path);const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('HTTP '+r.status));return j;}
 
@@ -28,12 +59,178 @@ async function api(path){const r=await fetch(path);const j=await r.json().catch(
 function logSearch(username,estimateTwd,mode,success){
   try{
     fetch('/api/log-search',{method:'POST',headers:{'content-type':'application/json'},keepalive:true,
-      body:JSON.stringify({username,estimateTwd,mode,success})}).catch(()=>{});
+      body:JSON.stringify({username,estimateTwd,mode,success})})
+      .then(()=>{if(authUser)setTimeout(refreshHistory,600);}).catch(()=>{});
   }catch{}
 }
 function plainUsername(raw){
   const s=String(raw||'').trim().replace(/^@/,'');
   return /^[A-Za-z0-9_]{3,20}$/.test(s)?s:null;
+}
+
+// ---------- Roblox login + cloud sync ----------
+// Not logged in: everything stays in localStorage exactly as before.
+// Logged in: snapshots / params / supplement sync to Supabase via
+// /api/user-data, and searches are listed under 我的搜尋紀錄.
+let authUser=null, authConfigured=false, myHistory=[];
+const syncTimers={};
+function setSyncStatus(txt){$$('[data-sync-status]').forEach(el=>el.textContent=txt);}
+function snapKey(s){return s.id||`${s.userId}|${s.at}|${s.marketNT}`;}
+function mergeSnapshots(localItems,cloudItems,deletedIds){
+  const deleted=new Set(deletedIds||[]);
+  const byKey=new Map();
+  for(const s of [...(cloudItems||[]),...(localItems||[])]){
+    if(!s||typeof s!=='object')continue;
+    const k=snapKey(s);
+    if(deleted.has(k))continue;
+    if(!byKey.has(k))byKey.set(k,s);
+  }
+  return [...byKey.values()]
+    .sort((a,b)=>String(b.at||'').localeCompare(String(a.at||'')))
+    .slice(0,100);
+}
+function localDeletedSnaps(){try{return JSON.parse(localStorage.getItem('rv_snapshot_deleted')||'[]');}catch{return[];}}
+function snapshotsPayload(){
+  return {items:snapshots(),deleted:localDeletedSnaps().slice(-500),updatedAt:new Date().toISOString()};
+}
+function kindPayload(kind){
+  if(kind==='snapshots')return snapshotsPayload();
+  if(kind==='params')return {values:params,updatedAt:localStorage.getItem('rv_params_updated_at')||new Date().toISOString()};
+  if(kind==='supplement')return {values:supplement,updatedAt:localStorage.getItem('rv_supplement_updated_at')||new Date().toISOString()};
+  return null;
+}
+async function pushKind(kind){
+  if(!authUser)return;
+  setSyncStatus('雲端同步中…');
+  try{
+    const r=await fetch('/api/user-data',{method:'PUT',headers:{'content-type':'application/json'},keepalive:true,
+      body:JSON.stringify({kind,payload:kindPayload(kind)})});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    setSyncStatus('已同步到雲端（'+authUser.username+'）');
+  }catch{setSyncStatus('雲端同步失敗，資料仍保存在本機，稍後會再試');}
+}
+function queueSync(kind){
+  if(!authUser)return;
+  clearTimeout(syncTimers[kind]);
+  syncTimers[kind]=setTimeout(()=>pushKind(kind),800);
+}
+function newerWins(localAt,cloudPayload,cloudUpdatedAt){
+  const cloudAt=cloudPayload?.updatedAt||cloudUpdatedAt||'';
+  if(!cloudAt)return false;
+  if(!localAt)return true;
+  return cloudAt>localAt;
+}
+async function pullCloud(){
+  if(!authUser)return;
+  setSyncStatus('正在讀取雲端資料…');
+  try{
+    const r=await fetch('/api/user-data');
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const j=await r.json();
+    const data=j.data||{};
+    myHistory=Array.isArray(j.history)?j.history:[];
+    // snapshots: union merge, minus tombstones from either side
+    const cloudSnaps=data.snapshots?.payload||{};
+    const deleted=[...new Set([...(cloudSnaps.deleted||[]),...localDeletedSnaps()])];
+    const merged=mergeSnapshots(snapshots(),cloudSnaps.items||[],deleted);
+    localStorage.setItem('rv_snapshots',JSON.stringify(merged));
+    localStorage.setItem('rv_snapshot_deleted',JSON.stringify(deleted.slice(-500)));
+    // params / supplement: newer updatedAt wins
+    let needPush=[];
+    const cp=data.params;
+    if(cp&&newerWins(localStorage.getItem('rv_params_updated_at'),cp.payload,cp.updated_at)){
+      params={...DEFAULT_PARAMS,...(cp.payload.values||{})};
+      localStorage.setItem('rv_params',JSON.stringify(params));
+      localStorage.setItem('rv_params_updated_at',cp.payload.updatedAt||cp.updated_at);
+      renderParams();if(current)renderResult();
+    }else if(!cp||JSON.stringify(cp.payload?.values||{})!==JSON.stringify(params))needPush.push('params');
+    const cs=data.supplement;
+    if(cs&&newerWins(localStorage.getItem('rv_supplement_updated_at'),cs.payload,cs.updated_at)){
+      supplement={robux:0,email:'unknown',premium:'unknown',manual:[],...(cs.payload.values||{})};
+      if(!Array.isArray(supplement.manual))supplement.manual=[];
+      localStorage.setItem('rv_supplement',JSON.stringify(supplement));
+      localStorage.setItem('rv_supplement_updated_at',cs.payload.updatedAt||cs.updated_at);
+      if(current)renderResult();
+    }else if(!cs||JSON.stringify(cs.payload?.values||{})!==JSON.stringify(supplement))needPush.push('supplement');
+    if(JSON.stringify(merged)!==JSON.stringify(cloudSnaps.items||[]))needPush.push('snapshots');
+    renderSnapshots();renderHistory();
+    setSyncStatus('已同步到雲端（'+authUser.username+'）');
+    for(const k of needPush)queueSync(k);
+  }catch{setSyncStatus('雲端資料讀取失敗，目前使用本機資料');}
+}
+function renderAuth(){
+  const el=$('#authArea');if(!el)return;
+  if(authUser){
+    el.innerHTML=`<div class="authuser">${authUser.avatar?`<img src="${esc(authUser.avatar)}" alt="">`:''}<span class="aname">${esc(authUser.username)}</span><button class="logout" id="logoutBtn" type="button">登出</button></div>`;
+    $('#logoutBtn').onclick=async()=>{
+      try{await fetch('/api/auth/logout',{method:'POST'});}catch{}
+      authUser=null;myHistory=[];renderAuth();renderHistory();
+      setSyncStatus('已登出，快照與參數改存本機瀏覽器');
+      const note=$('#snapNote');if(note)note.textContent='快照存在你自己的瀏覽器（localStorage）。用 Roblox 登入後會自動同步到雲端，換裝置也看得到。';
+    };
+    const note=$('#snapNote');if(note)note.textContent='已登入 '+authUser.username+'，快照會自動同步到雲端，換裝置登入同一個 Roblox 帳號即可看到。';
+  }else if(authConfigured){
+    el.innerHTML=`<button class="authbtn" id="loginBtn" type="button"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.4 3.6-5.2 7-5.2s6.2 1.8 7 5.2"/></svg>用 Roblox 登入</button>`;
+    $('#loginBtn').onclick=()=>{location.href='/api/auth/login';};
+  }else{
+    el.innerHTML=`<button class="authbtn" type="button" disabled title="站長尚未完成 Roblox 登入設定">登入功能設定中</button>`;
+  }
+}
+function loginNotice(){
+  const q=new URLSearchParams(location.search).get('login');
+  if(!q)return;
+  const msgs={
+    ok:'已用 Roblox 登入，快照、參數與搜尋紀錄開始同步到雲端。',
+    error:'Roblox 登入沒有完成，請再試一次；如果一直失敗，可能是站長的登入設定尚未完成。',
+    unconfigured:'登入功能設定中，站長完成設定後即可使用；估價功能不受影響。',
+  };
+  const el=$('#loginNotice');
+  if(el&&msgs[q])el.innerHTML=`<div class="loginnotice">${esc(msgs[q])}</div>`;
+  history.replaceState(null,'',location.pathname);
+}
+async function initAuth(){
+  loginNotice();
+  try{
+    const r=await fetch('/api/auth/me');
+    const j=await r.json().catch(()=>({}));
+    authConfigured=!!j.configured;
+    authUser=j.user||null;
+  }catch{authConfigured=false;authUser=null;}
+  renderAuth();
+  if(authUser)pullCloud();
+  else renderHistory();
+}
+function renderHistory(){
+  const el=$('#historyList');if(!el)return;
+  const note=$('#historyNote');
+  if(!authUser){
+    if(note)note.textContent='用 Roblox 登入後，你估價過的帳號會記錄在這裡。';
+    el.innerHTML='<p class="muted" style="text-align:center;padding:20px 0">尚未登入。</p>';
+    return;
+  }
+  if(note)note.textContent=authUser.username+' 估價過的帳號（最近 100 筆）。';
+  el.innerHTML=(myHistory.length?table(['時間','帳號','合理市場價','模式'],myHistory.map(h=>`<tr><td>${esc(String(h.created_at||'').slice(0,16).replace('T',' '))}</td><td>${esc(h.username)}</td><td class="num">${h.success===false?'查詢失敗':nt(h.estimate_twd)}</td><td>${h.mode==='batch'?'批次':'單一'}</td></tr>`))
+    :'<p class="muted" style="text-align:center;padding:20px 0">尚無搜尋紀錄，去估價一個帳號吧。</p>')
+    +(myHistory.length?'<div class="controls"><button class="btn ghost small" id="clearHistory" type="button">清除我的搜尋紀錄</button></div>':'');
+  const btn=$('#clearHistory');
+  if(btn)btn.onclick=async()=>{
+    if(!confirm('確定清除你的全部搜尋紀錄？'))return;
+    try{
+      const r=await fetch('/api/user-data?action=history',{method:'DELETE'});
+      if(!r.ok)throw new Error('HTTP '+r.status);
+      myHistory=[];renderHistory();
+    }catch{alert('清除失敗，請稍後再試');}
+  };
+}
+async function refreshHistory(){
+  if(!authUser)return;
+  try{
+    const r=await fetch('/api/user-data');
+    if(!r.ok)return;
+    const j=await r.json();
+    myHistory=Array.isArray(j.history)?j.history:myHistory;
+    renderHistory();
+  }catch{}
 }
 
 async function fetchAll(username,onStep){
@@ -184,7 +381,7 @@ function checklist(data,v){
 const COLORS=['#20639b','#2e7d5b','#b7791f','#7a5c9e','#b3402e','#4a7a8c','#8c6a4a','#66727f'];
 function thumbHtml(x,size){return x.thumb?`<img class="thumb" loading="lazy" src="${esc(x.thumb)}" alt="" onclick='showItem(${JSON.stringify(JSON.stringify(x))})'>`:`<div class="thumbph">官方無圖</div>`;}
 window.showItem=function(json){const x=JSON.parse(json);$('#modalBody').innerHTML=`${x.thumb?`<img src="${esc(x.thumb)}" alt="">`:'<p class="muted">官方無圖</p>'}<h3>${esc(x.name||'')}</h3><p class="small muted">圖片來源：${esc(x.thumbSource||'無')}<br>${x.price!=null?'官方售價 '+fmt(x.price)+' R$<br>':''}${x.contribR!=null?'計入價值 '+fmt(x.contribR)+' R$（'+nt(x.contribR*params.rate)+'）<br>':''}${x.creator?'創作者：'+esc(x.creator.name):''}</p>`;$('#modal').classList.add('open');};
-function table(headers,rows){return `<div class="tblwrap"><table><thead><tr>${headers.map(h=>`<th class="${h==='計入 NT$'||h==='計入 R$'?'num':''}">${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')||'<tr><td colspan="9" class="muted">無資料</td></tr>'}</tbody></table></div>`;}
+function table(headers,rows){return `<div class="tblwrap"><table><thead><tr>${headers.map(h=>`<th class="${h==='計入 NT$'||h==='計入 R$'?'num':''}">${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')||'<tr><td colspan="9" class="empty">無資料</td></tr>'}</tbody></table></div>`;}
 function renderResult(){
   if(!current)return;
   const data=current,v=compute(data),prof=data.profile,u=prof.user,chk=checklist(data,v);
@@ -235,7 +432,7 @@ function renderResult(){
   '檢測清單':`<div class="card"><h3>完整檢測清單（${chk.rows.length} 項，信心分數 ${chk.score}/100）</h3>
     ${table(['項目','狀態','說明'],chk.rows.map(r=>`<tr><td>${esc(r[0])}</td><td><span class="badge ${r[1]==='已檢測'?'good':r[1]==='無法檢測'||r[1]==='檢測失敗'?'bad':'warn'}">${r[1]}</span></td><td class="small">${esc(r[2])}</td></tr>`))}
     <h3>仍缺圖清單（${missingImgs.length} 件）</h3><p class="small muted">已查官方 thumbnails（150/420）與 Rolimons 備援仍無圖：${missingImgs.slice(0,60).map(esc).join('、')||'無'}${missingImgs.length>60?'…':''}</p></div>`,
-  '補填・模型':`<div class="grid g2"><div class="card no-print"><h3>補填（公開資料查不到，即時重算）</h3>
+  '補填・模型':`<div class="grid g2"><div class="card no-print"><h3>補填（公開資料查不到，即時重算）</h3><p class="small muted">補填設定會保留在本機，登入後同步到雲端；換一個帳號估價前請確認內容是否適用。</p>
     <label class="f">Robux 餘額</label><input type="number" id="supRobux" value="${supplement.robux}">
     <label class="f">信箱綁定</label><select id="supEmail"><option value="unknown">未知（不調整）</option><option value="unbound" ${supplement.email==='unbound'?'selected':''}>未綁定，可綁買家信箱（不折價，價格最高）</option><option value="changeable" ${supplement.email==='changeable'?'selected':''}>可換綁，可換成買家信箱（-5%）</option><option value="bound" ${supplement.email==='bound'?'selected':''}>已綁定，不可換綁（-25%）</option></select>
     <label class="f">Premium</label><select id="supPremium"><option value="unknown">未知</option><option value="yes" ${supplement.premium==='yes'?'selected':''}>有</option><option value="no" ${supplement.premium==='no'?'selected':''}>無</option></select>
@@ -252,7 +449,7 @@ function renderResult(){
     <div class="muted small">帳齡 ${v.ageYears.toFixed(1)} 年・追蹤者 ${fmt(prof.counts.followers)}・信心分數 ${chk.score}/100</div>
     <div class="small muted">合理市場價</div><div class="big" id="mainPrice">${nt(v.prices['合理市場價'])}</div>
     <div class="small muted">約 US$${fmt(v.prices['合理市場價']/32)}・${fmt(v.totalR)} R$ 等值</div></div></div>
-    <div class="pricecards">${Object.entries(v.prices).filter(([k])=>k!=='合理市場價').map(([k,val])=>`<div class="pricecard"><div class="small muted">${k}</div><b>${nt(val)}</b></div>`).join('')}</div>
+    <div class="pricecards">${Object.entries(v.prices).filter(([k])=>k!=='合理市場價').map(([k,val])=>`<div class="pricecard"><div class="plabel">${k}</div><b>${nt(val)}</b></div>`).join('')}</div>
     <h3>價值組成</h3><div class="compbar">${comp.map(([k,val],i)=>`<i style="width:${val/compTotal*100}%;background:${COLORS[i%COLORS.length]}" title="${k}"></i>`).join('')}</div>
     <div class="legend">${comp.map(([k,val],i)=>`<span><i class="dot" style="background:${COLORS[i%COLORS.length]}"></i>${k} ${(val/compTotal*100).toFixed(1)}%<br><span class="muted">${nt(val*params.rate)}</span></span>`).join('')}</div>
     <div class="controls no-print"><button class="btn small" id="saveSnap">儲存快照</button><button class="btn ghost small" id="copyReport">複製報告</button><button class="btn ghost small" onclick="window.print()">列印 / PDF</button></div>
@@ -279,12 +476,16 @@ function readSupplement(){
   supplement.email=$('#supEmail')?.value||'unknown';
   supplement.premium=$('#supPremium')?.value||'unknown';
   $$('#manualRows input').forEach(inp=>{const i=+inp.dataset.mi;supplement.manual[i][inp.dataset.mf]=inp.dataset.mf==='value'?Number(inp.value)||0:inp.value;});
+  localStorage.setItem('rv_supplement',JSON.stringify(supplement));
+  localStorage.setItem('rv_supplement_updated_at',new Date().toISOString());
+  queueSync('supplement');
 }
 function snapshots(){return JSON.parse(localStorage.getItem('rv_snapshots')||'[]');}
 function saveSnapshot(v){
   const u=current.profile.user;const list=snapshots();
-  list.unshift({username:u.name,userId:u.id,at:new Date().toISOString(),marketNT:Math.round(v.marketNT),groups:Object.fromEntries(Object.entries(v.groups).map(([k,val])=>[k,Math.round(val*params.rate)]))});
-  localStorage.setItem('rv_snapshots',JSON.stringify(list.slice(0,100)));alert('快照已儲存');showSnapDiff(v);
+  const id=(crypto.randomUUID?crypto.randomUUID():'s'+Date.now()+'-'+Math.random().toString(36).slice(2,10));
+  list.unshift({id,username:u.name,userId:u.id,at:new Date().toISOString(),marketNT:Math.round(v.marketNT),groups:Object.fromEntries(Object.entries(v.groups).map(([k,val])=>[k,Math.round(val*params.rate)]))});
+  localStorage.setItem('rv_snapshots',JSON.stringify(list.slice(0,100)));queueSync('snapshots');alert('快照已儲存'+(authUser?'，並同步到雲端':''));showSnapDiff(v);
 }
 function showSnapDiff(v){
   const u=current.profile.user;const prev=snapshots().find(s=>s.userId===u.id);
@@ -293,9 +494,9 @@ function showSnapDiff(v){
 }
 function renderSnapshots(){
   const list=snapshots();
-  $('#snapList').innerHTML=list.length?table(['時間','帳號','合理市場價','操作'],list.map((s,i)=>`<tr><td>${s.at.slice(0,16).replace('T',' ')}</td><td>${esc(s.username)}</td><td class="num">${nt(s.marketNT)}</td><td><button class="btn ghost small" onclick="delSnap(${i})">刪除</button></td></tr>`)):'<p class="muted">尚無快照。在估價結果頁按「儲存快照」。</p>';
+  $('#snapList').innerHTML=list.length?table(['時間','帳號','合理市場價','操作'],list.map((s,i)=>`<tr><td>${s.at.slice(0,16).replace('T',' ')}</td><td>${esc(s.username)}</td><td class="num">${nt(s.marketNT)}</td><td><button class="btn ghost small" onclick="delSnap(${i})">刪除</button></td></tr>`)):'<p class="muted" style="text-align:center;padding:28px 0">尚無快照。在估價結果頁按「儲存快照」，之後就能比較漲跌。</p>';
 }
-window.delSnap=i=>{const l=snapshots();l.splice(i,1);localStorage.setItem('rv_snapshots',JSON.stringify(l));renderSnapshots();};
+window.delSnap=i=>{const l=snapshots();const removed=l.splice(i,1)[0];localStorage.setItem('rv_snapshots',JSON.stringify(l));if(removed){const d=localDeletedSnaps();d.push(snapKey(removed));localStorage.setItem('rv_snapshot_deleted',JSON.stringify(d.slice(-500)));}queueSync('snapshots');renderSnapshots();};
 async function copyReport(v,chk){
   const u=current.profile.user;
   const txt=`Roblox 帳號估價報告\n帳號：${u.name}（${u.displayName}）帳齡 ${v.ageYears.toFixed(1)} 年\n合理市場價：${nt(v.prices['合理市場價'])}\n保守 ${nt(v.prices['保守價'])}／樂觀 ${nt(v.prices['樂觀價'])}／快速成交 ${nt(v.prices['快速成交價'])}／刊登 ${nt(v.prices['刊登參考價'])}\n組成：${Object.entries(v.groups).filter(([,x])=>x>0).map(([k,x])=>k+' '+nt(x*params.rate)).join('、')}\n信心分數 ${chk.score}/100\n估價僅供參考，資料來源 Roblox 公開 API 與 Rolimons。`;
@@ -307,17 +508,16 @@ $('#searchForm').onsubmit=async e=>{
   e.preventDefault();
   const username=$('#username').value.trim();if(!username)return;
   $('#goBtn').disabled=true;$('#result').innerHTML='';
-  supplement={robux:0,email:'unknown',premium:'unknown',manual:[]};
   try{
     current=await fetchAll(username,(steps,state)=>{
       const done=Object.values(state).filter(s=>s==='done'||s==='fail').length;
-      $('#progress').innerHTML=`<div class="card"><div class="bar"><i style="width:${done/5*100}%"></i></div><div class="progress" style="margin-top:12px">${Object.entries(steps).map(([k,label])=>`<div class="pstep">${state[k]==='done'?'✓':state[k]==='fail'?'✕':state[k]==='run'?'<span class="spin"></span>':'…'} ${label}</div>`).join('')}</div></div>`;
+      $('#progress').innerHTML=`<div class="card fade"><div class="bar"><i style="width:${done/5*100}%"></i></div><div class="progress" style="margin-top:14px">${Object.entries(steps).map(([k,label])=>`<div class="pstep ${state[k]||''}"><span class="st">${state[k]==='done'?'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg>':state[k]==='fail'?'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>':state[k]==='run'?'<span class="spin"></span>':'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/></svg>'}</span>${label}</div>`).join('')}</div><div class="skel" style="height:26px;width:46%;margin-top:20px"></div><div class="skel" style="height:14px;width:72%;margin-top:12px"></div><div class="skel" style="height:14px;width:58%;margin-top:8px"></div></div>`;
     });
     $('#progress').innerHTML='';renderResult();
     try{logSearch(current.profile.user.name,Math.round(compute(current).marketNT),'single',true);}catch{}
   }catch(err){
     const plain=plainUsername(username);if(plain)logSearch(plain,null,'single',false);
-    $('#progress').innerHTML=`<div class="card"><p class="err">${esc(err.message)}</p><p class="muted small">請確認 username 正確，或稍後再試。</p></div>`;}
+    $('#progress').innerHTML=`<div class="card errcard fade"><span class="eic"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V13M12 16.5v.1"/></svg></span><p class="err" style="margin:0 0 6px">${esc(err.message)}</p><p class="muted small" style="margin:0">請確認 username 正確，或稍後再試。</p></div>`;}
   $('#goBtn').disabled=false;
 };
 
@@ -345,3 +545,5 @@ $('#batchCsv').onclick=()=>{
   const csv='username,marketNT,rap,collectibleTypes,error\n'+batchRows.map(r=>[r.username,r.marketNT,r.rap,r.coll,JSON.stringify(r.error)].join(',')).join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='roblox-valuation-batch.csv';a.click();
 };
+
+initAuth();

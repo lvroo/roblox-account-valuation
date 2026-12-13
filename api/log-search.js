@@ -2,6 +2,7 @@
 // Fail-soft: if records are not configured or the insert fails, the visitor
 // still gets a 200 and the valuation result is never affected.
 import { sendJson, readJson, ipHash, parseUa, refererHost, rateHit, supabase, supabaseConfigured } from './_records.js';
+import { sessionUser } from './_auth.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return sendJson(res, 405, { error: 'method not allowed' });
@@ -29,6 +30,18 @@ export default async function handler(req, res) {
       headers: { prefer: 'return=minimal' },
       body: JSON.stringify(row),
     });
+    // Logged-in users also get a personal history row ("我的搜尋紀錄").
+    // Fail-soft: a missing user_history table never breaks the valuation.
+    const me = sessionUser(req);
+    if (me) {
+      await supabase('/rest/v1/user_history', {
+        method: 'POST',
+        headers: { prefer: 'return=minimal' },
+        body: JSON.stringify({
+          roblox_user_id: me.id, username, estimate_twd: estimate, mode, success,
+        }),
+      }).catch(() => null);
+    }
     if (!r.ok) return sendJson(res, 200, { ok: false, skipped: true, reason: 'insert-failed' });
     return sendJson(res, 200, { ok: true, stored: true });
   } catch {

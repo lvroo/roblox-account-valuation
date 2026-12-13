@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>隱私與使用條款｜Roblox 帳號一鍵估價</title>
+<meta name="description" content="Roblox 帳號一鍵估價網站的隱私說明與使用條款，包含 Roblox 登入與雲端同步的資料處理方式。">
+<style>
+:root{--bg:#f4f6f9;--surface:#fff;--text:#17222e;--muted:#647386;--border:#e0e7ef;--accent:#1d5c99}
+@media(prefers-color-scheme:dark){:root{--bg:#0a0f15;--surface:#111923;--text:#e9eff6;--muted:#9fb0c3;--border:#1f2d3f;--accent:#8fc0e8}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI","Noto Sans TC","PingFang TC",sans-serif;background:var(--bg);color:var(--text);line-height:1.75}
+.wrap{max-width:760px;margin:0 auto;padding:36px 20px 72px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:28px 30px}
+h1{font-size:26px;margin:0 0 6px}h2{font-size:18px;margin:26px 0 8px}
+p,li{color:var(--muted)}a{color:var(--accent)}
+.date{color:var(--muted);font-size:13px;margin:0 0 18px}
+</style>
+</head>
+<body>
+<div class="wrap"><div class="card">
+<h1>隱私與使用條款</h1>
+<p class="date">Roblox 帳號一鍵估價（roblox-account-value-tw.vercel.app）・最後更新：2026-12-13</p>
+
+<h2>本站是什麼</h2>
+<p>本站提供 Roblox 帳號公開資料的估價參考：輸入 username 後，查詢 Roblox 官方公開 API 與 Rolimons 第三方價格，逐項列出明細並估計市場價值。估價僅供參考，實際成交價依市場與買賣雙方而定。本站與 Roblox Corporation 無關聯，Roblox 為其商標。</p>
+
+<h2>搜尋紀錄</h2>
+<p>每次估價完成時，本站會記錄：被查詢的 Roblox username、估價金額、單一或批次模式、是否成功、查詢時間、訪客所在國家、裝置與瀏覽器類型、來源網站主機名。IP 位址經雜湊處理後才儲存，無法還原為完整位址。這些紀錄只用於了解使用情況、熱門查詢與改善服務，不會出售或提供給第三方廣告使用。</p>
+
+<h2>Roblox 登入（選用）</h2>
+<ul>
+<li>登入透過 Roblox 官方 OAuth 2.0 授權流程，在 Roblox 官方頁面完成；本站不會看到、也不收集你的 Roblox 密碼。</li>
+<li>本站只請求 <code>openid</code> 與 <code>profile</code> 權限，取得你的 Roblox user id、username、顯示名稱與頭像，用來辨識你的雲端資料。</li>
+<li>登入完成後，本站即丟棄 Roblox 的 access token 與 refresh token，不保存；本站以自己的簽章 cookie 維持登入狀態（效期 30 天，可隨時登出）。</li>
+<li>登入後，你的快照、估價參數、補填設定與搜尋紀錄會存放在站長的 Supabase 資料庫中，以便跨裝置同步；資料以你的 Roblox user id 區分，其他使用者無法存取。</li>
+<li>你可以在「快照紀錄」頁清除自己的搜尋紀錄；如需刪除全部雲端資料，請透過站長的 Discord 伺服器聯絡站長刪除。</li>
+</ul>
+
+<h2>資料保存與刪除</h2>
+<p>搜尋紀錄與雲端同步資料保存在站長的資料庫中，站長可定期刪除舊紀錄。未登入時，快照與參數只存在你自己的瀏覽器（localStorage），本站無法讀取。</p>
+
+<h2>使用條款</h2>
+<ul>
+<li>本站估價結果為公開資料的整理與推估，不保證準確性，也不構成交易建議。</li>
+<li>請勿以自動化方式大量查詢、灌爆紀錄或干擾本站運作；站長可限制異常使用。</li>
+<li>Roblox 帳號交易違反 Roblox 服務條款，相關風險由使用者自行承擔；本站僅提供資訊整理工具。</li>
+</ul>
+
+<p><a href="/">← 回估價網站</a></p>
+</div></div>
+</body></html>

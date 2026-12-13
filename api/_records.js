@@ -91,7 +91,9 @@ export async function supabase(path, opt = {}) {
       signal: ctrl.signal,
       headers: {
         apikey: key,
-        authorization: `Bearer ${key}`,
+        // 新版 sb_secret_ key 不是 JWT，只能放 apikey header；
+        // 舊版 service_role JWT 才同時放 Authorization。
+        ...(key.startsWith('sb_') ? {} : { authorization: `Bearer ${key}` }),
         'content-type': 'application/json',
         ...(opt.headers || {}),
       },

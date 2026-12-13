@@ -7,36 +7,56 @@
 <meta name="theme-color" content="#173f5f">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23173f5f'/%3E%3Ctext x='50' y='68' font-size='56' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3ER%3C/text%3E%3C/svg%3E">
 <style>
-:root{--bg:#f4f2ee;--surface:#fff;--surface2:#faf8f4;--text:#1d2733;--muted:#66727f;--border:#e2ddd2;--accent:#173f5f;--accent2:#20639b;--bad:#b3402e;--shadow:0 10px 30px rgba(29,39,51,.08);--radius:16px}
-html[data-theme=dark]{--bg:#11161c;--surface:#1a222c;--surface2:#151d26;--text:#e8edf2;--muted:#9aa7b4;--border:#2b3744;--accent:#7db3dd;--accent2:#a8cbe8;--bad:#e07a63;--shadow:0 10px 30px rgba(0,0,0,.35)}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
-a{color:var(--accent2)}button,input,select{font:inherit;color:inherit}
-.wrap{max-width:1120px;margin:0 auto;padding:20px 16px 64px}
-header.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0 18px}
-.logo{font-weight:800;font-size:20px}.logo span{color:var(--accent2)}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:14px 0}
-input[type=text],input[type=password],input[type=date]{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:11px 14px;width:100%}
-.btn{background:var(--accent);color:#fff;border:0;border-radius:12px;padding:11px 18px;font-weight:700;cursor:pointer;white-space:nowrap}
-html[data-theme=dark] .btn{color:#0e1620}.btn:disabled{opacity:.5;cursor:wait}
-.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--border)}.btn.small{padding:7px 12px;font-size:14px}
-.grid{display:grid;gap:12px}.g4{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
-.stat b{font-size:30px;font-variant-numeric:tabular-nums}.muted{color:var(--muted)}.small{font-size:13px}.err{color:var(--bad);font-weight:650}
-.controls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.controls>*{flex:1;min-width:150px}.controls .btn{flex:0}
-table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px;border-bottom:1px solid var(--border);text-align:left;vertical-align:middle}
-th{color:var(--muted);position:sticky;top:0;background:var(--surface)}
-.tblwrap{max-height:620px;overflow:auto;border:1px solid var(--border);border-radius:12px}
+:root{--bg:#f4f6f9;--surface:#ffffff;--surface2:#f7f9fc;--surface3:#eef2f7;--text:#17222e;--muted:#647386;--faint:#8a97a8;--border:#e0e7ef;--border2:#ccd7e3;--accent:#1d5c99;--accent2:#2f7fc4;--btn:#1d5c99;--btn-text:#ffffff;--good:#237a55;--bad:#b3402e;--shadow:0 1px 2px rgba(23,34,46,.04),0 12px 32px rgba(23,34,46,.06);--radius:18px}
+html[data-theme=dark]{--bg:#0a0f15;--surface:#111923;--surface2:#0d141e;--surface3:#182434;--text:#e9eff6;--muted:#9fb0c3;--faint:#71859c;--border:#1f2d3f;--border2:#2c405a;--accent:#8fc0e8;--accent2:#a9cfee;--btn:#7fb6e0;--btn-text:#0a1622;--good:#5cb894;--bad:#e07a63;--shadow:0 1px 2px rgba(0,0,0,.3),0 16px 40px rgba(0,0,0,.35)}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI","Noto Sans TC","PingFang TC",sans-serif;background:var(--bg);color:var(--text);line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:var(--accent2);text-decoration:none}a:hover{text-decoration:underline}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:18px 20px 72px}
+header.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0 6px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px}
+.logo .mark{width:32px;height:32px;border-radius:9px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800}
+html[data-theme=dark] .logo .mark{background:var(--btn);color:var(--btn-text)}
+.logo span{color:var(--accent2)}
+#themeSel{width:auto;padding:8px 32px 8px 14px;border-radius:999px;background:var(--surface);border:1px solid var(--border);font-size:14px;font-weight:600;cursor:pointer}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px;margin:16px 0}
+.card h2{margin:0 0 8px;font-size:22px}.card h3{margin:0 0 12px;font-size:16px}
+#loginBox{max-width:440px;margin:64px auto;padding:32px 30px}
+input[type=text],input[type=password],input[type=date]{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:11px 14px;width:100%;transition:border-color .15s}
+input:focus{border-color:var(--accent2);outline:none}
+.btn{background:var(--btn);color:var(--btn-text);border:1px solid transparent;border-radius:12px;padding:11px 20px;font-weight:700;cursor:pointer;white-space:nowrap;transition:opacity .15s,transform .15s}
+.btn:hover{opacity:.9}.btn:active{transform:scale(.98)}.btn:disabled{opacity:.5;cursor:wait}
+.btn.ghost{background:transparent;color:var(--text);border-color:var(--border)}
+.btn.ghost:hover{background:var(--surface3);opacity:1}
+.btn.small{padding:7px 14px;font-size:14px;border-radius:10px}
+.grid{display:grid;gap:14px}.g4{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.stat{margin:0}.stat .slabel{color:var(--muted);font-size:13px;font-weight:600;margin-bottom:4px}
+.stat b{font-size:32px;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1.15}
+.muted{color:var(--muted)}.small{font-size:13px}.err{color:var(--bad);font-weight:650}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.controls>*{flex:1;min-width:150px}.controls .btn{flex:0}
+.tblwrap{max-height:620px;overflow:auto;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--border);text-align:left;vertical-align:middle}
+tbody tr{transition:background .12s}tbody tr:hover{background:var(--surface2)}
+tbody tr:last-child td{border-bottom:0}
+th{color:var(--faint);font-weight:650;font-size:12px;letter-spacing:.06em;position:sticky;top:0;background:var(--surface);z-index:1;box-shadow:0 1px 0 var(--border)}
 .num{font-variant-numeric:tabular-nums;text-align:right}
-.badge{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;border:1px solid var(--border);background:var(--surface2);white-space:nowrap;margin:2px 0}
-.pager{display:flex;gap:8px;align-items:center;justify-content:center;margin:14px 0;flex-wrap:wrap}
-ol{padding-left:22px}code{background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:1px 6px}
-@media(max-width:640px){.card{padding:16px}th,td{padding:7px 5px}}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--surface3);color:var(--muted);white-space:nowrap;margin:2px 2px 2px 0}
+.pager{display:flex;gap:10px;align-items:center;justify-content:center;margin:16px 0 4px;flex-wrap:wrap}
+ol{padding-left:22px;line-height:1.8}
+code{background:var(--surface3);border:1px solid var(--border);border-radius:6px;padding:1px 7px;font-size:13px}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.fade{animation:fade .3s ease both}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:640px){.wrap{padding:14px 14px 56px}.card{padding:18px}#loginBox{margin:36px auto;padding:26px 20px}th,td{padding:8px 7px}.controls>*{min-width:130px}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header class="top"><div class="logo">搜尋紀錄<span>後台</span></div>
+<header class="top"><div class="logo"><span class="mark">R</span><span style="color:var(--text)">搜尋紀錄<span>後台</span></span></div>
 <div><a href="/" class="small">回估價網站</a>
-<select id="themeSel" style="width:auto;padding:8px 10px;margin-left:10px"><option value="system">跟隨系統</option><option value="light">淺色</option><option value="dark">深色</option></select></div></header>
+<select id="themeSel" aria-label="主題" style="margin-left:10px"><option value="system">跟隨系統</option><option value="light">淺色</option><option value="dark">深色</option></select></div></header>
 
 <div id="setupBox" class="card" hidden>
   <h2>尚未設定搜尋紀錄</h2>
@@ -51,7 +71,7 @@ ol{padding-left:22px}code{background:var(--surface2);border:1px solid var(--bord
   <p class="small muted">未設定完成前，估價網站照常運作，只是不會記錄搜尋。</p>
 </div>
 
-<div id="loginBox" class="card" hidden style="max-width:440px;margin:40px auto">
+<div id="loginBox" class="card fade" hidden>
   <h2>管理員登入</h2>
   <p class="muted small">密碼是你設定在 Vercel 環境變數 <code>ADMIN_PASSWORD</code> 的值，只會送到本站後端驗證。</p>
   <form id="loginForm">
@@ -63,13 +83,13 @@ ol{padding-left:22px}code{background:var(--surface2);border:1px solid var(--bord
 
 <div id="dash" hidden>
   <div class="grid g4">
-    <div class="card stat"><div class="muted small">今日搜尋</div><b id="stToday">—</b></div>
-    <div class="card stat"><div class="muted small">總搜尋數</div><b id="stTotal">—</b></div>
-    <div class="card stat"><div class="muted small">不重複被查 username</div><b id="stUnique">—</b></div>
-    <div class="card stat"><div class="muted small">目前篩選結果</div><b id="stFiltered">—</b></div>
+    <div class="card stat"><div class="slabel">今日搜尋</div><b id="stToday">—</b></div>
+    <div class="card stat"><div class="slabel">總搜尋數</div><b id="stTotal">—</b></div>
+    <div class="card stat"><div class="slabel">不重複被查 username</div><b id="stUnique">—</b></div>
+    <div class="card stat"><div class="slabel">目前篩選結果</div><b id="stFiltered">—</b></div>
   </div>
   <div class="card">
-    <h3 style="margin-top:0">熱門被查 Top 10</h3>
+    <h3>熱門被查 Top 10</h3>
     <div id="topList" class="small muted">—</div>
   </div>
   <div class="card">
