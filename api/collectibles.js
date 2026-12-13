@@ -23,15 +23,19 @@ export default async function handler(req, res) {
     try { roli = await rolimons(); } catch (e) { roliError = e.message; }
     const list = [...byAsset.values()];
     const thumbs = await assetThumbs(list.map(x => x.assetId));
-    let roliCovered = 0;
+    let roliCovered = 0, roliValueAssigned = 0;
     for (const x of list) {
       x.thumb = thumbs[x.assetId] || null;
       x.thumbSource = x.thumb ? '官方' : null;
       const info = roli ? roliInfo(roli.items[String(x.assetId)]) : null;
       x.rolimons = info;
-      if (info?.value) roliCovered++;
+      // Rolimons tracks most limiteds but only assigns a consensus `value` to some;
+      // the rest are priced by RAP (Rolimons convention: value=-1). Count both separately
+      // so coverage display does not look like missing data.
+      if (info) roliCovered++;
+      if (info?.value) roliValueAssigned++;
       if (!x.thumb && info) { x.thumb = `https://www.rolimons.com/images/${x.assetId}.png`; x.thumbSource = 'Rolimons（第三方）'; }
     }
-    send(res, 200, { blocked, totalInstances: items.length, unique: list.length, items: list, rolimons: roli ? { fetchedAt: roli.fetchedAt, count: roli.count, covered: roliCovered } : null, roliError });
+    send(res, 200, { blocked, totalInstances: items.length, unique: list.length, items: list, rolimons: roli ? { fetchedAt: roli.fetchedAt, count: roli.count, covered: roliCovered, valueAssigned: roliValueAssigned } : null, roliError });
   } catch (e) { send(res, 502, { error: e.message }); }
 }
