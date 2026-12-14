@@ -3,6 +3,11 @@
 //               history: [ {id, username, estimate_twd, mode, success, created_at} ] }
 //   PUT    { kind, payload } -> upsert one kind for the session user
 //   DELETE ?action=history   -> clear the session user's search history
+// v3.0 市集（已驗證用戶）：
+//   POST   ?action=listing / ?action=want / ?action=trade
+//   DELETE ?action=listing&id= / ?action=want&id=（只能刪自己的）
+//   GET    ?action=mine -> { configured, listings, wants, trades }
+//   市集表格未建/Supabase 錯誤 -> 503 {configured:false,error:'...supabase-v3.sql'}
 // Every operation is scoped to the roblox_user_id in the signed session
 // cookie; a client can never read or write another user's rows.
 import { sessionUser } from './_auth.js';
@@ -57,16 +62,162 @@ function validPayload(kind, payload) {
   return false;
 }
 
+// ---------- v3.0 市集 ----------
+const MARKET_ACTIONS = new Set(['listing', 'want', 'trade', 'mine']);
+const MARKET_NOT_READY = { configured: false, error: '市集資料表尚未建立，請站長執行 supabase-v3.sql' };
+const USERNAME_RE = /^[A-Za-z0-9_]{3,20}$/;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const MAX_PRICE_TWD = 100000000;
+
+// 回傳 {value} 或 {error}；required 時不可空白，長度超過直接拒絕不截斷
+function textField(v, max, required) {
+  if (v == null) return required ? { error: '缺少必填欄位' } : { value: '' };
+  if (typeof v !== 'string') return { error: '欄位格式不正確' };
+  const s = v.trim();
+  if (required && !s) return { error: '缺少必填欄位' };
+  if (s.length > max) return { error: `欄位過長（上限 ${max} 字）` };
+  return { value: s };
+}
+// 金額：整數台幣；required 時 0<price<=1億，選填時空白回 null
+function priceField(v, required) {
+  if (v == null || v === '') return required ? { error: '缺少價格' } : { value: null };
+  const n = Number(v);
+  if (!Number.isFinite(n) || n <= 0 || n > MAX_PRICE_TWD) return { error: '價格超出範圍' };
+  return { value: Math.round(n) };
+}
+
+async function marketInsert(res, table, row) {
+  const r = await supabase(`/rest/v1/${table}`, {
+    method: 'POST',
+    headers: { prefer: 'return=representation' },
+    body: JSON.stringify(row),
+  });
+  if (!r.ok) return sendJson(res, 503, MARKET_NOT_READY);
+  const saved = Array.isArray(r.body) ? r.body[0] : null;
+  return sendJson(res, 200, { ok: true, id: saved?.id ?? null });
+}
+
+async function handleMarket(req, res, user, q) {
+  if (req.method === 'GET' && q.action === 'mine') {
+    const [listR, wantR, tradeR] = await Promise.all([
+      supabase(`/rest/v1/listings?select=*&seller_roblox_user_id=eq.${user.id}&order=created_at.desc&limit=100`),
+      supabase(`/rest/v1/wants?select=*&buyer_roblox_user_id=eq.${user.id}&order=created_at.desc&limit=100`),
+      supabase(`/rest/v1/trades?select=*&reporter_roblox_user_id=eq.${user.id}&order=created_at.desc&limit=100`),
+    ]);
+    if (!listR.ok || !wantR.ok || !tradeR.ok) return sendJson(res, 503, MARKET_NOT_READY);
+    return sendJson(res, 200, {
+      configured: true,
+      listings: listR.body || [], wants: wantR.body || [], trades: tradeR.body || [],
+    });
+  }
+
+  if (req.method === 'DELETE' && (q.action === 'listing' || q.action === 'want')) {
+    const id = String(q.id || '');
+    if (!UUID_RE.test(id)) return sendJson(res, 400, { error: '缺少有效 id' });
+    const table = q.action === 'listing' ? 'listings' : 'wants';
+    const ownerCol = q.action === 'listing' ? 'seller_roblox_user_id' : 'buyer_roblox_user_id';
+    const r = await supabase(`/rest/v1/${table}?id=eq.${id}&${ownerCol}=eq.${user.id}`, {
+      method: 'DELETE',
+      headers: { prefer: 'return=representation' },
+    });
+    if (!r.ok) return sendJson(res, 503, MARKET_NOT_READY);
+    if (!Array.isArray(r.body) || !r.body.length) {
+      return sendJson(res, 404, { error: '找不到，或不是你自己的刊登' });
+    }
+    return sendJson(res, 200, { ok: true });
+  }
+
+  if (req.method !== 'POST') return sendJson(res, 405, { error: 'method not allowed' });
+  const b = await readJsonLarge(req);
+
+  if (q.action === 'listing') {
+    const account = String(b.account_username || '').trim();
+    if (!USERNAME_RE.test(account)) return sendJson(res, 400, { error: 'account_username 格式不正確' });
+    const title = textField(b.title, 80, true);
+    const price = priceField(b.price_twd, true);
+    const estimate = priceField(b.estimate_twd, false);
+    const description = textField(b.description, 1000, false);
+    const contact = textField(b.contact, 120, false);
+    const bad = [title, price, estimate, description, contact].find(x => x.error);
+    if (bad) return sendJson(res, 400, { error: bad.error });
+    return marketInsert(res, 'listings', {
+      seller_roblox_user_id: user.id, seller_username: user.username,
+      account_username: account, title: title.value, price_twd: price.value,
+      estimate_twd: estimate.value, description: description.value,
+      contact: contact.value, status: 'active',
+    });
+  }
+
+  if (q.action === 'want') {
+    const title = textField(b.title, 80, true);
+    const budget = priceField(b.budget_twd, false);
+    const description = textField(b.description, 1000, false);
+    const contact = textField(b.contact, 120, false);
+    const bad = [title, budget, description, contact].find(x => x.error);
+    if (bad) return sendJson(res, 400, { error: bad.error });
+    return marketInsert(res, 'wants', {
+      buyer_roblox_user_id: user.id, buyer_username: user.username,
+      title: title.value, budget_twd: budget.value,
+      description: description.value, contact: contact.value, status: 'active',
+    });
+  }
+
+  if (q.action === 'trade') {
+    const counterparty = String(b.counterparty_username || '').trim();
+    if (!USERNAME_RE.test(counterparty)) return sendJson(res, 400, { error: 'counterparty_username 格式不正確' });
+    const price = priceField(b.price_twd, false);
+    const comment = textField(b.comment, 500, false);
+    const rating = Number(b.rating);
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+      return sendJson(res, 400, { error: 'rating 須為 1–5 整數' });
+    }
+    const bad = [price, comment].find(x => x.error);
+    if (bad) return sendJson(res, 400, { error: bad.error });
+    const tradeR = await supabase('/rest/v1/trades', {
+      method: 'POST',
+      headers: { prefer: 'return=representation' },
+      body: JSON.stringify({
+        reporter_roblox_user_id: user.id, reporter_username: user.username,
+        counterparty_username: counterparty, price_twd: price.value,
+        rating, comment: comment.value,
+      }),
+    });
+    if (!tradeR.ok) return sendJson(res, 503, MARKET_NOT_READY);
+    const ratingR = await supabase('/rest/v1/ratings', {
+      method: 'POST',
+      headers: { prefer: 'return=minimal' },
+      body: JSON.stringify({
+        seller_username: counterparty,
+        rater_roblox_user_id: user.id, rater_username: user.username,
+        rating, comment: comment.value,
+      }),
+    });
+    // REST 無交易：trades 已寫入但 ratings 失敗時仍回 503 讓前端知道未完整成功
+    if (!ratingR.ok) return sendJson(res, 503, MARKET_NOT_READY);
+    const saved = Array.isArray(tradeR.body) ? tradeR.body[0] : null;
+    return sendJson(res, 200, { ok: true, id: saved?.id ?? null });
+  }
+
+  return sendJson(res, 405, { error: 'method not allowed' });
+}
+
 export default async function handler(req, res) {
   const user = sessionUser(req);
   if (!user) return sendJson(res, 401, { error: '尚未登入' });
-  if (!supabaseConfigured()) return sendJson(res, 503, { error: '雲端同步尚未設定', configured: false });
+  const q = req.query || {};
+  const isMarket = MARKET_ACTIONS.has(q.action);
+  if (!supabaseConfigured()) {
+    return isMarket
+      ? sendJson(res, 503, MARKET_NOT_READY)
+      : sendJson(res, 503, { error: '雲端同步尚未設定', configured: false });
+  }
   if (rateHit('user-data:' + user.id, 240, 60000)) {
     return sendJson(res, 429, { error: '請求太頻繁，請稍後再試' });
   }
-  const q = req.query || {};
 
   try {
+    if (isMarket) return await handleMarket(req, res, user, q);
+
     if (req.method === 'GET') {
       const [dataR, histR] = await Promise.all([
         supabase(`/rest/v1/user_data?select=kind,payload,updated_at&roblox_user_id=eq.${user.id}`),
@@ -113,6 +264,7 @@ export default async function handler(req, res) {
     return sendJson(res, 405, { error: 'method not allowed' });
   } catch (e) {
     if (e.message === 'payload too large') return sendJson(res, 413, { error: 'payload too large' });
+    if (isMarket) return sendJson(res, 503, MARKET_NOT_READY);
     return sendJson(res, 502, { error: '雲端同步失敗' });
   }
 }

@@ -42,6 +42,18 @@ async function discoverOwned(userId) {
   }
   return { passes: out, blocked, error };
 }
+// assetThumbs 內部以 100 張一批串行查詢；通行證圖示多時分組平行（4 組），
+// 結果合併，欄位與失敗行為不變（任一組失敗仍整體拋錯）。
+async function assetThumbsParallel(ids) {
+  const uniq = [...new Set(ids.filter(Boolean))];
+  if (uniq.length <= 100) return assetThumbs(uniq);
+  const groups = [];
+  for (let i = 0; i < uniq.length; i += 250) groups.push(uniq.slice(i, i + 250));
+  const maps = await pool(groups, 4, g => assetThumbs(g));
+  const failed = maps.find(m => m && m.__error);
+  if (failed) throw new Error(failed.__error);
+  return Object.assign({}, ...maps);
+}
 export default async function handler(req, res) {
   if (rateLimited(req)) return send(res, 429, { error: '查詢太頻繁' });
   const userId = Number(req.query.userId);
@@ -88,7 +100,7 @@ export default async function handler(req, res) {
       owned: ownedAll.filter(x => x.game === g.game && x.knownGame),
       blocked: discovered.blocked ? 1 : 0,
     }));
-    const thumbs = await assetThumbs(ownedAll.map(x => x.iconAssetId).filter(Boolean));
+    const thumbs = await assetThumbsParallel(ownedAll.map(x => x.iconAssetId).filter(Boolean));
     ownedAll.forEach(x => { x.thumb = x.iconAssetId ? (thumbs[x.iconAssetId] || null) : null; x.thumbSource = x.thumb ? '官方' : null; });
     send(res, 200, {
       games, ownedAll,

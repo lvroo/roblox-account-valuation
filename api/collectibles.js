@@ -1,9 +1,23 @@
-import { jfetch, send, rateLimited, assetThumbs, rolimons, roliInfo } from '../lib/roblox.mjs';
+import { jfetch, send, rateLimited, assetThumbs, rolimons, roliInfo, pool } from '../lib/roblox.mjs';
+// assetThumbs 內部以 100 張一批串行查詢；收藏品多時分組平行（4 組），
+// 結果合併，欄位與失敗行為不變（任一組失敗仍整體拋錯）。
+async function assetThumbsParallel(ids) {
+  const uniq = [...new Set(ids.filter(Boolean))];
+  if (uniq.length <= 100) return assetThumbs(uniq);
+  const groups = [];
+  for (let i = 0; i < uniq.length; i += 250) groups.push(uniq.slice(i, i + 250));
+  const maps = await pool(groups, 4, g => assetThumbs(g));
+  const failed = maps.find(m => m && m.__error);
+  if (failed) throw new Error(failed.__error);
+  return Object.assign({}, ...maps);
+}
 export default async function handler(req, res) {
   if (rateLimited(req)) return send(res, 429, { error: '查詢太頻繁' });
   const userId = Number(req.query.userId);
   if (!userId) return send(res, 400, { error: '缺少 userId' });
   try {
+    // Rolimons（快取 1 小時）提前與收藏品翻頁平行，不等翻完才開始
+    const roliP = rolimons().then(r => ({ roli: r }), e => ({ roliError: e.message }));
     let items = [], cursor = '', pages = 0, blocked = false;
     while (pages < 30) {
       const r = await jfetch(`https://inventory.roblox.com/v1/users/${userId}/assets/collectibles?limit=100&sortOrder=Asc${cursor ? '&cursor=' + encodeURIComponent(cursor) : ''}`);
@@ -19,10 +33,11 @@ export default async function handler(req, res) {
       cur.qty++; if (it.serialNumber) cur.serials.push(it.serialNumber);
       byAsset.set(it.assetId, cur);
     }
-    let roli = null, roliError = null;
-    try { roli = await rolimons(); } catch (e) { roliError = e.message; }
     const list = [...byAsset.values()];
-    const thumbs = await assetThumbs(list.map(x => x.assetId));
+    const [{ roli = null, roliError = null }, thumbs] = await Promise.all([
+      roliP,
+      assetThumbsParallel(list.map(x => x.assetId)),
+    ]);
     let roliCovered = 0, roliValueAssigned = 0;
     for (const x of list) {
       x.thumb = thumbs[x.assetId] || null;

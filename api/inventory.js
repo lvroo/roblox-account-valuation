@@ -16,12 +16,26 @@ function promoEstimate(typeId) {
   if ([17, 18, 79].includes(typeId)) return 100;
   return 0;
 }
+// assetThumbs 內部以 100 張一批串行查詢；大量飾品時分組平行（4 組）
+// 結果合併，欄位與失敗行為不變（任一組失敗仍整體拋錯）。
+async function assetThumbsParallel(ids) {
+  const uniq = [...new Set(ids.filter(Boolean))];
+  if (uniq.length <= 100) return assetThumbs(uniq);
+  const groups = [];
+  for (let i = 0; i < uniq.length; i += 250) groups.push(uniq.slice(i, i + 250));
+  const maps = await pool(groups, 4, g => assetThumbs(g));
+  const failed = maps.find(m => m && m.__error);
+  if (failed) throw new Error(failed.__error);
+  return Object.assign({}, ...maps);
+}
 export default async function handler(req, res) {
   if (rateLimited(req)) return send(res, 429, { error: '查詢太頻繁' });
   const userId = Number(req.query.userId);
   if (!userId) return send(res, 400, { error: '缺少 userId' });
   try {
     const fetchedAt = new Date().toISOString();
+    // Rolimons（快取 1 小時）提前與庫存分類查詢平行，不等分類抓完才開始
+    const roliP = rolimons().catch(() => null);
     const typeIds = Object.keys(TYPES).map(Number);
     const categories = await pool(typeIds, 10, async (typeId) => {
       let items = [], cursor = '', pages = 0, status = 'ok';
@@ -40,8 +54,8 @@ export default async function handler(req, res) {
     // 即時查價：economy details（快取縮短為 1 小時）+ Rolimons 第三方市場價
     const [details, thumbs, roli] = await Promise.all([
       pool(ids, 24, id => assetDetail(id)),
-      assetThumbs(ids),
-      rolimons().catch(() => null),
+      assetThumbsParallel(ids),
+      roliP,
     ]);
     // 第一輪分類：找出需要第三方市場價的官方飾品（無售價或疑似 toy code/禮品卡/活動限定）
     const prelim = ids.map((id, i) => {
