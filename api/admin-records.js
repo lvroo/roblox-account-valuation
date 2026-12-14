@@ -7,7 +7,9 @@
 //   record-prices(POST) / similar / rankings / site-settings / user-page /
 //   suggest。v4.0 管理員 action（密碼驗證後）：reports / report-resolve /
 //   blacklist / tickets / ticket-resolve / site-settings-admin / backup /
-//   analytics。表未建時公開回 configured:false 200，管理寫入回 503
+//   analytics。v5.1 管理員 action：stats / trend / detail / export / cleanup
+//   （搜尋紀錄儀表板；位置為 Vercel IP 地理標頭的城市級約略位置，
+//   欄位未建時降級舊欄位）。表未建時公開回 configured:false 200，管理寫入回 503
 //   提示執行 supabase-v4.sql。
 // 市集表格（listings/wants/ratings）未建立或 Supabase 未設定時回
 // {configured:false,...} HTTP 200，絕不讓公開頁面壞掉。
@@ -569,9 +571,378 @@ async function publicSuggest(req, res, q) {
   } catch { return sendJson(res, 200, { suggestions: [] }); }
 }
 
+
+// ---------- v5.1 搜尋紀錄後台 ----------
+// 位置欄位（region/city/timezone/lat/lng）來自 Vercel IP 地理標頭，
+// 為城市級約略位置、非 GPS 精確定位；欄位未建（supabase-v5.1.sql 未跑）
+// 時查詢自動降級為舊欄位，不讓後台壞掉。
+const SEARCH_FIELDS_V51 = 'id,created_at,username,estimate_twd,mode,success,country,region,city,timezone,lat,lng,device,browser,referer_host,ip_hash';
+const SEARCH_FIELDS_LEGACY = 'id,created_at,username,estimate_twd,mode,success,country,device,browser,referer_host,ip_hash';
+let searchGeoColumns = null; // null=未知 true/false 快取（per-instance）
+async function searchSelect(qs, opt) {
+  // qs 不含 select；先試含位置欄位，欄位不存在（42703/PGRST204）降級舊欄位
+  if (searchGeoColumns !== false) {
+    const r = await supabase(`/rest/v1/search_logs?select=${SEARCH_FIELDS_V51}${qs}`, opt);
+    if (r.ok) { searchGeoColumns = true; return r; }
+    const code = r.body?.code;
+    if (code !== '42703' && code !== 'PGRST204' && r.status !== 400) return r;
+    searchGeoColumns = false;
+  }
+  return supabase(`/rest/v1/search_logs?select=${SEARCH_FIELDS_LEGACY}${qs}`, opt);
+}
+const shortHash = h => (h ? String(h).slice(0, 12) : null);
+function publicSearchRow(x) {
+  if (!x) return x;
+  const { ip_hash, ...rest } = x;
+  return { ...rest, ip_hash_short: shortHash(ip_hash) };
+}
+function validDateParam(v) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v || '')) return '';
+  const d = new Date(v + 'T00:00:00+08:00');
+  return Number.isFinite(d.getTime()) &&
+    new Date(d.getTime() + 8 * 3600e3).toISOString().slice(0, 10) === v ? v : '';
+}
+// 共用篩選解析（列表/匯出共用）；回傳 PostgREST filter 陣列與正規化值
+function parseSearchFilters(q) {
+  const keyword = String(q.q || '').trim().slice(0, 40).replace(/[%(),*]/g, '');
+  const from = validDateParam(q.from);
+  const to = validDateParam(q.to);
+  const success = q.success === 'true' ? true : q.success === 'false' ? false : null;
+  const mode = q.mode === 'batch' || q.mode === 'single' ? q.mode : '';
+  const countryRaw = String(q.country || '').trim().slice(0, 8);
+  const country = /^[A-Za-z]{2}$/.test(countryRaw) ? countryRaw.toUpperCase() : '';
+  const device = ['Mobile', 'Desktop', 'Tablet'].includes(q.device) ? q.device : '';
+  const cleanPlace = v => String(v || '').trim().slice(0, 60).replace(/[%(),*]/g, '');
+  const region = cleanPlace(q.region);
+  const city = cleanPlace(q.city);
+  const filters = [];
+  if (keyword) filters.push(`username=ilike.*${encodeURIComponent(keyword)}*`);
+  if (from) filters.push(`created_at=gte.${from}T00:00:00%2B08:00`);
+  if (to) {
+    const end = new Date(new Date(to + 'T00:00:00+08:00').getTime() + 86400e3).toISOString();
+    filters.push(`created_at=lt.${encodeURIComponent(end)}`);
+  }
+  if (success !== null) filters.push(`success=eq.${success}`);
+  if (mode) filters.push(`mode=eq.${mode}`);
+  if (country) filters.push(`country=eq.${country}`);
+  if (device) filters.push(`device=ilike.${device}*`);
+  // region/city 欄位可能未建；篩選時若欄位不存在查詢會失敗，由呼叫端降級重查（去掉這兩個）
+  if (region) filters.push(`region=ilike.*${encodeURIComponent(region)}*`);
+  if (city) filters.push(`city=ilike.*${encodeURIComponent(city)}*`);
+  return { filters, keyword, from, to, success, mode, country, device, region, city };
+}
+const SEARCH_SORTS = {
+  newest: 'created_at.desc', oldest: 'created_at.asc',
+  estimateDesc: 'estimate_twd.desc.nullslast,created_at.desc',
+  estimateAsc: 'estimate_twd.asc.nullslast,created_at.desc',
+};
+function taipeiDayStartMs(offsetDays = 0) {
+  return Date.parse(taipeiTodayStartUtc()) + offsetDays * 86400e3;
+}
+const taipeiDateStr = ms => new Date(ms + 8 * 3600e3).toISOString().slice(0, 10);
+function periodStats(rows, startMs, endMs) {
+  const inRange = rows.filter(x => {
+    const t = Date.parse(x.created_at);
+    return t >= startMs && t < endMs;
+  });
+  const success = inRange.filter(x => x.success).length;
+  const priced = inRange.filter(x => x.success && Number(x.estimate_twd) > 0)
+    .map(x => Number(x.estimate_twd)).sort((a, b) => a - b);
+  const avg = priced.length ? Math.round(priced.reduce((s, v) => s + v, 0) / priced.length) : null;
+  const median = priced.length
+    ? priced[Math.floor((priced.length - 1) / 2)] : null;
+  return {
+    count: inRange.length,
+    success,
+    failed: inRange.length - success,
+    successRate: inRange.length ? Math.round(success / inRange.length * 1000) / 1000 : null,
+    avgEstimate: avg,
+    medianEstimate: median,
+    maxEstimate: priced.length ? priced[priced.length - 1] : null,
+    uniqueUsernames: new Set(inRange.map(x => lower(x.username))).size,
+    uniqueVisitors: new Set(inRange.map(x => x.ip_hash).filter(Boolean)).size,
+  };
+}
+function distribution(rows, keyFn, limit = 12) {
+  const counts = new Map();
+  for (const x of rows) {
+    const k = keyFn(x) || '未知';
+    counts.set(k, (counts.get(k) || 0) + 1);
+  }
+  const total = rows.length || 1;
+  return [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, limit)
+    .map(([name, count]) => ({ name, count, rate: Math.round(count / total * 1000) / 1000 }));
+}
+const HISTOGRAM_BUCKETS = [
+  [0, 100, '100 以下'], [100, 500, '100–500'], [500, 1000, '500–1千'],
+  [1000, 5000, '1千–5千'], [5000, 10000, '5千–1萬'], [10000, 50000, '1萬–5萬'],
+  [50000, 100000, '5萬–10萬'], [100000, 500000, '10萬–50萬'],
+  [500000, 1000000, '50萬–100萬'], [1000000, Infinity, '100萬以上'],
+];
+function computeSearchStats(rows, now = Date.now()) {
+  const todayStart = taipeiDayStartMs(0);
+  const periods = {
+    today: periodStats(rows, todayStart, now + 1),
+    yesterday: periodStats(rows, todayStart - 86400e3, todayStart),
+    last7d: periodStats(rows, todayStart - 6 * 86400e3, now + 1),
+    last30d: periodStats(rows, todayStart - 29 * 86400e3, now + 1),
+  };
+  const rows30 = rows.filter(x => Date.parse(x.created_at) >= todayStart - 29 * 86400e3);
+  // 每日趨勢（近 30 天，補零）
+  const daily = [];
+  for (let i = 29; i >= 0; i--) {
+    const start = todayStart - i * 86400e3;
+    const s = periodStats(rows, start, start + 86400e3);
+    daily.push({
+      date: taipeiDateStr(start), count: s.count, success: s.success,
+      failed: s.failed, avgEstimate: s.avgEstimate, uniqueVisitors: s.uniqueVisitors,
+    });
+  }
+  // 時段熱力：星期（0=日）× 小時（台北時間，近 30 天）
+  const heatmap = Array.from({ length: 7 }, () => Array(24).fill(0));
+  for (const x of rows30) {
+    const d = new Date(Date.parse(x.created_at) + 8 * 3600e3);
+    if (Number.isFinite(d.getTime())) heatmap[d.getUTCDay()][d.getUTCHours()]++;
+  }
+  const priced = rows30.filter(x => x.success && Number(x.estimate_twd) > 0)
+    .map(x => Number(x.estimate_twd));
+  const histogram = HISTOGRAM_BUCKETS.map(([lo, hi, label]) => ({
+    label, count: priced.filter(v => v >= lo && v < hi).length,
+  }));
+  const topCounts = new Map();
+  for (const x of rows30) {
+    const k = lower(x.username);
+    const cur = topCounts.get(k) || { username: x.username, count: 0, maxEstimate: null, lastAt: null };
+    cur.count++;
+    if (Number(x.estimate_twd) > 0) cur.maxEstimate = Math.max(cur.maxEstimate || 0, Number(x.estimate_twd));
+    if (!cur.lastAt || x.created_at > cur.lastAt) cur.lastAt = x.created_at;
+    topCounts.set(k, cur);
+  }
+  const top = [...topCounts.values()].sort((a, b) => b.count - a.count).slice(0, 15);
+  // 異常偵測
+  const anomalies = [];
+  const lastHour = rows.filter(x => Date.parse(x.created_at) >= now - 3600e3);
+  const prev7dHourly = rows.filter(x => {
+    const t = Date.parse(x.created_at);
+    return t >= now - 7 * 86400e3 && t < now - 3600e3;
+  }).length / (7 * 24 - 1);
+  if (lastHour.length >= 20 && lastHour.length > Math.max(10, prev7dHourly * 3)) {
+    anomalies.push({
+      level: 'warn', title: '最近 1 小時搜尋量異常高',
+      detail: `最近 1 小時 ${lastHour.length} 次，過去 7 天平均每小時約 ${prev7dHourly.toFixed(1)} 次。可能是活動帶來流量，也可能是有人大量自動查詢。`,
+    });
+  }
+  const last24 = periodStats(rows, now - 86400e3, now + 1);
+  const prev7 = periodStats(rows, now - 8 * 86400e3, now - 86400e3);
+  if (last24.count >= 20 && last24.successRate !== null && last24.successRate < 0.7 &&
+      (prev7.successRate === null || last24.successRate < prev7.successRate - 0.2)) {
+    anomalies.push({
+      level: 'warn', title: '最近 24 小時失敗率偏高',
+      detail: `成功率 ${(last24.successRate * 100).toFixed(0)}%（${last24.failed}/${last24.count} 失敗），前 7 天成功率 ${prev7.successRate === null ? '無資料' : (prev7.successRate * 100).toFixed(0) + '%'}。可能是 Roblox API 異常或有人查不存在的帳號。`,
+    });
+  }
+  const hot24 = distribution(rows.filter(x => Date.parse(x.created_at) >= now - 86400e3),
+    x => x.username, 1)[0];
+  if (hot24 && hot24.count >= 30 && hot24.rate >= 0.3) {
+    anomalies.push({
+      level: 'info', title: '單一帳號被大量查詢',
+      detail: `${hot24.name} 最近 24 小時被查 ${hot24.count} 次，占全部 ${(hot24.rate * 100).toFixed(0)}%。`,
+    });
+  }
+  const ipHour = distribution(lastHour.filter(x => x.ip_hash), x => shortHash(x.ip_hash), 1)[0];
+  if (ipHour && ipHour.count >= 30) {
+    anomalies.push({
+      level: 'warn', title: '單一來源短時間大量搜尋',
+      detail: `來源雜湊 ${ipHour.name}… 最近 1 小時搜尋 ${ipHour.count} 次（IP 只存雜湊，無法還原位址）。`,
+    });
+  }
+  const taipeiHour = new Date(now + 8 * 3600e3).getUTCHours();
+  if (periods.today.count === 0 && periods.yesterday.count > 0 && taipeiHour >= 12) {
+    anomalies.push({
+      level: 'info', title: '今天還沒有搜尋紀錄',
+      detail: `昨天有 ${periods.yesterday.count} 次，今天到目前為止 0 次。確認網站與紀錄功能是否正常。`,
+    });
+  }
+  return {
+    generatedAt: new Date(now).toISOString(),
+    periods, daily, heatmap, histogram, top, anomalies,
+    distributions: {
+      country: distribution(rows30, x => x.country),
+      region: distribution(rows30, x => x.region),
+      city: distribution(rows30, x => x.city),
+      timezone: distribution(rows30, x => x.timezone),
+      device: distribution(rows30, x => String(x.device || '').split('·')[0].trim()),
+      os: distribution(rows30, x => String(x.device || '').split('·')[1]?.trim()),
+      browser: distribution(rows30, x => x.browser),
+      referer: distribution(rows30, x => x.referer_host || '直接開啟'),
+      mode: distribution(rows30, x => x.mode === 'batch' ? '批次' : '單一'),
+    },
+    latestId: rows.reduce((m, x) => Math.max(m, Number(x.id) || 0), 0) || null,
+  };
+}
+async function fetchSearchRowsSince(startMs, limit = 10000) {
+  const since = new Date(startMs).toISOString();
+  const r = await searchSelect(
+    `&created_at=gte.${encodeURIComponent(since)}&order=created_at.desc&limit=${limit}`);
+  if (!r.ok) return { ok: false, r };
+  const rows = Array.isArray(r.body) ? r.body : [];
+  return { ok: true, rows, capped: rows.length >= limit };
+}
+async function searchStorageInfo(sampleRows) {
+  const countExact = async filter => {
+    const r = await supabase(
+      `/rest/v1/search_logs?select=id&limit=1${filter}`,
+      { headers: { prefer: 'count=exact' } }).catch(() => ({ ok: false, headers: new Map() }));
+    if (!r.ok) return null;
+    const range = r.headers.get?.('content-range') || '';
+    const n = Number(range.split('/')[1]);
+    return Number.isFinite(n) ? n : null;
+  };
+  const [total, oldestR, c30, c90, c180, c365] = await Promise.all([
+    countExact(''),
+    supabase('/rest/v1/search_logs?select=created_at&order=created_at.asc&limit=1')
+      .catch(() => ({ ok: false })),
+    countExact(`&created_at=lt.${encodeURIComponent(new Date(Date.now() - 30 * 86400e3).toISOString())}`),
+    countExact(`&created_at=lt.${encodeURIComponent(new Date(Date.now() - 90 * 86400e3).toISOString())}`),
+    countExact(`&created_at=lt.${encodeURIComponent(new Date(Date.now() - 180 * 86400e3).toISOString())}`),
+    countExact(`&created_at=lt.${encodeURIComponent(new Date(Date.now() - 365 * 86400e3).toISOString())}`),
+  ]);
+  // 容量估算：以樣本平均 JSON 長度 × 總筆數（粗估，含索引約再加 30%）
+  let estBytes = null;
+  if (total !== null && sampleRows?.length) {
+    const avg = sampleRows.slice(0, 500)
+      .reduce((s, x) => s + JSON.stringify(x).length, 0) / Math.min(500, sampleRows.length);
+    estBytes = Math.round(total * avg * 1.3);
+  }
+  return {
+    total,
+    oldestAt: oldestR.ok ? (oldestR.body?.[0]?.created_at || null) : null,
+    estBytes,
+    cleanupCandidates: { 30: c30, 90: c90, 180: c180, 365: c365 },
+    geoColumns: searchGeoColumns === true,
+  };
+}
+async function handleSearchAdmin(req, res, q) {
+  const action = q.action;
+  if (action === 'stats' && req.method === 'GET') {
+    const fetched = await fetchSearchRowsSince(taipeiDayStartMs(-37));
+    if (!fetched.ok) return adminDbFail(res, fetched.r, action);
+    const stats = computeSearchStats(fetched.rows);
+    stats.capped = fetched.capped;
+    stats.storage = await searchStorageInfo(fetched.rows);
+    return sendJson(res, 200, { configured: true, ...stats });
+  }
+  if (action === 'trend' && req.method === 'GET') {
+    const days = [7, 30, 90].includes(Number(q.days)) ? Number(q.days) : 30;
+    const fetched = await fetchSearchRowsSince(taipeiDayStartMs(-(days - 1)));
+    if (!fetched.ok) return adminDbFail(res, fetched.r, action);
+    const todayStart = taipeiDayStartMs(0);
+    const daily = [];
+    for (let i = days - 1; i >= 0; i--) {
+      const start = todayStart - i * 86400e3;
+      const s = periodStats(fetched.rows, start, start + 86400e3);
+      daily.push({
+        date: taipeiDateStr(start), count: s.count, success: s.success,
+        failed: s.failed, avgEstimate: s.avgEstimate, uniqueVisitors: s.uniqueVisitors,
+      });
+    }
+    return sendJson(res, 200, { configured: true, days, daily, capped: fetched.capped });
+  }
+  if (action === 'detail' && req.method === 'GET') {
+    const id = Number(q.id);
+    if (!Number.isSafeInteger(id) || id <= 0) {
+      return sendJson(res, 400, { error: '缺少有效紀錄編號，請重新整理後再點一次。' });
+    }
+    const r = await searchSelect(`&id=eq.${id}&limit=1`);
+    if (!r.ok) return adminDbFail(res, r, action);
+    const record = (r.body || [])[0];
+    if (!record) return sendJson(res, 404, { error: '這筆紀錄不存在，可能已被清理。' });
+    const enc = encodeURIComponent(record.username);
+    const histR = await searchSelect(
+      `&username=ilike.*${enc}*&order=created_at.desc&limit=500`);
+    const history = (histR.ok ? (histR.body || []) : [])
+      .filter(x => lower(x.username) === lower(record.username))
+      .slice(0, 100).map(publicSearchRow);
+    const priced = history.filter(x => x.success && Number(x.estimate_twd) > 0);
+    return sendJson(res, 200, {
+      configured: true,
+      record: publicSearchRow(record),
+      history,
+      historySummary: {
+        count: history.length,
+        firstAt: history.length ? history[history.length - 1].created_at : null,
+        lastAt: history.length ? history[0].created_at : null,
+        minEstimate: priced.length ? Math.min(...priced.map(x => Number(x.estimate_twd))) : null,
+        maxEstimate: priced.length ? Math.max(...priced.map(x => Number(x.estimate_twd))) : null,
+        latestEstimate: priced.length ? Number(priced[0].estimate_twd) : null,
+      },
+      geoNote: '位置為 IP 約略位置（城市級），不是 GPS 精確定位，可能與實際所在地有出入（例如使用 VPN）。',
+    });
+  }
+  if (action === 'export' && req.method === 'GET') {
+    const format = q.format === 'json' ? 'json' : 'csv';
+    const geoKnownMissing = searchGeoColumns === false && Boolean(q.region || q.city);
+    const { filters } = parseSearchFilters(
+      geoKnownMissing ? { ...q, region: '', city: '' } : q);
+    const filterQs = filters.length ? '&' + filters.join('&') : '';
+    let r = await searchSelect(`&order=created_at.desc&limit=5000${filterQs}`);
+    if (!r.ok && (q.region || q.city)) {
+      // 位置欄位未建時去掉 region/city 篩選重查
+      const retry = parseSearchFilters({ ...q, region: '', city: '' });
+      r = await searchSelect(
+        `&order=created_at.desc&limit=5000${retry.filters.length ? '&' + retry.filters.join('&') : ''}`);
+    }
+    if (!r.ok) return adminDbFail(res, r, action);
+    const rows = (r.body || []).map(publicSearchRow);
+    const stamp = taipeiDateStr(Date.now());
+    if (format === 'json') {
+      res.statusCode = 200;
+      res.setHeader('content-type', 'application/json; charset=utf-8');
+      res.setHeader('content-disposition', `attachment; filename="search-records-${stamp}.json"`);
+      res.setHeader('cache-control', 'no-store');
+      return res.end(JSON.stringify({ exported_at: new Date().toISOString(), count: rows.length, records: rows }, null, 2));
+    }
+    const cols = ['id', 'created_at', 'username', 'estimate_twd', 'mode', 'success',
+      'country', 'region', 'city', 'timezone', 'lat', 'lng', 'device', 'browser', 'referer_host', 'ip_hash_short'];
+    const lines = rows.map(x => cols.map(c => csvCell(x[c])).join(','));
+    res.statusCode = 200;
+    res.setHeader('content-type', 'text/csv; charset=utf-8');
+    res.setHeader('content-disposition', `attachment; filename="search-records-${stamp}.csv"`);
+    res.setHeader('cache-control', 'no-store');
+    return res.end('\ufeff' + cols.join(',') + '\n' + lines.join('\n'));
+  }
+  if (action === 'cleanup' && req.method === 'POST') {
+    let body = {};
+    try { body = await readJson(req); } catch (e) {
+      if (e?.code === 'PAYLOAD_TOO_LARGE') return sendJson(res, 413, { error: 'payload too large' });
+    }
+    const days = Number(body.olderThanDays);
+    if (![30, 90, 180, 365].includes(days)) {
+      return sendJson(res, 400, { error: '保留天數須為 30、90、180 或 365。' });
+    }
+    if (body.confirm !== true) {
+      return sendJson(res, 400, { error: '清理前請先確認：刪除後無法復原。' });
+    }
+    const cutoff = new Date(Date.now() - days * 86400e3).toISOString();
+    const r = await supabase(
+      `/rest/v1/search_logs?created_at=lt.${encodeURIComponent(cutoff)}`,
+      { method: 'DELETE', headers: { prefer: 'return=minimal,count=exact' } });
+    if (!r.ok) return adminDbFail(res, r, action);
+    const range = r.headers.get?.('content-range') || '';
+    const deleted = Number(range.split('/')[1]);
+    return sendJson(res, 200, {
+      ok: true, olderThanDays: days, cutoff,
+      deleted: Number.isFinite(deleted) ? deleted : null,
+    });
+  }
+  return sendJson(res, 405, { error: 'method not allowed' });
+}
+
 // ---------- v4.0 管理員 action（密碼驗證後呼叫） ----------
 const ADMIN_V4_ACTIONS = new Set(['reports', 'report-resolve', 'blacklist',
   'tickets', 'ticket-resolve', 'site-settings-admin', 'backup', 'analytics']);
+// v5.1 搜尋紀錄後台 action（密碼驗證後）：stats / trend / detail / export / cleanup
+const SEARCH_ADMIN_ACTIONS = new Set(['stats', 'trend', 'detail', 'export', 'cleanup']);
 
 async function handleAdminV4(req, res, q) {
   const action = q.action;
@@ -769,7 +1140,7 @@ const PUBLIC_ACTIONS = new Set(['market', 'listings', 'estimates', 'wants', 'rat
   'public-stats', 'status']);
 export default async function handler(req, res) {
   const q = req.query || {};
-  if (q.action && !PUBLIC_ACTIONS.has(q.action) && !ADMIN_V4_ACTIONS.has(q.action)) {
+  if (q.action && !PUBLIC_ACTIONS.has(q.action) && !ADMIN_V4_ACTIONS.has(q.action) && !SEARCH_ADMIN_ACTIONS.has(q.action)) {
     return sendJson(res, 400, { error: '不支援的操作，請重新整理頁面後再試。' });
   }
   if (PUBLIC_ACTIONS.has(q.action) && q.action !== 'record-prices' && req.method !== 'GET') {
@@ -838,75 +1209,51 @@ export default async function handler(req, res) {
     return sendJson(res, 401, { error: '密碼錯誤' });
   }
 
+  if (SEARCH_ADMIN_ACTIONS.has(q.action)) {
+    try { return await handleSearchAdmin(req, res, q); }
+    catch { return sendJson(res, 502, { error: '後台操作失敗，請稍後再試。', retryable: true }); }
+  }
   if (ADMIN_V4_ACTIONS.has(q.action)) {
     try { return await handleAdminV4(req, res, q); }
     catch { return sendJson(res, 502, { error: '後台操作失敗' }); }
   }
 
   const page = Math.min(10000, Math.max(1, parseInt(q.page) || 1));
-  const pageSize = Math.min(100, Math.max(5, parseInt(q.pageSize) || 25));
-  const keyword = String(q.q || '').trim().slice(0, 40).replace(/[%(),*]/g, '');
-  const validDate = v => {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(v || '')) return '';
-    const d = new Date(v + 'T00:00:00+08:00');
-    return Number.isFinite(d.getTime()) &&
-      new Date(d.getTime() + 8 * 3600e3).toISOString().slice(0, 10) === v ? v : '';
-  };
-  const from = validDate(q.from);
-  const to = validDate(q.to);
-  const filters = [];
-  if (keyword) filters.push(`username=ilike.*${encodeURIComponent(keyword)}*`);
-  if (from) filters.push(`created_at=gte.${from}T00:00:00%2B08:00`);
-  if (to) {
-    const end = new Date(new Date(to + 'T00:00:00+08:00').getTime() + 86400e3).toISOString();
-    filters.push(`created_at=lt.${encodeURIComponent(end)}`);
-  }
-  const filterQs = filters.length ? '&' + filters.join('&') : '';
+  const pageSize = [10, 25, 50, 100].includes(parseInt(q.pageSize)) ? parseInt(q.pageSize) : 25;
+  const geoKnownMissing = searchGeoColumns === false && Boolean(q.region || q.city);
+  const parsed = parseSearchFilters(
+    geoKnownMissing ? { ...q, region: '', city: '' } : q);
+  const sort = SEARCH_SORTS[q.sort] ? q.sort : 'newest';
+  const filterQs = parsed.filters.length ? '&' + parsed.filters.join('&') : '';
 
   try {
     if (q.export === 'csv') {
-      const r = await supabase(`/rest/v1/search_logs?select=created_at,username,estimate_twd,mode,success,country,device,browser,referer_host&order=created_at.desc&limit=5000${filterQs}`);
-      if (!r.ok) return sendJson(res, 502, { error: '讀取紀錄失敗' });
-      const head = 'time,username,estimate_twd,mode,success,country,device,browser,referer_host';
-      const lines = (r.body || []).map(x => [x.created_at, x.username, x.estimate_twd, x.mode, x.success, x.country, x.device, x.browser, x.referer_host].map(csvCell).join(','));
-      res.statusCode = 200;
-      res.setHeader('content-type', 'text/csv; charset=utf-8');
-      res.setHeader('content-disposition', 'attachment; filename="search-records.csv"');
-      res.setHeader('cache-control', 'no-store');
-      return res.end('\ufeff' + head + '\n' + lines.join('\n'));
+      // 舊版相容：等同 action=export&format=csv
+      return await handleSearchAdmin(req, res, { ...q, action: 'export', format: 'csv' });
     }
 
     const offset = (page - 1) * pageSize;
-    const [listR, statsR] = await Promise.all([
-      supabase(`/rest/v1/search_logs?select=id,created_at,username,estimate_twd,mode,success,country,device,browser,referer_host&order=created_at.desc&limit=${pageSize}&offset=${offset}${filterQs}`,
-        { headers: { prefer: 'count=exact' } }),
-      supabase('/rest/v1/search_logs?select=username,created_at&order=created_at.desc&limit=10000'),
-    ]);
+    let listR = await searchSelect(
+      `&order=${SEARCH_SORTS[sort]}&limit=${pageSize}&offset=${offset}${filterQs}`,
+      { headers: { prefer: 'count=exact' } });
+    if (!listR.ok && (parsed.region || parsed.city)) {
+      // 位置欄位未建：去掉 region/city 篩選重查，並在回應標示
+      const retry = parseSearchFilters({ ...q, region: '', city: '' });
+      listR = await searchSelect(
+        `&order=${SEARCH_SORTS[sort]}&limit=${pageSize}&offset=${offset}` +
+        (retry.filters.length ? '&' + retry.filters.join('&') : ''),
+        { headers: { prefer: 'count=exact' } });
+      if (listR.ok) listR.geoFilterIgnored = true;
+    }
     if (!listR.ok) return sendJson(res, 502, { error: '讀取紀錄失敗，請確認資料表與環境變數' });
     const range = listR.headers.get('content-range') || '';
     const total = Number(range.split('/')[1]) || (listR.body || []).length;
 
-    const rows = statsR.ok ? (statsR.body || []) : [];
-    const todayStart = taipeiTodayStartUtc();
-    const counts = new Map();
-    let today = 0;
-    for (const x of rows) {
-      counts.set(x.username, (counts.get(x.username) || 0) + 1);
-      if (x.created_at >= todayStart) today++;
-    }
-    const top = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10)
-      .map(([username, count]) => ({ username, count }));
-
     return sendJson(res, 200, {
-      records: listR.body || [],
-      total, page, pageSize,
-      stats: {
-        today,
-        totalAll: rows.length,
-        uniqueUsernames: counts.size,
-        top,
-        statsCapped: rows.length >= 10000,
-      },
+      records: (listR.body || []).map(publicSearchRow),
+      total, page, pageSize, sort,
+      geoColumns: searchGeoColumns === true,
+      geoFilterIgnored: !!listR.geoFilterIgnored || geoKnownMissing,
     });
   } catch {
     return sendJson(res, 502, { error: '讀取紀錄失敗' });
