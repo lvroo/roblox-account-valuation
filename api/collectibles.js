@@ -14,7 +14,7 @@ async function assetThumbsParallel(ids) {
 export default async function handler(req, res) {
   if (rateLimited(req)) return send(res, 429, { error: '查詢太頻繁' });
   const userId = Number(req.query.userId);
-  if (!userId) return send(res, 400, { error: '缺少 userId' });
+  if (!Number.isSafeInteger(userId) || userId <= 0) return send(res, 400, { error: '缺少 userId' });
   try {
     // Rolimons（快取 1 小時）提前與收藏品翻頁平行，不等翻完才開始
     const roliP = rolimons().then(r => ({ roli: r }), e => ({ roliError: e.message }));

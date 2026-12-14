@@ -5,7 +5,7 @@
 //   market / listings / wants / ratings / namecheck / item
 // 市集表格（listings/wants/ratings）未建立或 Supabase 未設定時回
 // {configured:false,...} HTTP 200，絕不讓公開頁面壞掉。
-import { sendJson, ipHash, rateHit, passwordOk, supabase, supabaseConfigured, adminConfigured } from './_records.js';
+import { sendJson, ipHash, rateHit, ratePeek, passwordOk, supabase, supabaseConfigured, adminConfigured } from './_records.js';
 import { jfetch, pool, rolimons, roliInfo } from '../lib/roblox.mjs';
 import {
   THIRDPARTY_CHECKED_AT, GAMEPASS_THIRDPARTY, TOYCODE_PRICES_USD,
@@ -108,7 +108,7 @@ async function publicListings(req, res, q) {
 // 伺服器平行重算、併發 3、8 分鐘短快取）。市集列表/詳情/表單預覽共用。
 async function publicEstimates(req, res, q) {
   if (!publicRateOk(req, 'estimates', 30)) return tooMany(res);
-  const names = [...new Set(String(q.usernames || '').split(',').map(s => s.trim()).filter(Boolean))].slice(0, 24);
+  const names = [...new Set(String(q.usernames || '').split(',').map(s => s.trim()).filter(Boolean))].slice(0, 12);
   if (!names.length) return sendJson(res, 200, { estimates: {} });
   const estimates = await estimateAccounts(names);
   return sendJson(res, 200, { estimates });
@@ -165,9 +165,9 @@ async function checkOneName(name) {
 
 async function publicNamecheck(req, res, q) {
   if (!publicRateOk(req, 'namecheck', 20)) return tooMany(res);
-  const names = [...new Set(String(q.names || '').split(',').map(s => s.trim()).filter(Boolean))].slice(0, 50);
+  const names = [...new Set(String(q.names || '').split(',').map(s => s.trim()).filter(Boolean))].slice(0, 25);
   if (!names.length) return sendJson(res, 200, { results: [] });
-  const results = await pool(names, 5, checkOneName);
+  const results = await pool(names, 8, checkOneName);
   return sendJson(res, 200, {
     results: results.map((r, i) => (r && !r.__error ? r
       : { name: names[i], available: null, code: null, message: '查詢失敗，無法確認' })),
@@ -246,10 +246,12 @@ export default async function handler(req, res) {
   }
   const hash = ipHash(req);
   if (rateHit('admin:' + hash, 120, 60000)) return sendJson(res, 429, { error: 'too many requests' });
+  // 先查失敗鎖定再驗密碼，避免鎖定形同虛設（正確密碼也要等鎖定期過）
+  if (ratePeek('admin-fail:' + hash, 10, 10 * 60000)) {
+    return sendJson(res, 429, { error: '登入失敗次數過多，請 10 分鐘後再試' });
+  }
   if (!passwordOk(req.headers['x-admin-password'])) {
-    if (rateHit('admin-fail:' + hash, 10, 10 * 60000)) {
-      return sendJson(res, 429, { error: '登入失敗次數過多，請 10 分鐘後再試' });
-    }
+    rateHit('admin-fail:' + hash, 10, 10 * 60000);
     return sendJson(res, 401, { error: '密碼錯誤' });
   }
 

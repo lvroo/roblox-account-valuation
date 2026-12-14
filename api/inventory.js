@@ -6,6 +6,7 @@ export const TYPES = {2:'T恤',3:'音效',8:'帽子',9:'場景 Place',10:'模型
 const PRICED = new Set([2,8,11,12,17,18,19,24,27,28,29,30,31,32,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,61,64,65,66,67,68,69,70,71,72,76,77,78,79,88,89,90]);
 // 飾品類（toy code/禮品卡/活動限定多屬這類；身體部件與動畫多為禮包部件，不推估）
 const ACCESSORY_TYPES = new Set([8,19,41,42,43,44,45,46,47,64,65,66,68,69,70,71,72,76,77,89,90]);
+const PROMO_TYPES = new Set([...ACCESSORY_TYPES,2,11,12,17,18,67,79]); // 衣物/臉/頭部也有 toy code 禮品卡
 // 非商店販售官方飾品辨識：描述/名稱含兌換、禮品卡、玩具、活動、會員贈送等字樣
 const PROMO_RE = /toy|gift\s*card|redeem|promo|exclusive|event|limited\s*time|builder'?s club|premium|membership|reward|bonus|chaser|code\b/i;
 // 無第三方市場價時的保守推估（R$，依類型；誠實標示為推估，不拿官方價充數）
@@ -24,14 +25,12 @@ async function assetThumbsParallel(ids) {
   const groups = [];
   for (let i = 0; i < uniq.length; i += 250) groups.push(uniq.slice(i, i + 250));
   const maps = await pool(groups, 4, g => assetThumbs(g));
-  const failed = maps.find(m => m && m.__error);
-  if (failed) throw new Error(failed.__error);
-  return Object.assign({}, ...maps);
+  return Object.assign({}, ...maps.filter(m => m && !m.__error)); // 縮圖失敗降級為無圖，不拖垮估價
 }
 export default async function handler(req, res) {
   if (rateLimited(req)) return send(res, 429, { error: '查詢太頻繁' });
   const userId = Number(req.query.userId);
-  if (!userId) return send(res, 400, { error: '缺少 userId' });
+  if (!Number.isSafeInteger(userId) || userId <= 0) return send(res, 400, { error: '缺少 userId' });
   try {
     const fetchedAt = new Date().toISOString();
     // Rolimons（快取 1 小時）提前與庫存分類查詢平行，不等分類抓完才開始
@@ -49,7 +48,7 @@ export default async function handler(req, res) {
       return { typeId, label: TYPES[typeId], status, count: items.length, assetIds: items.map(x => x.assetId), names: Object.fromEntries(items.map(x => [x.assetId, x.assetName])) };
     });
     const pricedIds = new Map();
-    for (const c of categories) if (PRICED.has(c.typeId)) for (const id of c.assetIds) if (!pricedIds.has(id)) pricedIds.set(id, c.typeId);
+    for (const c of categories) if (c && !c.__error && PRICED.has(c.typeId)) for (const id of c.assetIds || []) if (!pricedIds.has(id)) pricedIds.set(id, c.typeId);
     const ids = [...pricedIds.keys()];
     // 即時查價：economy details（快取縮短為 1 小時）+ Rolimons 第三方市場價
     const [details, thumbs, roli] = await Promise.all([
@@ -68,12 +67,12 @@ export default async function handler(req, res) {
       // 禮品卡等字樣者判定（免費品須含關鍵字，避免禮包部件誤判）。
       // 有正常售價的一般官方飾品維持官方價規則。
       const knownPromo = isKnownPromo(d?.name) || !!toycodePrice(d?.name);
-      const promo = !!(official && ACCESSORY_TYPES.has(pricedIds.get(id)) &&
+      const promo = !!(official && PROMO_TYPES.has(pricedIds.get(id)) &&
         (knownPromo || (!d?.forSale && (d?.price == null || (d?.price <= 1 && promoText)))));
       return { id, d, official, promo };
     });
     // 第二輪：promo 飾品查第三方價（Rolimons value/RAP 優先，其次官方轉售 RAP）
-    const needMarket = prelim.filter(x => x.official && ACCESSORY_TYPES.has(pricedIds.get(x.id)) && (x.promo || x.d?.limited || (!x.d?.forSale && (x.d?.price ?? 0) >= 500)));
+    const needMarket = prelim.filter(x => x.official && PROMO_TYPES.has(pricedIds.get(x.id)) && (x.promo || x.d?.limited || (!x.d?.forSale && (x.d?.price ?? 0) >= 500)));
     const resale = await pool(needMarket, 16, async x => {
       const info = roli ? roliInfo(roli.items[String(x.id)]) : null;
       if (info && (info.value || info.rap)) return { marketPrice: info.value || info.rap, marketSource: info.value ? '第三方市場價（Rolimons value，即時）' : '第三方市場價（Rolimons RAP，即時）' };
@@ -125,8 +124,8 @@ export default async function handler(req, res) {
       };
     });
     send(res, 200, {
-      categories: categories.map(c => ({ typeId: c.typeId, label: c.label, status: c.status, count: c.count })),
-      totalItems: categories.reduce((s, c) => s + c.count, 0),
+      categories: categories.filter(c => c && !c.__error).map(c => ({ typeId: c.typeId, label: c.label, status: c.status, count: c.count })),
+      totalItems: categories.reduce((s, c) => s + (c?.count || 0), 0),
       items, pricedOk, pricedTotal: ids.length,
       marketOk, estimateCount, promoCount, thirdPartyCheckedAt: THIRDPARTY_CHECKED_AT, thirdPartySources: 'Rolimons v3 即時（2,432 件 Limited）＋RBXInvest 即時單品查＋Eldorado.gg/G2G/PlayerAuctions/U7BUY/ZeusX 五大交易平台＋Adurite/GGWTB/eBay/Eneba toy code・禮品卡資料庫（122 件第三方價＋265 件已知品名名錄，2026-12-14 刊登價）',
       coveredCount: items.filter(x => x.price != null || x.marketPrice || x.estimatePrice > 0).length,

@@ -9,14 +9,18 @@ export default async function handler(req, res) {
   if (!supabaseConfigured()) return sendJson(res, 200, { ok: true, skipped: true, reason: 'not-configured' });
   try {
     const hash = ipHash(req);
-    if (rateHit('log:' + hash, 90, 60000)) return sendJson(res, 429, { error: 'too many requests' });
+    if (rateHit('log:' + hash, 30, 60000)) return sendJson(res, 429, { error: 'too many requests' });
+    // 只接受本站頁面發出的紀錄，減少外部灌假資料污染排行榜
+    const origin = String(req.headers.origin || '');
+    const host = String(req.headers.host || '');
+    if (origin && host && !origin.endsWith('//' + host)) return sendJson(res, 403, { error: 'forbidden' });
     const b = await readJson(req);
     const username = String(b.username || '').trim();
     if (!/^[A-Za-z0-9_]{3,20}$/.test(username)) return sendJson(res, 400, { error: 'invalid username' });
     const mode = b.mode === 'batch' ? 'batch' : 'single';
     const success = b.success !== false;
     let estimate = Number(b.estimateTwd);
-    if (!success || !Number.isFinite(estimate) || estimate < 0 || estimate > 1e12) estimate = null;
+    if (!success || !Number.isFinite(estimate) || estimate < 0 || estimate > 5e7) estimate = null;
     else estimate = Math.round(estimate);
     const { device, browser } = parseUa(req.headers['user-agent']);
     const country = String(req.headers['x-vercel-ip-country'] || '').slice(0, 8) || null;

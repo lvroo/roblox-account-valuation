@@ -154,7 +154,7 @@ async function handleMarket(req, res, user, q) {
     return marketInsert(res, 'listings', {
       seller_roblox_user_id: user.id, seller_username: user.username,
       account_username: est.ok ? est.username : account, title: title.value, price_twd: price.value,
-      estimate_twd: est.ok ? est.estimateTwd : null, description: description.value,
+      estimate_twd: est.ok && est.estimateTwd > 0 ? Math.min(est.estimateTwd, 100000000) : null, description: description.value,
       contact: contact.value, status: 'active',
     }, {
       estimate_twd: est.ok ? est.estimateTwd : null,
@@ -180,6 +180,9 @@ async function handleMarket(req, res, user, q) {
   if (q.action === 'trade') {
     const counterparty = String(b.counterparty_username || '').trim();
     if (!USERNAME_RE.test(counterparty)) return sendJson(res, 400, { error: 'counterparty_username 格式不正確' });
+    if (counterparty.toLowerCase() === String(user.username || '').toLowerCase()) {
+      return sendJson(res, 400, { error: '不能給自己評分' });
+    }
     const price = priceField(b.price_twd, false);
     const comment = textField(b.comment, 500, false);
     const rating = Number(b.rating);
