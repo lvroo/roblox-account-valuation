@@ -18,10 +18,11 @@ export default async function handler(req, res) {
     return sendJson(res, 429, { error: '取得驗證碼太頻繁，請稍後再試。' });
   }
   let body;
-  try { body = await readJson(req); } catch {
+  try { body = await readJson(req); } catch (e) {
+    if (e?.code === 'PAYLOAD_TOO_LARGE') return sendJson(res, 413, { error: 'payload too large' });
     return sendJson(res, 400, { error: '請求格式不正確，請重新整理後再試。' });
   }
-  const username = String(body?.username || '').trim().replace(/^@/, '');
+  const username = (typeof body?.username === 'string' ? body.username : '').trim().replace(/^@/, '');
   if (!/^[A-Za-z0-9_]{3,20}$/.test(username)) {
     return sendJson(res, 400, { error: 'username 格式不正確（3–20 字，英數字與底線）。' });
   }
@@ -31,7 +32,7 @@ export default async function handler(req, res) {
   } catch {
     return sendJson(res, 502, { error: '連不上 Roblox 查詢帳號，請稍後再試。' });
   }
-  if (!user) return sendJson(res, 404, { error: '查無此 username，請確認拼字後再試。' });
+  if (!user) return sendJson(res, 404, { error: '找不到這個帳號，請確認名稱拼字是否正確。' });
   if (user.isBanned) {
     return sendJson(res, 400, { error: '此帳號已被封禁，無法編輯個人簡介完成驗證。' });
   }
