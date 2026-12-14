@@ -36,7 +36,7 @@ zh:{
  mp_disclaimer:'帳號買賣違反 Roblox 服務條款，帳號可能被找回或封禁。本站僅提供資訊媒合，不經手任何金流、不保證交易安全，也無法驗證賣家身分與帳號所有權。請自行評估風險，交易前務必確認信箱可換綁、道具欄公開核對資產。',
  mp_soon:'市集即將開放，站長設定中。',mp_listings:'帳號刊登',mp_wants:'買家需求牆',
  mp_search_ph:'搜尋標題或帳號',mp_max_ph:'最高價 NT$',mp_sort_new:'最新優先',mp_sort_asc:'價格低到高',mp_sort_desc:'價格高到低',
- mp_filter:'篩選',mp_seller:'賣家',mp_account:'帳號',mp_estimate:'實時估價',mp_est_loading:'實時估價計算中…',mp_est_fail:'無法估價',mp_est_auto:'系統自動計算，賣家不能改',mp_est_updated:'{time} 更新',mp_above:'高於估價 +{pct}%',mp_below:'低於估價 {pct}%',mp_fair:'接近估價 {pct}%',mp_inv_private:'道具欄未公開，可能低估',mp_est_notfound:'查無此帳號',mp_est_hint:'輸入帳號後自動實時估價',mp_contact:'聯絡方式',mp_posted:'發布於',
+ mp_filter:'篩選',mp_seller:'賣家',mp_account:'帳號',mp_estimate:'實時估價',mp_est_loading:'實時估價計算中…',mp_est_fail:'無法估價',mp_est_auto:'系統自動計算，賣家不能改',mp_est_updated:'{time} 更新',mp_above:'高於估價 +{pct}%',mp_below:'低於估價 {pct}%',mp_fair:'接近估價 {pct}%',mp_inv_private:'道具欄未公開，可能低估',mp_est_notfound:'查無此帳號',mp_est_hint:'輸入帳號後自動實時估價',mp_est_partial:'部分資料逾時，估價可能偏低',mp_contact:'聯絡方式',mp_posted:'發布於',
  mp_no_listings:'目前沒有符合的刊登。',mp_no_wants:'目前沒有買家需求。',mp_budget:'預算',mp_buyer:'買家',
  mp_post_listing:'發布刊登',mp_post_want:'發布需求',mp_trade:'成交回報＋給賣家評分',
  f_account:'帳號 username',f_title:'標題',f_price:'售價 NT$',f_desc:'說明',f_contact:'聯絡方式（僅顯示文字）',
@@ -105,7 +105,7 @@ en:{
  mp_disclaimer:'Buying or selling accounts violates the Roblox Terms of Service; accounts may be recovered or banned. This site only lists information: it never handles payments, does not guarantee transaction safety, and cannot verify seller identity or ownership. Assess the risk yourself; before trading, confirm the email can be changed and the inventory is public so assets can be checked.',
  mp_soon:'Marketplace opening soon — the owner is still setting it up.',mp_listings:'Account listings',mp_wants:'Buyer requests',
  mp_search_ph:'Search title or account',mp_max_ph:'Max price NT$',mp_sort_new:'Newest first',mp_sort_asc:'Price low to high',mp_sort_desc:'Price high to low',
- mp_filter:'Filter',mp_seller:'Seller',mp_account:'Account',mp_estimate:'Live estimate',mp_est_loading:'Calculating live estimate…',mp_est_fail:'Cannot value',mp_est_auto:'Calculated by the system; sellers cannot edit it',mp_est_updated:'updated {time}',mp_above:'{pct}% above estimate',mp_below:'{pct}% vs estimate',mp_fair:'Near estimate {pct}%',mp_inv_private:'Inventory private; may be undervalued',mp_est_notfound:'Account not found',mp_est_hint:'Live estimate appears after entering the account',mp_contact:'Contact',mp_posted:'Posted',
+ mp_filter:'Filter',mp_seller:'Seller',mp_account:'Account',mp_estimate:'Live estimate',mp_est_loading:'Calculating live estimate…',mp_est_fail:'Cannot value',mp_est_auto:'Calculated by the system; sellers cannot edit it',mp_est_updated:'updated {time}',mp_above:'{pct}% above estimate',mp_below:'{pct}% vs estimate',mp_fair:'Near estimate {pct}%',mp_inv_private:'Inventory private; may be undervalued',mp_est_notfound:'Account not found',mp_est_hint:'Live estimate appears after entering the account',mp_est_partial:'Some data timed out; estimate may be low',mp_contact:'Contact',mp_posted:'Posted',
  mp_no_listings:'No matching listings.',mp_no_wants:'No buyer requests yet.',mp_budget:'Budget',mp_buyer:'Buyer',
  mp_post_listing:'Post a listing',mp_post_want:'Post a request',mp_trade:'Report a trade + rate seller',
  f_account:'Account username',f_title:'Title',f_price:'Price NT$',f_desc:'Description',f_contact:'Contact (shown as plain text)',
@@ -327,12 +327,37 @@ function estimateHtml(est,price){
     else diff=` <span class="badge warn">${esc(tf('mp_fair',{pct:signed}))}</span>`;
   }
   const priv=est.inventoryPublic===false?` <span class="badge warn">${esc(t('mp_inv_private'))}</span>`:'';
-  return`${esc(t('mp_estimate'))} <b>${nt(est.estimateTwd)}</b> <span class="muted">・${esc(estTimeText(est.estimatedAt))}</span>${diff}${priv}`;
+  const part=est.partial?` <span class="badge warn">${esc(t('mp_est_partial'))}</span>`:'';
+  return`${esc(t('mp_estimate'))} <b>${nt(est.estimateTwd)}</b> <span class="muted">・${esc(estTimeText(est.estimatedAt))}</span>${diff}${priv}${part}`;
 }
 function estSlotHtml(l){
   if(l._est)return`<span class="estslot">${estimateHtml(l._est,Number(l.price_twd)||0)}</span>`;
   if(!l.account_username)return'';
   return`<span class="estslot" data-est-for="${esc(l.account_username)}" data-est-price="${Number(l.price_twd)||0}"><span class="estskel">${esc(t('mp_est_loading'))}</span></span>`;
+}
+/* v3.2.1：估價失敗/partial 自動重試一次（失敗結果後端不快取，
+   重試會真的重算）；等待期間維持「估價計算中」骨架。 */
+async function fetchEstimates(names){
+  const once=async list=>{
+    try{
+      const res=await fetchJson('/api/admin-records?action=estimates&usernames='+encodeURIComponent(list.join(',')));
+      return res.json?.estimates||{};
+    }catch{return{};}
+  };
+  let estimates=await once(names);
+  const retry=names.filter(n=>{
+    const e=estimates[n.toLowerCase()];
+    return !e||e.partial||(!e.ok&&e.reason!=='not_found'&&e.reason!=='bad_username');
+  });
+  if(retry.length){
+    await new Promise(r=>setTimeout(r,2000));
+    const again=await once(retry);
+    for(const n of retry){
+      const k=n.toLowerCase(),e2=again[k];
+      if(e2&&(e2.ok||!estimates[k]?.ok))estimates[k]=e2;
+    }
+  }
+  return estimates;
 }
 async function fillEstimates(root){
   const scope=root||document;
@@ -341,11 +366,7 @@ async function fillEstimates(root){
   const names=[...new Set(slots.map(s=>s.dataset.estFor))];
   for(let i=0;i<names.length;i+=8){
     const chunk=names.slice(i,i+8);
-    let estimates={};
-    try{
-      const res=await fetchJson('/api/admin-records?action=estimates&usernames='+encodeURIComponent(chunk.join(',')));
-      estimates=res.json?.estimates||{};
-    }catch{}
+    const estimates=await fetchEstimates(chunk);
     for(const slot of slots){
       if(!chunk.includes(slot.dataset.estFor)||!document.contains(slot))continue;
       const est=estimates[slot.dataset.estFor.toLowerCase()]||null;
@@ -484,11 +505,8 @@ function scheduleLfEstimate(){
   box.innerHTML=`<span class="estskel">${esc(t('mp_est_loading'))}</span>`;
   const seq=++lfEstSeq;
   lfEstTimer=setTimeout(async()=>{
-    let est=null;
-    try{
-      const res=await fetchJson('/api/admin-records?action=estimates&usernames='+encodeURIComponent(acc));
-      est=res.json?.estimates?.[acc.toLowerCase()]||null;
-    }catch{}
+    const estimates=await fetchEstimates([acc]);
+    const est=estimates[acc.toLowerCase()]||null;
     if(seq!==lfEstSeq||!document.contains(box))return;
     lfEst=est?{...est,username:est.username||acc}:null;
     box.innerHTML=estimateHtml(lfEst,Number($('#lfPrice')?.value)||0);
