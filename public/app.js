@@ -18,6 +18,7 @@ const DISCORD_INVITE_URL='https://discord.gg/6nHcaTSxsa';
 
 // 更新紀錄：新版本往陣列最前面加一筆即可（version / date / tag 可選 / items 條列）。
 const CHANGELOG=[
+ {version:'v3.0',date:'2026-12-14',tag:'平台升級',items:['中英雙語介面：頁首切換繁體中文／English（估價結果明細維持中文）','首頁市場儀表板：Robux 行情、收藏品中位 value、熱門 Game Pass、老帳號價與最新刊登','新增「市場行情」分頁：老帳號價值曲線、站內估價活躍走勢、熱門 Game Pass／toy code／收藏品 Top RAP 價格表（標來源與查核日期，刊登價非成交價）','新增「市集」分頁：刊登、買家需求牆、成交回報與賣家信譽評分（本站僅資訊媒合、不經手金流）','新增「個人頁」：我的刊登／需求／成交、追蹤清單、估價歷史與快照','更多工具新增帳號比較、限量交易 W/F/L、名字價值估價、收購評估器','估價結果新增「複製 Discord 分享文」一鍵複製']},
  {version:'v2.4',date:'2026-12-14',tag:'新功能',items:['新增估價趨勢圖：快照紀錄頁依多次快照繪製價格變化曲線','首頁新增熱門搜尋與最高估價排行榜（只顯示聚合統計）','新增分享估價卡：一鍵產生估價結果圖片下載 PNG','新增價格變動提醒：更多工具頁追蹤帳號，回訪顯示漲跌（站內提醒）','新增交易安全檢查：檢測賣家帳號公開風險訊號與風險等級','新增多幣別顯示：台幣／美金／港幣切換，匯率來源標示','新增遊戲內資產估價器：Blox Fruits 果實、MM2 刀具、Adopt Me 寵物勾選估價（第三方市場價，2026-12-14 查核）','次要功能收納在「更多工具」分頁，首頁維持簡潔']},
  {version:'v2.3',date:'2026-12-14',tag:'教學修正',items:['公開道具欄教學依最新版 App 實機介面修正：手機版改為左上角三條線選單 → Settings → Privacy & content restrictions → Trading & inventory → Inventory visibility 選 Everyone','可見範圍選項名稱修正為實際五個選項：Everyone／Friends, followers & people I follow／Friends & people I follow／Friends／No one，必須選 Everyone','結果頁未公開警告文字同步修正']},
  {version:'v2.2',date:'2026-12-14',tag:'教學更新',items:['公開道具欄教學更新：Privacy & content restrictions 全名、家長管理帳號完整路徑（手機版入口與選項名稱已於 v2.3 依實機介面修正）']},
@@ -56,7 +57,7 @@ function applyTheme(){const v=localStorage.getItem('rv_theme')||'system';$('#the
 $('#themeSel').onchange=e=>{localStorage.setItem('rv_theme',e.target.value);applyTheme();};applyTheme();
 
 // main tabs
-$$('#mainTabs button').forEach(b=>b.onclick=()=>{$$('#mainTabs button').forEach(x=>x.classList.toggle('on',x===b));['single','batch','snapshots','params','tools'].forEach(t=>$('#tab-'+t).hidden=t!==b.dataset.tab);if(b.dataset.tab==='snapshots'){renderSnapshots();renderHistory();renderTrend();}if(b.dataset.tab==='tools'){renderWatch();loadAssets();}});
+$$('#mainTabs button').forEach(b=>b.onclick=()=>{$$('#mainTabs button').forEach(x=>x.classList.toggle('on',x===b));['single','batch','snapshots','params','tools','market','marketplace','profile'].forEach(t=>$('#tab-'+t).hidden=t!==b.dataset.tab);window.Platform?.onTab?.(b.dataset.tab);if(b.dataset.tab==='snapshots'){renderSnapshots();renderHistory();renderTrend();}if(b.dataset.tab==='tools'){renderWatch();loadAssets();}});
 
 // params form
 const PARAM_LABELS={rate:'Robux → NT$ 匯率（每 1 R$）',collectibleRate:'收藏品變現率（Rolimons value ×）',officialRate:'官方飾品折算率',offSalePremium:'官方下架飾品稀缺溢價',ugcRate:'UGC 飾品折算率',ugcCap:'UGC 合計封頂（R$）',bundleMarketRate:'角色禮包市場價變現率',bundleEstimateRate:'無市場價禮包推估率（原價 ×）',gamepassRate:'Game Pass 推估率（官方價 ×）'};
@@ -591,7 +592,7 @@ function renderResult(){
     <div class="pricecards">${Object.entries(v.prices).filter(([k])=>k!=='合理市場價').map(([k,val])=>`<div class="pricecard"><div class="plabel">${k}</div><b>${nt(val)}</b></div>`).join('')}</div>
     <h3>價值組成</h3><div class="compbar">${comp.map(([k,val],i)=>`<i style="width:${val/compTotal*100}%;background:${COLORS[i%COLORS.length]}" title="${k}"></i>`).join('')}</div>
     <div class="legend">${comp.map(([k,val],i)=>`<span><i class="dot" style="background:${COLORS[i%COLORS.length]}"></i>${k} ${(val/compTotal*100).toFixed(1)}%<br><span class="muted">${nt(val*params.rate)}</span></span>`).join('')}</div>
-    <div class="controls no-print"><button class="btn small" id="saveSnap">儲存快照</button><button class="btn ghost small" id="copyReport">複製報告</button><button class="btn ghost small" id="shareCard">分享估價卡</button><button class="btn ghost small" id="watchThis">追蹤價格</button><button class="btn ghost small" onclick="window.print()">列印 / PDF</button></div>
+    <div class="controls no-print"><button class="btn small" id="saveSnap">儲存快照</button><button class="btn ghost small" id="copyReport">複製報告</button><button class="btn ghost small" id="shareCard">分享估價卡</button><button class="btn ghost small" id="discordShare">複製 Discord 分享文</button><button class="btn ghost small" id="watchThis">追蹤價格</button><button class="btn ghost small" onclick="window.print()">列印 / PDF</button></div>
     <div id="snapDiff" class="small"></div>
   </div>
   <nav class="tabs no-print" id="resultTabs">${tabNames.map((t,i)=>`<button data-rt="${t}" class="${i===0?'on':''}">${t}</button>`).join('')}</nav>
