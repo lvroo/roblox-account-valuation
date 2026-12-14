@@ -11,6 +11,7 @@ import {
   THIRDPARTY_CHECKED_AT, GAMEPASS_THIRDPARTY, TOYCODE_PRICES_USD,
   AGE_VALUE_TABLE, MARKETPLACE_SOURCES, ROBUX_MARKET_USD_PER_1000,
 } from '../lib/thirdparty-data.mjs';
+import { estimateAccounts } from '../lib/valuation.mjs';
 
 const publicRateOk = (req, action, max) => !rateHit(`pub:${action}:` + ipHash(req), max, 60000);
 const tooMany = res => sendJson(res, 429, { error: '請求太頻繁，請稍後再試' });
@@ -94,10 +95,23 @@ async function publicListings(req, res, q) {
   const order = q.sort === 'priceAsc' ? 'price_twd.asc'
     : q.sort === 'priceDesc' ? 'price_twd.desc' : 'created_at.desc';
   try {
-    const r = await supabase(`/rest/v1/listings?select=id,seller_username,account_username,title,price_twd,estimate_twd,description,contact,created_at&${filters.join('&')}&order=${order}&limit=50`);
+    const r = await supabase(`/rest/v1/listings?select=id,seller_username,account_username,title,price_twd,description,contact,created_at&${filters.join('&')}&order=${order}&limit=50`);
     if (!r.ok || !Array.isArray(r.body)) return sendJson(res, 200, { configured: false, listings: [] });
-    return sendJson(res, 200, { configured: true, listings: r.body });
+    // v3.2：本站估價不回存的舊值（含舊手填），前端先顯示骨架，
+    // 再打 action=estimates 實時重算填入（8 分鐘短快取）。
+    const listings = r.body.map(l => ({ ...l, estimate_twd: null, estimate_pending: true }));
+    return sendJson(res, 200, { configured: true, listings });
   } catch { return sendJson(res, 200, { configured: false, listings: [] }); }
+}
+
+// v3.2 實時估價：?action=estimates&usernames=a,b,c（最多 24 個，
+// 伺服器平行重算、併發 3、8 分鐘短快取）。市集列表/詳情/表單預覽共用。
+async function publicEstimates(req, res, q) {
+  if (!publicRateOk(req, 'estimates', 30)) return tooMany(res);
+  const names = [...new Set(String(q.usernames || '').split(',').map(s => s.trim()).filter(Boolean))].slice(0, 24);
+  if (!names.length) return sendJson(res, 200, { estimates: {} });
+  const estimates = await estimateAccounts(names);
+  return sendJson(res, 200, { estimates });
 }
 
 async function publicWants(req, res) {
@@ -195,6 +209,7 @@ export default async function handler(req, res) {
   // v3.0 公開 action：不需管理員密碼
   if (q.action === 'market') return publicMarket(req, res);
   if (q.action === 'listings') return publicListings(req, res, q);
+  if (q.action === 'estimates') return publicEstimates(req, res, q);
   if (q.action === 'wants') return publicWants(req, res);
   if (q.action === 'ratings') return publicRatings(req, res, q);
   if (q.action === 'namecheck') return publicNamecheck(req, res, q);

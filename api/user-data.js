@@ -12,6 +12,7 @@
 // cookie; a client can never read or write another user's rows.
 import { sessionUser } from './_auth.js';
 import { sendJson, rateHit, supabase, supabaseConfigured } from './_records.js';
+import { estimateAccount } from '../lib/valuation.mjs';
 
 const KINDS = new Set(['snapshots', 'params', 'supplement', 'watchlist']);
 const MAX_PAYLOAD_BYTES = 200 * 1024;
@@ -86,7 +87,7 @@ function priceField(v, required) {
   return { value: Math.round(n) };
 }
 
-async function marketInsert(res, table, row) {
+async function marketInsert(res, table, row, extra) {
   const r = await supabase(`/rest/v1/${table}`, {
     method: 'POST',
     headers: { prefer: 'return=representation' },
@@ -94,7 +95,7 @@ async function marketInsert(res, table, row) {
   });
   if (!r.ok) return sendJson(res, 503, MARKET_NOT_READY);
   const saved = Array.isArray(r.body) ? r.body[0] : null;
-  return sendJson(res, 200, { ok: true, id: saved?.id ?? null });
+  return sendJson(res, 200, { ok: true, id: saved?.id ?? null, ...(extra || {}) });
 }
 
 async function handleMarket(req, res, user, q) {
@@ -105,9 +106,12 @@ async function handleMarket(req, res, user, q) {
       supabase(`/rest/v1/trades?select=*&reporter_roblox_user_id=eq.${user.id}&order=created_at.desc&limit=100`),
     ]);
     if (!listR.ok || !wantR.ok || !tradeR.ok) return sendJson(res, 503, MARKET_NOT_READY);
+    // v3.2：本站估價一律實時重算（前端另打 action=estimates），
+    // 存的舊值（含舊手填）不回傳、不顯示，避免灌水與過期。
+    const listings = (listR.body || []).map(l => ({ ...l, estimate_twd: null, estimate_pending: true }));
     return sendJson(res, 200, {
       configured: true,
-      listings: listR.body || [], wants: wantR.body || [], trades: tradeR.body || [],
+      listings, wants: wantR.body || [], trades: tradeR.body || [],
     });
   }
 
@@ -135,16 +139,27 @@ async function handleMarket(req, res, user, q) {
     if (!USERNAME_RE.test(account)) return sendJson(res, 400, { error: 'account_username 格式不正確' });
     const title = textField(b.title, 80, true);
     const price = priceField(b.price_twd, true);
-    const estimate = priceField(b.estimate_twd, false);
     const description = textField(b.description, 1000, false);
     const contact = textField(b.contact, 120, false);
-    const bad = [title, price, estimate, description, contact].find(x => x.error);
+    const bad = [title, price, description, contact].find(x => x.error);
     if (bad) return sendJson(res, 400, { error: bad.error });
+    // v3.2：本站估價由伺服器實時跑估價引擎計算，前端傳的
+    // estimate_twd 一律忽略（防亂填灌水）。查無帳號直接拒絕刊登；
+    // 道具欄未公開仍估價（引擎扣風險並標示可能低估）；
+    // 暫時抓取失敗/逾時存 null，刊登可發布，顯示時實時重算。
+    const est = await estimateAccount(account);
+    if (!est.ok && est.reason === 'not_found') {
+      return sendJson(res, 400, { error: '查無此 Roblox 帳號，請確認 username 是否正確' });
+    }
     return marketInsert(res, 'listings', {
       seller_roblox_user_id: user.id, seller_username: user.username,
-      account_username: account, title: title.value, price_twd: price.value,
-      estimate_twd: estimate.value, description: description.value,
+      account_username: est.ok ? est.username : account, title: title.value, price_twd: price.value,
+      estimate_twd: est.ok ? est.estimateTwd : null, description: description.value,
       contact: contact.value, status: 'active',
+    }, {
+      estimate_twd: est.ok ? est.estimateTwd : null,
+      estimate_at: est.estimatedAt,
+      inventory_public: est.ok ? est.inventoryPublic : null,
     });
   }
 
