@@ -1,8 +1,8 @@
 'use strict';
 /* v4.0 PWA service worker: app-shell cache only.
    API requests are network-first and never cached (no personal data). */
-const CACHE = 'rv-shell-v4';
-const SHELL = ['/', '/index.html', '/app.js', '/platform.js', '/platform.css', '/manifest.webmanifest', '/icon.svg', '/game-assets.json'];
+const CACHE = 'rv-shell-v43';
+const SHELL = ['/', '/index.html', '/app.js', '/platform.js', '/platform.css', '/extreme.css', '/extreme.js', '/404.html', '/manifest.webmanifest', '/icon.svg', '/game-assets.json'];
 
 self.addEventListener('install', event => {
   event.waitUntil(
