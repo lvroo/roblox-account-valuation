@@ -23,6 +23,7 @@ export function humanError(error) {
   return HUMAN_ERRORS[e] || e || '操作失敗，請稍後再試。';
 }
 export function sendJson(res, status, obj) {
+  if (res.writableEnded) return; // 防 handler 缺 return 時重複送出崩潰
   res.statusCode = status;
   res.setHeader('content-type', 'application/json; charset=utf-8');
   // 呼叫端已明確設定 cache-control（如公開排行榜短快取）時不覆蓋
@@ -40,8 +41,13 @@ export async function readJson(req) {
   // Vercel 已解析 JSON 時 req.body 可能為 null（body 是 "null"），
   // 此時 stream 已被讀完，不能再迭代 req，視為空物件交參數驗證處理。
   if ('body' in req && req.body === null) return {};
+  if (Buffer.isBuffer(req.body)) {
+    if (req.body.length > 16384) { const e = new Error('payload too large'); e.code = 'PAYLOAD_TOO_LARGE'; throw e; }
+    try { return plainObject(JSON.parse(req.body.toString('utf8'))); } catch { return {}; }
+  }
   if (req.body && typeof req.body === 'object') return plainObject(req.body);
   if (typeof req.body === 'string') {
+    if (req.body.length > 16384) { const e = new Error('payload too large'); e.code = 'PAYLOAD_TOO_LARGE'; throw e; }
     try { return plainObject(JSON.parse(req.body)); } catch { return {}; }
   }
   const chunks = [];
@@ -101,6 +107,7 @@ export function rateHit(key, max, windowMs) {
   buckets.set(key, arr);
   if (buckets.size > 5000) {
     for (const [k, v] of buckets) if (!v.some(t => now - t < windowMs)) buckets.delete(k);
+    while (buckets.size > 10000) buckets.delete(buckets.keys().next().value);
   }
   return false;
 }

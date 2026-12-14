@@ -11,6 +11,10 @@
 //   discussion / discussion-reply / ticket(s) / pin-set / pin-status
 //   discord-test；user_data kinds 擴充 namewatch/pricealerts/ledger/
 //   accounts/settings（settings.webhookUrl 僅 Discord webhook）
+// v5.2：trade-flows（依 offers/trades/ratings 推導交易進度，不需新表）、
+//   subscriptions/subscription/subscription-toggle（刊登訂閱，存新表
+//   listing_subscriptions，見 supabase-v5.2.sql；表未建時讀取回
+//   configured:false、寫入回 503 說明，不影響刊登與其他功能）
 // Every operation is scoped to the roblox_user_id in the signed session
 // cookie; a client can never read or write another user's rows.
 import crypto from 'node:crypto';
@@ -209,6 +213,264 @@ async function notify(recipientId, recipientUsername, { type, title, body = '', 
   } catch {}
 }
 
+// ---------- v5.2 刊登訂閱 ----------
+// 訂閱條件存 listing_subscriptions（supabase-v5.2.sql）。不用 user_data：
+// kind 有舊 check 約束、且新刊登時要跨使用者比對，專表才能索引與限量。
+// 表未建時：讀取回 configured:false、寫入回 503 白話說明、刊登比對
+// 直接跳過（best effort），絕不擋刊登或其他功能。
+const SUB_TAGS = ['headless', 'korblox', 'auction', 'sale'];
+const SUB_MAX_PER_USER = 20;
+const SUB_NOT_READY = {
+  configured: false,
+  error: '訂閱功能尚未啟用，請站長在 Supabase 執行 supabase-v5.2.sql 後再試。',
+};
+const subNotReady = res => sendJson(res, 503, SUB_NOT_READY);
+function publicSubscription(s) {
+  return {
+    id: s.id, keyword: s.keyword || '',
+    max_price_twd: s.max_price_twd ?? null,
+    min_estimate_twd: s.min_estimate_twd ?? null,
+    tags: Array.isArray(s.tags) ? s.tags.filter(x => SUB_TAGS.includes(x)) : [],
+    enabled: s.enabled !== false,
+    created_at: s.created_at, updated_at: s.updated_at ?? null,
+  };
+}
+function cleanSubscription(b) {
+  const keyword = textField(b.keyword, 40, false);
+  const maxPrice = priceField(b.max_price_twd, false);
+  const minEstimate = priceField(b.min_estimate_twd, false);
+  const bad = [keyword, maxPrice, minEstimate].find(x => x.error);
+  if (bad) return { error: bad.error };
+  let tags = [];
+  if (b.tags != null) {
+    if (!Array.isArray(b.tags) || b.tags.length > SUB_TAGS.length ||
+        b.tags.some(x => !SUB_TAGS.includes(x))) {
+      return { error: '標籤不正確，請重新選擇標籤。' };
+    }
+    tags = [...new Set(b.tags)];
+  }
+  if (!keyword.value && maxPrice.value == null && minEstimate.value == null && !tags.length) {
+    return { error: '至少填一個條件（關鍵字、價格上限、最低估價或標籤），不然每筆新刊登都會通知你。' };
+  }
+  return {
+    value: {
+      keyword: keyword.value, max_price_twd: maxPrice.value,
+      min_estimate_twd: minEstimate.value, tags,
+    },
+  };
+}
+// 新刊登建立後比對全部啟用中的訂閱，符合者寫站內通知（best effort）。
+// Headless/Korblox 依刊登時伺服器估價的公開資料判斷；道具欄未公開或
+// 估價失敗時可能漏判，所以標籤不符合就不通知，不猜測。
+async function notifySubscriptions(listing, ctx) {
+  try {
+    if (!listing?.id) return;
+    const r = await sbGet('/rest/v1/listing_subscriptions?select=*&enabled=eq.true' +
+      '&order=created_at.asc&limit=1000');
+    if (!r.ok) {
+      if (!isMissingTable(r)) {
+        console.error('[user-data] subscriptions-match status=' + r.status,
+          'code=' + (r.body?.code || '-'), String(r.body?.message || '').slice(0, 200));
+      }
+      return;
+    }
+    const haystack = lower([listing.title, listing.account_username,
+      listing.seller_username, ctx.description].filter(Boolean).join(' '));
+    const matched = new Map(); // recipientId -> {username, count, keyword}
+    for (const s of r.body || []) {
+      const rid = Number(s.roblox_user_id);
+      if (!rid || rid === Number(ctx.sellerId)) continue; // 不通知賣家本人
+      const kw = lower(s.keyword);
+      if (kw && !haystack.includes(kw)) continue;
+      if (s.max_price_twd != null && Number(listing.price_twd) > Number(s.max_price_twd)) continue;
+      // 最低估價：刊登時估價查不到（null）就不符合，不推估
+      if (s.min_estimate_twd != null &&
+          !(ctx.estimateTwd > 0 && ctx.estimateTwd >= Number(s.min_estimate_twd))) continue;
+      const tags = Array.isArray(s.tags) ? s.tags : [];
+      const tagOk = tags.every(tag =>
+        tag === 'headless' ? ctx.headless === true
+        : tag === 'korblox' ? ctx.korblox === true
+        : tag === 'auction' ? ctx.listingType === 'auction'
+        : tag === 'sale' ? ctx.listingType === 'sale'
+        : false);
+      if (!tagOk) continue;
+      const cur = matched.get(rid) || { username: s.username || null, count: 0, keyword: s.keyword || '' };
+      cur.count++;
+      matched.set(rid, cur);
+      if (matched.size >= 500) break;
+    }
+    if (!matched.size) return;
+    const dedupeKey = `sub-listing:${listing.id}`;
+    const exist = await sbGet('/rest/v1/notifications?select=recipient_roblox_user_id' +
+      `&dedupe_key=eq.${encodeURIComponent(dedupeKey)}&limit=500`);
+    const done = new Set(exist.ok
+      ? (exist.body || []).map(n => Number(n.recipient_roblox_user_id)) : []);
+    const rows = [...matched.entries()]
+      .filter(([rid]) => !done.has(rid))
+      .map(([rid, m]) => ({
+        recipient_roblox_user_id: rid, recipient_username: m.username,
+        type: 'subscription', title: '有符合你訂閱條件的新刊登',
+        body: `${listing.title}・NT$ ${Number(listing.price_twd).toLocaleString('zh-TW')}` +
+          `（賣家 ${listing.seller_username}）` +
+          (m.keyword ? `・符合關鍵字「${m.keyword}」` : '') +
+          (m.count > 1 ? `・共符合 ${m.count} 個訂閱` : ''),
+        dedupe_key: dedupeKey, link_tab: 'marketplace',
+      }));
+    if (!rows.length) return;
+    const ins = await sbInsert('notifications', rows, 'return=minimal');
+    if (!ins.ok && ins.status === 409) {
+      for (const row of rows) await insertNotification(row).catch(() => {});
+    } else if (!ins.ok) {
+      console.error('[user-data] notify-subscriptions status=' + ins.status,
+        'code=' + (ins.body?.code || '-'), String(ins.body?.message || '').slice(0, 200));
+    }
+  } catch {}
+}
+
+// ---------- v5.2 交易流程追蹤 ----------
+// 依既有 offers/trades/ratings 推導，不需新表。限制（誠實標示）：
+// trades/ratings 沒有綁 listing_id/offer_id，配對只能依「雙方帳號＋
+// 成交回報時間在出價之後＋金額接近」推測；同對象多筆交易時可能配到
+// 相近的一筆，回應 note 與前端都會說明以實際對話為準。
+function deriveTradeFlows(user, offers, trades, ratings, listingsById) {
+  const me = lower(user.username);
+  const ts = v => { const t = Date.parse(v || ''); return Number.isFinite(t) ? t : 0; };
+  // ilike 中底線是萬用字元，查詢可能多撈到相似名稱，這裡再精確過濾
+  const activeTrades = (trades || []).filter(x => x && x.status !== 'hidden' &&
+    (Number(x.reporter_roblox_user_id) === user.id ||
+     lower(x.counterparty_username) === me || lower(x.reporter_username) === me));
+  const activeRatings = (ratings || []).filter(x => x && x.status !== 'hidden' &&
+    (Number(x.rater_roblox_user_id) === user.id ||
+     lower(x.seller_username) === me || lower(x.rater_username) === me));
+  const usedTrades = new Set();
+  const usedRatings = new Set();
+  const pairTrade = (counterparty, afterTs, amount) => {
+    const other = lower(counterparty);
+    const cands = activeTrades.filter(x => !usedTrades.has(x.id) &&
+      ts(x.created_at) >= afterTs - 60000 &&
+      ((Number(x.reporter_roblox_user_id) === user.id && lower(x.counterparty_username) === other) ||
+       (lower(x.reporter_username) === other && lower(x.counterparty_username) === me)));
+    if (!cands.length) return null;
+    // 金額最接近出價/還價者優先，其次最早回報者
+    cands.sort((a, b) => {
+      const da = amount > 0 && a.price_twd != null ? Math.abs(Number(a.price_twd) - amount) : 1e15;
+      const db = amount > 0 && b.price_twd != null ? Math.abs(Number(b.price_twd) - amount) : 1e15;
+      return da - db || ts(a.created_at) - ts(b.created_at);
+    });
+    return cands[0];
+  };
+  const pairRating = (trade, counterparty, afterTs) => {
+    const cands = activeRatings.filter(x => !usedRatings.has(x.id) &&
+      ts(x.created_at) >= afterTs - 60000 &&
+      (trade
+        ? Number(x.rater_roblox_user_id) === Number(trade.reporter_roblox_user_id) &&
+          lower(x.seller_username) === lower(trade.counterparty_username)
+        : (Number(x.rater_roblox_user_id) === user.id && lower(x.seller_username) === lower(counterparty)) ||
+          (lower(x.rater_username) === lower(counterparty) && lower(x.seller_username) === me)));
+    if (!cands.length) return null;
+    cands.sort((a, b) => ts(a.created_at) - ts(b.created_at));
+    return cands[0];
+  };
+  const flows = [];
+  for (const o of offers || []) {
+    const isSeller = Number(o.seller_roblox_user_id) === user.id;
+    const counterparty = isSeller ? o.bidder_username : o.seller_username;
+    const agreed = Number(o.counter_amount || o.amount) || null;
+    // 只有已接受/已還價的出價才配成交回報；待回應/已拒絕不硬配，
+    // 避免把別筆交易誤認成這筆出價的進度。
+    const trade = ['accepted', 'countered'].includes(o.status)
+      ? pairTrade(counterparty, ts(o.created_at), agreed) : null;
+    if (trade) usedTrades.add(trade.id);
+    const rating = trade ? pairRating(trade, counterparty, ts(o.created_at)) : null;
+    if (rating) usedRatings.add(rating.id);
+    const confirmState = o.status === 'accepted' ? 'done'
+      : o.status === 'rejected' ? 'ended' : 'current';
+    const steps = [
+      { key: 'offer', state: 'done', at: o.created_at },
+      { key: 'confirm', state: confirmState, at: o.status === 'pending' ? null : (o.updated_at || null) },
+      { key: 'trade', state: trade ? 'done' : o.status === 'accepted' ? 'current' : 'todo', at: trade?.created_at || null },
+      { key: 'rating', state: rating ? 'done' : trade ? 'current' : 'todo', at: rating?.created_at || null },
+    ];
+    const nextKey = o.status === 'rejected' ? 'rejected'
+      : o.status === 'pending' ? (isSeller ? 'respond_offer' : 'wait_seller')
+      : o.status === 'countered' && !trade ? (isSeller ? 'countered_seller' : 'countered_bidder')
+      : !trade ? 'report_trade'
+      : !rating ? 'rate' : 'done';
+    const listing = listingsById?.get(o.listing_id) || null;
+    flows.push({
+      id: 'offer:' + o.id, offer_id: o.id, listing_id: o.listing_id,
+      listing_title: listing?.title || null,
+      account_username: listing?.account_username || null,
+      role: isSeller ? 'seller' : 'bidder', counterparty,
+      amount: agreed, offer_status: o.status, kind: o.kind || 'offer',
+      steps, next_key: nextKey,
+      trade_id: trade?.id || null,
+      trade_price_twd: trade?.price_twd ?? null,
+      rating_value: rating?.rating ?? trade?.rating ?? null,
+      matched_by: trade ? 'counterparty_time_amount' : null,
+      updated_at: trade?.created_at || o.updated_at || o.created_at,
+    });
+  }
+  // 沒有對應出價的成交回報（站外談好直接回報）：前兩步誠實標 unknown
+  for (const x of activeTrades) {
+    if (usedTrades.has(x.id)) continue;
+    const iReported = Number(x.reporter_roblox_user_id) === user.id;
+    const counterparty = iReported ? x.counterparty_username : x.reporter_username;
+    const rating = pairRating(x, counterparty, ts(x.created_at) - 86400e3);
+    if (rating) usedRatings.add(rating.id);
+    flows.push({
+      id: 'trade:' + x.id, offer_id: null, listing_id: null,
+      listing_title: null, account_username: null,
+      role: iReported ? 'reporter' : 'counterparty', counterparty,
+      amount: x.price_twd ?? null, offer_status: null, kind: 'trade',
+      steps: [
+        { key: 'offer', state: 'unknown', at: null },
+        { key: 'confirm', state: 'unknown', at: null },
+        { key: 'trade', state: 'done', at: x.created_at },
+        { key: 'rating', state: rating ? 'done' : 'current', at: rating?.created_at || null },
+      ],
+      next_key: rating ? 'done' : 'rate',
+      trade_id: x.id, trade_price_twd: x.price_twd ?? null,
+      rating_value: rating?.rating ?? x.rating ?? null,
+      matched_by: null, updated_at: x.created_at,
+    });
+  }
+  flows.sort((a, b) => ts(b.updated_at) - ts(a.updated_at));
+  return flows.slice(0, 50);
+}
+async function handleTradeFlows(res, user) {
+  const [offersR, tradesR, ratingsR] = await Promise.all([
+    sbGet('/rest/v1/offers?select=*&or=(' +
+      `seller_roblox_user_id.eq.${user.id},bidder_roblox_user_id.eq.${user.id})` +
+      '&order=created_at.desc&limit=200'),
+    sbGet('/rest/v1/trades?select=*&or=(' +
+      `reporter_roblox_user_id.eq.${user.id},counterparty_username.ilike.${encodeURIComponent(user.username)})` +
+      '&order=created_at.desc&limit=200'),
+    sbGet('/rest/v1/ratings?select=*&or=(' +
+      `rater_roblox_user_id.eq.${user.id},seller_username.ilike.${encodeURIComponent(user.username)})` +
+      '&order=created_at.desc&limit=200'),
+  ]);
+  if (!offersR.ok) {
+    if (isMissingTable(offersR)) return sendJson(res, 200, { configured: false, flows: [] });
+    return dbFail(res, offersR, 'trade-flows');
+  }
+  const offers = offersR.body || [];
+  let listingsById = new Map();
+  const ids = [...new Set(offers.map(o => o.listing_id).filter(Boolean))];
+  if (ids.length) {
+    const lr = await sbGet(`/rest/v1/listings?select=id,title,account_username&id=in.(${ids.join(',')})`);
+    if (lr.ok) listingsById = new Map((lr.body || []).map(l => [l.id, l]));
+  }
+  return sendJson(res, 200, {
+    configured: true,
+    flows: deriveTradeFlows(user, offers,
+      tradesR.ok ? (tradesR.body || []) : [],
+      ratingsR.ok ? (ratingsR.body || []) : [], listingsById),
+    note: '成交回報沒有綁定刊登或出價編號，進度依雙方帳號與時間配對推導；' +
+      '同對象有多筆交易時可能配到相近的一筆，請以實際對話為準。本站不經手付款。',
+  });
+}
+
 // ---------- 交易 PIN ----------
 function pinHash(salt, pin) {
   return crypto.createHash('sha256').update(salt + '|' + String(pin)).digest('hex');
@@ -327,7 +589,8 @@ const V4_ACTIONS = new Set(['listing', 'want', 'trade', 'mine', 'report',
   'messages', 'message', 'messages-read', 'offers', 'offer', 'offer-respond',
   'listing-renew', 'listing-promote', 'points', 'checkin', 'task', 'invite-redeem',
   'follow', 'discussion', 'discussion-reply', 'ticket', 'tickets',
-  'pin-set', 'pin-status', 'discord-test']);
+  'pin-set', 'pin-status', 'discord-test',
+  'trade-flows', 'subscriptions', 'subscription', 'subscription-toggle']);
 
 async function handleMine(res, user) {
   const [listR, wantR, tradeR, reportR] = await Promise.all([
@@ -476,6 +739,15 @@ async function handleListingCreate(res, user, b) {
         }
       }
     } catch {}
+  }
+  // 通知符合訂閱條件者（best effort；訂閱表未建時自動跳過）
+  if (saved?.id) {
+    await notifySubscriptions(saved, {
+      sellerId: user.id, description: description.value,
+      estimateTwd, listingType,
+      headless: est.ok ? !!est.highlights?.headless : null,
+      korblox: est.ok ? !!est.highlights?.korblox : null,
+    });
   }
   return sendJson(res, 200, {
     ok: true, id: saved?.id ?? null, anomaly, listing_type: listingType,
@@ -629,6 +901,19 @@ async function handleV4(req, res, user, q) {
       if (dbErr) return dbFail(res, db, 'pin-status');
       return sendJson(res, 200, { configured: !nr, hasPin: !!row });
     }
+    if (action === 'trade-flows') return handleTradeFlows(res, user);
+    if (action === 'subscriptions') {
+      const r = await sbGet('/rest/v1/listing_subscriptions?select=*' +
+        `&roblox_user_id=eq.${user.id}&order=created_at.desc&limit=50`);
+      if (!r.ok) {
+        if (isMissingTable(r)) return sendJson(res, 200, { configured: false, subscriptions: [] });
+        return dbFail(res, r, action);
+      }
+      return sendJson(res, 200, {
+        configured: true, subscriptions: (r.body || []).map(publicSubscription),
+        max: SUB_MAX_PER_USER,
+      });
+    }
     return sendJson(res, 405, { error: 'method not allowed' });
   }
 
@@ -669,6 +954,19 @@ async function handleV4(req, res, user, q) {
         method: 'DELETE', headers: { prefer: 'return=minimal' },
       });
       if (!r.ok) return dbFail(res, r, action);
+      return sendJson(res, 200, { ok: true });
+    }
+    if (action === 'subscription') {
+      const id = String(q.id || '');
+      if (!UUID_RE.test(id)) return sendJson(res, 400, { error: '缺少有效 id' });
+      const r = await supabase(
+        `/rest/v1/listing_subscriptions?id=eq.${id}&roblox_user_id=eq.${user.id}`,
+        { method: 'DELETE', headers: { prefer: 'return=representation' } });
+      if (!r.ok) {
+        if (isMissingTable(r)) return subNotReady(res);
+        return dbFail(res, r, action);
+      }
+      if (!(r.body || []).length) return sendJson(res, 404, { error: '找不到這個訂閱，或不是你自己的訂閱' });
       return sendJson(res, 200, { ok: true });
     }
     return sendJson(res, 405, { error: 'method not allowed' });
@@ -1143,6 +1441,55 @@ async function handleV4(req, res, user, q) {
     });
     if (!r.ok) return dbFail(res, r, action);
     return sendJson(res, 200, { ok: true, hasPin: true });
+  }
+
+  if (action === 'subscription') {
+    if (rateHit('subscription:' + user.id, 20, 3600000)) {
+      return sendJson(res, 429, { error: '訂閱操作太頻繁了，請稍後再試。' });
+    }
+    const clean = cleanSubscription(b);
+    if (clean.error) return sendJson(res, 400, { error: clean.error });
+    const mine = await sbGet('/rest/v1/listing_subscriptions?select=id' +
+      `&roblox_user_id=eq.${user.id}&limit=${SUB_MAX_PER_USER + 1}`);
+    if (!mine.ok) {
+      if (isMissingTable(mine)) return subNotReady(res);
+      return dbFail(res, mine, action);
+    }
+    if ((mine.body || []).length >= SUB_MAX_PER_USER) {
+      return sendJson(res, 400, {
+        error: `訂閱最多 ${SUB_MAX_PER_USER} 個，請先刪除不要的訂閱再新增。`,
+      });
+    }
+    const r = await sbInsert('listing_subscriptions', {
+      roblox_user_id: user.id, username: user.username,
+      ...clean.value, enabled: true,
+    });
+    if (!r.ok) {
+      if (isMissingTable(r)) return subNotReady(res);
+      return dbFail(res, r, action);
+    }
+    const saved = (r.body || [])[0] || null;
+    return sendJson(res, 200, {
+      ok: true, subscription: saved ? publicSubscription(saved) : null,
+    });
+  }
+  if (action === 'subscription-toggle') {
+    const id = String(b.id || '');
+    if (!UUID_RE.test(id)) return sendJson(res, 400, { error: '缺少有效 id' });
+    if (typeof b.enabled !== 'boolean') {
+      return sendJson(res, 400, { error: 'enabled 須為 true 或 false' });
+    }
+    const r = await sbPatch(
+      `/rest/v1/listing_subscriptions?id=eq.${id}&roblox_user_id=eq.${user.id}`,
+      { enabled: b.enabled, username: user.username, updated_at: nowIso() });
+    if (!r.ok) {
+      if (isMissingTable(r)) return subNotReady(res);
+      return dbFail(res, r, action);
+    }
+    if (!(r.body || []).length) return sendJson(res, 404, { error: '找不到這個訂閱，或不是你自己的訂閱' });
+    return sendJson(res, 200, {
+      ok: true, subscription: publicSubscription(r.body[0]),
+    });
   }
 
   if (action === 'discord-test') {

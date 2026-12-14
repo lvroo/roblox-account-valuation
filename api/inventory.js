@@ -1,4 +1,4 @@
-import { jfetch, send, rateLimited, assetThumbs, assetDetail, pool, rolimons, roliInfo, resaleRap, rbxInvestItem } from '../lib/roblox.mjs';
+import { jfetch, send, rateLimited, assetThumbs, assetDetail, pool, rolimons, roliInfo, resaleRap, rbxInvestItem, cached } from '../lib/roblox.mjs';
 import { toycodePrice, isKnownPromo, THIRDPARTY_CHECKED_AT } from '../lib/thirdparty-data.mjs';
 // 49 valid inventory asset types (verified against inventory API 2026-12-13)
 export const TYPES = {2:'T恤',3:'音效',8:'帽子',9:'場景 Place',10:'模型',11:'上衣',12:'褲子',13:'貼圖 Decal',17:'頭部',18:'臉部',19:'裝備 Gear',24:'動畫',27:'軀幹',28:'右臂',29:'左臂',30:'左腿',31:'右腿',32:'套裝 Package',38:'插件',40:'MeshPart',41:'頭髮飾品',42:'臉部飾品',43:'頸部飾品',44:'肩部飾品',45:'正面飾品',46:'背部飾品',47:'腰部飾品',48:'攀爬動畫',49:'死亡動畫',50:'掉落動畫',51:'待機動畫',52:'跳躍動畫',53:'跑步動畫',54:'游泳動畫',55:'走路動畫',56:'姿勢動畫',61:'表情動作',62:'影片',64:'T恤配件',65:'襯衫配件',66:'褲子配件',67:'連身衣',68:'左鞋',69:'右鞋',70:'裙子',71:'毛衣',72:'短褲',76:'眉毛',77:'睫毛',78:'心情動畫',79:'動態頭部',88:'臉部動畫',89:'頭部配件',90:'身體配件'};
@@ -17,34 +17,35 @@ function promoEstimate(typeId) {
   if ([17, 18, 79].includes(typeId)) return 100;
   return 0;
 }
-// assetThumbs 內部以 100 張一批串行查詢；大量飾品時分組平行（4 組）
-// 結果合併，欄位與失敗行為不變（任一組失敗仍整體拋錯）。
-async function assetThumbsParallel(ids) {
-  const uniq = [...new Set(ids.filter(Boolean))];
-  if (uniq.length <= 100) return assetThumbs(uniq);
-  const groups = [];
-  for (let i = 0; i < uniq.length; i += 250) groups.push(uniq.slice(i, i + 250));
-  const maps = await pool(groups, 4, g => assetThumbs(g));
-  return Object.assign({}, ...maps.filter(m => m && !m.__error)); // 縮圖失敗降級為無圖，不拖垮估價
-}
 export default async function handler(req, res) {
   if (req.method !== 'GET') return send(res, 405, { error: 'method not allowed' });
   if (rateLimited(req)) return send(res, 429, { error: '查詢太頻繁' });
   const userId = Number(req.query?.userId);
   if (!Number.isSafeInteger(userId) || userId <= 0) return send(res, 400, { error: '缺少 userId' });
   try {
+    // 同帳號 60 秒重查用快取（與 CDN 一致）；任一分類 blocked/error
+    // 只快取 10 秒，同時查詢去重，失敗拋錯不快取。
+    const obj = await cached('inventory:' + userId, 60000, () => buildInventory(userId), {
+      shortTtlMs: 10000,
+      shortenIf: o => o.categories?.some(c => c.status !== 'ok'),
+    });
+    send(res, 200, obj);
+  } catch (e) { console.error('[inventory.js]', String(e?.message || e).slice(0, 200)); send(res, 502, { error: '暫時查不到資料，請稍後再試一次。', retryable: true }); }
+}
+async function buildInventory(userId) {
+  {
     const fetchedAt = new Date().toISOString();
     // Rolimons（快取 1 小時）提前與庫存分類查詢平行，不等分類抓完才開始
     const roliP = rolimons().catch(() => null);
     const typeIds = Object.keys(TYPES).map(Number);
-    const categories = await pool(typeIds, 10, async (typeId) => {
+    const categories = await pool(typeIds, 14, async (typeId) => {
       let items = [], cursor = '', pages = 0, status = 'ok';
       const seenCursors = new Set();
       while (pages < 20) {
         const r = await jfetch(`https://inventory.roblox.com/v2/users/${userId}/inventory/${typeId}?limit=100&sortOrder=Asc${cursor ? '&cursor=' + encodeURIComponent(cursor) : ''}`);
         if (r.status === 403) { status = 'blocked'; break; }
         if (!r.ok || !Array.isArray(r.body?.data)) { status = 'error'; break; }
-        items.push(...r.body.data); pages++;
+        items.push(...r.body.data.filter(x => x && Number.isSafeInteger(Number(x.assetId)) && Number(x.assetId) > 0)); pages++;
         cursor = r.body.nextPageCursor;
         if (!cursor) break;
         if (seenCursors.has(cursor)) { status = 'error'; break; }
@@ -58,8 +59,8 @@ export default async function handler(req, res) {
     const ids = [...pricedIds.keys()];
     // 即時查價：economy details（快取縮短為 1 小時）+ Rolimons 第三方市場價
     const [details, thumbs, roli] = await Promise.all([
-      pool(ids, 24, id => assetDetail(id)),
-      assetThumbsParallel(ids),
+      pool(ids, 32, id => assetDetail(id)),
+      assetThumbs(ids),
       roliP,
     ]);
     // 第一輪分類：找出需要第三方市場價的官方飾品（無售價或疑似 toy code/禮品卡/活動限定）
@@ -125,11 +126,11 @@ export default async function handler(req, res) {
         id, typeId, typeLabel: TYPES[typeId], name: d?.name || null,
         price: d?.price ?? null, forSale: d?.forSale ?? null, limited: d?.limited ?? false,
         creator: d?.creator || null, official, promo,
-        marketPrice, marketSource, estimatePrice, priceSource, fetchedAt,
+        marketPrice, marketSource, estimatePrice, priceSource,
         thumb: thumbs[id] || null, thumbSource: thumbs[id] ? '官方' : null,
       };
     });
-    send(res, 200, {
+    return {
       categories: categories.filter(c => c && !c.__error).map(c => ({ typeId: c.typeId, label: c.label, status: c.status, count: c.count })),
       totalItems: categories.reduce((s, c) => s + (c?.count || 0), 0),
       items, pricedOk, pricedTotal: ids.length,
@@ -137,6 +138,6 @@ export default async function handler(req, res) {
       coveredCount: items.filter(x => x.price != null || x.marketPrice || x.estimatePrice > 0).length,
       thumbCovered: items.filter(x => x.thumb).length,
       fetchedAt,
-    });
-  } catch (e) { console.error('[inventory.js]', String(e?.message || e).slice(0, 200)); send(res, 502, { error: '暫時查不到資料，請稍後再試一次。', retryable: true }); }
+    };
+  }
 }

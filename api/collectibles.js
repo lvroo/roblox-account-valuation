@@ -1,21 +1,21 @@
-import { jfetch, send, rateLimited, assetThumbs, rolimons, roliInfo, pool } from '../lib/roblox.mjs';
-// assetThumbs 內部以 100 張一批串行查詢；收藏品多時分組平行（4 組），
-// 結果合併，欄位與失敗行為不變（任一組失敗仍整體拋錯）。
-async function assetThumbsParallel(ids) {
-  const uniq = [...new Set(ids.filter(Boolean))];
-  if (uniq.length <= 100) return assetThumbs(uniq);
-  const groups = [];
-  for (let i = 0; i < uniq.length; i += 250) groups.push(uniq.slice(i, i + 250));
-  const maps = await pool(groups, 4, g => assetThumbs(g));
-  // 縮圖只是輔助顯示，失敗降級為無圖，不拖垮整筆收藏品估價
-  return Object.assign({}, ...maps.filter(m => m && !m.__error));
-}
+import { jfetch, send, rateLimited, assetThumbs, rolimons, roliInfo, cached } from '../lib/roblox.mjs';
 export default async function handler(req, res) {
   if (req.method !== 'GET') return send(res, 405, { error: 'method not allowed' });
   if (rateLimited(req)) return send(res, 429, { error: '查詢太頻繁' });
   const userId = Number(req.query?.userId);
   if (!Number.isSafeInteger(userId) || userId <= 0) return send(res, 400, { error: '缺少 userId' });
   try {
+    // 同帳號 60 秒重查用快取（與 CDN 一致）；blocked/incomplete/Rolimons
+    // 失敗只快取 10 秒，同時查詢去重，失敗拋錯不快取。
+    const obj = await cached('collectibles:' + userId, 60000, () => buildCollectibles(userId), {
+      shortTtlMs: 10000,
+      shortenIf: o => o.blocked || o.incomplete || !!o.roliError,
+    });
+    send(res, 200, obj);
+  } catch (e) { console.error('[collectibles.js]', String(e?.message || e).slice(0, 200)); send(res, 502, { error: '暫時查不到資料，請稍後再試一次。', retryable: true }); }
+}
+async function buildCollectibles(userId) {
+  {
     // Rolimons（快取 1 小時）提前與收藏品翻頁平行，不等翻完才開始
     const roliP = rolimons().then(r => ({ roli: r }), () => ({ roliError: '第三方市場價暫時查不到，已先用官方 RAP 估算。' }));
     let items = [], cursor = '', pages = 0, blocked = false, incomplete = false;
@@ -34,14 +34,15 @@ export default async function handler(req, res) {
     // aggregate by assetId
     const byAsset = new Map();
     for (const it of items) {
+      if (!it || !Number.isSafeInteger(Number(it.assetId)) || Number(it.assetId) <= 0) continue;
       const cur = byAsset.get(it.assetId) || { assetId: it.assetId, name: it.name, rap: it.recentAveragePrice || 0, originalPrice: it.originalPrice ?? null, stock: it.assetStock ?? null, qty: 0, serials: [] };
-      cur.qty++; if (it.serialNumber) cur.serials.push(it.serialNumber);
+      cur.qty++; if (Number.isFinite(Number(it.serialNumber)) && Number(it.serialNumber) > 0) cur.serials.push(Number(it.serialNumber));
       byAsset.set(it.assetId, cur);
     }
     const list = [...byAsset.values()];
     const [{ roli = null, roliError = null }, thumbs] = await Promise.all([
       roliP,
-      assetThumbsParallel(list.map(x => x.assetId)),
+      assetThumbs(list.map(x => x.assetId)),
     ]);
     let roliCovered = 0, roliValueAssigned = 0;
     for (const x of list) {
@@ -56,6 +57,6 @@ export default async function handler(req, res) {
       if (info?.value) roliValueAssigned++;
       if (!x.thumb && info) { x.thumb = `https://www.rolimons.com/images/${x.assetId}.png`; x.thumbSource = 'Rolimons（第三方）'; }
     }
-    send(res, 200, { blocked, incomplete, totalInstances: items.length, unique: list.length, items: list, rolimons: roli ? { fetchedAt: roli.fetchedAt, count: roli.count, covered: roliCovered, valueAssigned: roliValueAssigned } : null, roliError });
-  } catch (e) { console.error('[collectibles.js]', String(e?.message || e).slice(0, 200)); send(res, 502, { error: '暫時查不到資料，請稍後再試一次。', retryable: true }); }
+    return { blocked, incomplete, totalInstances: items.length, unique: list.length, items: list, rolimons: roli ? { fetchedAt: roli.fetchedAt, count: roli.count, covered: roliCovered, valueAssigned: roliValueAssigned } : null, roliError };
+  }
 }

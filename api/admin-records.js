@@ -7,7 +7,9 @@
 //   record-prices(POST) / similar / rankings / site-settings / user-page /
 //   suggest。v4.0 管理員 action（密碼驗證後）：reports / report-resolve /
 //   blacklist / tickets / ticket-resolve / site-settings-admin / backup /
-//   analytics。v5.1 管理員 action：stats / trend / detail / export / cleanup
+//   analytics。v5.2 公開 action：daily-report（行情日報，依台北日期
+//   聚合 listings/trades/offers/search_logs/price_history，無資料誠實
+//   回 null，不編造）。v5.1 管理員 action：stats / trend / detail / export / cleanup
 //   （搜尋紀錄儀表板；位置為 Vercel IP 地理標頭的城市級約略位置，
 //   欄位未建時降級舊欄位）。表未建時公開回 configured:false 200，管理寫入回 503
 //   提示執行 supabase-v4.sql。
@@ -455,6 +457,159 @@ async function publicRecordPrices(req, res) {
     if (!r.ok) return sendJson(res, 200, { configured: false, recorded: 0 });
     return sendJson(res, 200, { configured: true, date, recorded: (r.body || []).length, total: rows.length });
   } catch { return sendJson(res, 200, { configured: false, recorded: 0 }); }
+}
+
+// ---------- v5.2 行情日報 ----------
+// 只用站內真實紀錄聚合（台北日期一天）：新刊登、成交回報、出價、
+// 估價搜尋、price_history 快照。任一表未建/讀取失敗，該段回 null
+// 並在 notes 說明，不推估、不編造。刊登價非成交價，notes 明示。
+const medianOf = vals => {
+  const xs = vals.filter(v => Number.isFinite(v) && v > 0).sort((a, b) => a - b);
+  if (!xs.length) return null;
+  const mid = Math.floor(xs.length / 2);
+  return xs.length % 2 ? xs[mid] : Math.round((xs[mid - 1] + xs[mid]) / 2);
+};
+const avgOf = (vals, digits = 0) => {
+  const xs = vals.filter(v => Number.isFinite(v));
+  if (!xs.length) return null;
+  const f = 10 ** digits;
+  return Math.round(xs.reduce((s, v) => s + v, 0) / xs.length * f) / f;
+};
+async function publicDailyReport(req, res, q) {
+  if (!publicRateOk(req, 'daily-report', 60)) return tooMany(res);
+  const today = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
+  const date = validDateParam(q.date) || today;
+  if (date > today) {
+    return sendJson(res, 400, { error: '日期不能是未來，請選今天或過去的日期。' });
+  }
+  const start = encodeURIComponent(`${date}T00:00:00+08:00`);
+  const endDate = new Date(Date.parse(`${date}T00:00:00+08:00`) + 86400e3)
+    .toISOString();
+  const end = encodeURIComponent(endDate);
+  const range = `created_at=gte.${start}&created_at=lt.${end}`;
+  const notes = [
+    '刊登價是賣家開價、不是成交價；成交段只計使用者主動回報的成交，樣本少時中位數波動大。',
+    '估價為本站依公開資料計算的參考價；無資料的項目顯示「—」，不推估。',
+  ];
+  if (!supabaseConfigured()) {
+    return sendJson(res, 200, {
+      configured: false, date, timezone: 'Asia/Taipei',
+      listings: null, trades: null, offers: null, searches: null,
+      priceItems: null, notes: [...notes, '資料庫尚未設定，本日報暫無資料。'],
+    });
+  }
+  const [listR, activeR, tradeR, offerR, searchR, histR] = await Promise.all([
+    supabase('/rest/v1/listings?select=id,title,account_username,seller_username,' +
+      `price_twd,estimate_twd,listing_type,status,created_at&${range}` +
+      '&order=created_at.desc&limit=5000'),
+    supabase('/rest/v1/listings?select=id&status=eq.active&limit=5000'),
+    supabase(`/rest/v1/trades?select=price_twd,rating,created_at&status=eq.active&${range}&limit=5000`),
+    supabase(`/rest/v1/offers?select=amount,kind,status,created_at&${range}&limit=5000`),
+    supabase(`/rest/v1/search_logs?select=username,estimate_twd,success,created_at&${range}&limit=10000`),
+    supabase('/rest/v1/price_history?select=date,kind,item_key,name,value,unit,source' +
+      `&date=lte.${date}&order=date.desc,value.desc&limit=1000`),
+  ]);
+  const section = (r, label) => {
+    if (r.ok && Array.isArray(r.body)) return r.body;
+    notes.push(isMissingTable(r)
+      ? `${label}資料表尚未建立，本段暫無資料。`
+      : `${label}資料暫時讀取失敗，本段暫無資料，請稍後再看。`);
+    return null;
+  };
+  const listRows = section(listR, '刊登');
+  const activeRows = activeR.ok && Array.isArray(activeR.body) ? activeR.body : null;
+  const listings = listRows && {
+    newCount: listRows.length,
+    capped: listRows.length >= 5000,
+    activeCount: activeRows ? activeRows.length : null,
+    activeCapped: activeRows ? activeRows.length >= 5000 : false,
+    medianPriceTwd: medianOf(listRows.map(x => Number(x.price_twd))),
+    medianEstimateTwd: medianOf(listRows.map(x => Number(x.estimate_twd))),
+    pricedEstimateCount: listRows.filter(x => Number(x.estimate_twd) > 0).length,
+    auctionCount: listRows.filter(x => x.listing_type === 'auction').length,
+    saleCount: listRows.filter(x => (x.listing_type || 'sale') === 'sale').length,
+    newest: listRows.slice(0, 5).map(x => ({
+      title: x.title, account_username: x.account_username,
+      seller_username: x.seller_username, price_twd: x.price_twd,
+      estimate_twd: x.estimate_twd ?? null,
+      listing_type: x.listing_type || 'sale', created_at: x.created_at,
+    })),
+  };
+  const tradeRows = section(tradeR, '成交回報');
+  const trades = tradeRows && {
+    count: tradeRows.length,
+    capped: tradeRows.length >= 5000,
+    pricedCount: tradeRows.filter(x => Number(x.price_twd) > 0).length,
+    medianPriceTwd: medianOf(tradeRows.map(x => Number(x.price_twd))),
+    avgRating: avgOf(tradeRows.map(x => Number(x.rating)).filter(v => v >= 1 && v <= 5), 2),
+  };
+  const offerRows = section(offerR, '出價');
+  const offers = offerRows && {
+    count: offerRows.length,
+    capped: offerRows.length >= 5000,
+    acceptedCount: offerRows.filter(x => x.status === 'accepted').length,
+    medianAmountTwd: medianOf(offerRows.map(x => Number(x.amount))),
+  };
+  const searchRows = section(searchR, '估價搜尋');
+  let searches = null;
+  if (searchRows) {
+    const ok = searchRows.filter(x => x.success === true);
+    const counts = new Map();
+    for (const x of ok) {
+      if (x.username) counts.set(x.username, (counts.get(x.username) || 0) + 1);
+    }
+    searches = {
+      count: searchRows.length,
+      capped: searchRows.length >= 10000,
+      successCount: ok.length,
+      pricedCount: ok.filter(x => Number(x.estimate_twd) > 0).length,
+      medianEstimateTwd: medianOf(ok.map(x => Number(x.estimate_twd))),
+      avgEstimateTwd: avgOf(ok.map(x => Number(x.estimate_twd)).filter(v => v > 0)),
+      hot: [...counts.entries()].sort((a, b) => b[1] - a[1])
+        .slice(0, 5).map(([username, count]) => ({ username, count })),
+    };
+  }
+  const histRows = section(histR, '行情快照');
+  let priceItems = null;
+  if (histRows) {
+    if (!histRows.length) {
+      priceItems = { date: null, items: [], movers: [] };
+      notes.push('尚無行情快照紀錄（price_history 為空），本段無資料。');
+    } else {
+      const latest = histRows[0].date;
+      const prevDate = histRows.find(x => x.date < latest)?.date || null;
+      const prev = new Map(histRows.filter(x => x.date === prevDate)
+        .map(x => [`${x.kind}:${x.item_key}`, Number(x.value)]));
+      const items = histRows.filter(x => x.date === latest).map(x => {
+        const prevValue = prev.get(`${x.kind}:${x.item_key}`) ?? null;
+        return {
+          kind: x.kind, name: x.name, value: Number(x.value),
+          unit: x.unit || '', source: x.source || '',
+          prevValue,
+          changePct: prevValue > 0
+            ? Math.round((Number(x.value) - prevValue) / prevValue * 1000) / 10
+            : null,
+        };
+      });
+      priceItems = {
+        date: latest, prevDate,
+        items: items.slice(0, 30),
+        movers: items.filter(x => x.changePct != null)
+          .sort((a, b) => Math.abs(b.changePct) - Math.abs(a.changePct))
+          .slice(0, 8),
+      };
+      if (latest !== date) {
+        notes.push(`行情快照最新一筆是 ${latest}，不是 ${date}，已標示實際日期。`);
+      }
+      if (!prevDate) notes.push('行情快照只有一天，無法計算漲跌，不推估。');
+    }
+  }
+  res.setHeader('cache-control', 'public, max-age=120');
+  return sendJson(res, 200, {
+    configured: true, date, timezone: 'Asia/Taipei',
+    generatedAt: new Date().toISOString(),
+    listings, trades, offers, searches, priceItems, notes,
+  });
 }
 
 async function publicSimilar(req, res, q) {
@@ -1137,7 +1292,7 @@ function taipeiTodayStartUtc() {
 const PUBLIC_ACTIONS = new Set(['market', 'listings', 'estimates', 'wants', 'ratings',
   'namecheck', 'item', 'sellers', 'discussions', 'discussion', 'price-history',
   'record-prices', 'similar', 'rankings', 'site-settings', 'user-page', 'suggest',
-  'public-stats', 'status']);
+  'public-stats', 'status', 'daily-report']);
 export default async function handler(req, res) {
   const q = req.query || {};
   if (q.action && !PUBLIC_ACTIONS.has(q.action) && !ADMIN_V4_ACTIONS.has(q.action) && !SEARCH_ADMIN_ACTIONS.has(q.action)) {
@@ -1168,6 +1323,7 @@ export default async function handler(req, res) {
   }
   if (q.action === 'user-page') return publicUserPage(req, res, q);
   if (q.action === 'suggest') return publicSuggest(req, res, q);
+  if (q.action === 'daily-report') return publicDailyReport(req, res, q);
   if (q.action === 'public-stats') {
     // Public leaderboard: aggregate only (username, count, max estimate).
     if (!supabaseConfigured()) return sendJson(res, 200, { hot: [], top: [] });

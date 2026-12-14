@@ -82,7 +82,7 @@ function verify(token) {
 
 export function parseCookies(req) {
   const out = {};
-  const raw = String(req.headers?.cookie || '');
+  const raw = String(req.headers?.cookie || '').slice(0, 8192);
   for (const part of raw.split(';')) {
     const eq = part.indexOf('=');
     if (eq <= 0) continue;
@@ -219,7 +219,7 @@ const thumbsBase = () =>
 
 async function fetchJson(url, opt = {}) {
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 8000);
+  const timer = setTimeout(() => ctrl.abort(), 6000);
   try {
     const r = await fetch(url, { ...opt, signal: ctrl.signal });
     const body = await r.json().catch(() => null);
@@ -242,15 +242,16 @@ export async function lookupRobloxUser(username) {
   if (!hit || !Number.isSafeInteger(Number(hit.id)) || Number(hit.id) <= 0 || !hit.name) return null;
   let displayName = hit.displayName || hit.name;
   let isBanned = false;
-  const detail = await fetchJson(`${usersBase()}/v1/users/${hit.id}`).catch(() => null);
+  // detail 與頭像平行抓（原串行兩段等待）
+  const [detail, thumb] = await Promise.all([
+    fetchJson(`${usersBase()}/v1/users/${hit.id}`).catch(() => null),
+    fetchJson(`${thumbsBase()}/v1/users/avatar-headshot?userIds=${hit.id}&size=150x150&format=Png`).catch(() => null),
+  ]);
   if (detail?.ok && detail.body) {
     displayName = detail.body.displayName || displayName;
     isBanned = Boolean(detail.body.isBanned);
   }
-  let avatar = null;
-  const thumb = await fetchJson(
-    `${thumbsBase()}/v1/users/avatar-headshot?userIds=${hit.id}&size=150x150&format=Png`).catch(() => null);
-  avatar = thumb?.body?.data?.[0]?.imageUrl || null;
+  const avatar = thumb?.body?.data?.[0]?.imageUrl || null;
   return { id: hit.id, username: hit.name, displayName, isBanned, avatar };
 }
 
@@ -269,15 +270,17 @@ export async function fetchRobloxDescription(userId) {
   if (!Number.isSafeInteger(Number(userId)) || Number(userId) <= 0) return null;
   userId = Number(userId);
   const key = process.env.ROBLOX_OPEN_CLOUD_API_KEY || '';
-  if (key) {
-    const c = await fetchJson(`${cloudBase()}/cloud/v2/users/${userId}`, {
+  // 三個來源平行查（原串行最多等 3 段逾時；前端每 5 秒輪詢驗證），
+  // 優先序不變：Open Cloud > users detail > description 端點。
+  const [c, r, d] = await Promise.all([
+    key ? fetchJson(`${cloudBase()}/cloud/v2/users/${userId}`, {
       headers: { 'x-api-key': key },
-    }).catch(() => null);
-    if (c?.ok && typeof c.body?.description === 'string') return c.body.description;
-  }
-  const r = await fetchJson(`${usersBase()}/v1/users/${userId}`);
-  if (r.ok && typeof r.body?.description === 'string') return r.body.description;
-  const d = await fetchJson(`${usersBase()}/v1/users/${userId}/description`).catch(() => null);
+    }).catch(() => null) : null,
+    fetchJson(`${usersBase()}/v1/users/${userId}`).catch(() => null),
+    fetchJson(`${usersBase()}/v1/users/${userId}/description`).catch(() => null),
+  ]);
+  if (c?.ok && typeof c.body?.description === 'string') return c.body.description;
+  if (r?.ok && typeof r.body?.description === 'string') return r.body.description;
   if (d?.ok && typeof d.body?.description === 'string') return d.body.description;
   return null;
 }

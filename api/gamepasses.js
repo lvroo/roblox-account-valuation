@@ -17,15 +17,17 @@ const GAMES = [
 export const GP_PRICE_CAP = 10000;
 async function listPasses(game) {
   return cached('gp:' + game.universeId, 3600e3, async () => {
-    let passes = [], token = '';
+    let passes = [], token = '', partial = false;
     for (let page = 0; page < 5; page++) {
       const r = await jfetch(`https://apis.roblox.com/game-passes/v1/universes/${game.universeId}/game-passes?passView=Full&pageSize=100${token ? '&pageToken=' + encodeURIComponent(token) : ''}`);
-      if (!r.ok || !Array.isArray(r.body?.gamePasses)) break;
-      passes.push(...r.body.gamePasses);
+      if (!r.ok || !Array.isArray(r.body?.gamePasses)) { partial = true; break; }
+      passes.push(...r.body.gamePasses.filter(x => x && x.id != null));
       token = r.body.nextPageToken; if (!token) break;
     }
-    return passes.map(p => ({ id: p.id, name: p.displayName || p.name, price: p.price ?? null, isForSale: !!p.isForSale, iconAssetId: p.displayIconImageAssetId || null }));
-  });
+    const out = passes.map(p => ({ id: p.id, name: p.displayName || p.name, price: p.price ?? null, isForSale: !!p.isForSale, iconAssetId: p.displayIconImageAssetId || null }));
+    if (partial) out.__partial = true; // 部分頁失敗：只短快取，不把缺漏清單快取 1 小時
+    return out;
+  }, { shortenIf: v => !!v?.__partial });
 }
 async function discoverOwned(userId) {
   const out = []; let start = null, blocked = false, error = null;
@@ -37,7 +39,7 @@ async function discoverOwned(userId) {
     const gps = r.body.gamePasses;
     if (!gps.length) break;
     out.push(...gps);
-    const nextStart = gps[gps.length - 1].gamePassId;
+    const nextStart = gps[gps.length - 1]?.gamePassId;
     if (gps.length < 100) break;
     if (nextStart == null || nextStart === start) { error = 'Game Pass 資料不完整，估價可能偏低。'; break; }
     start = nextStart;
@@ -45,22 +47,23 @@ async function discoverOwned(userId) {
   }
   return { passes: out, blocked, error };
 }
-// assetThumbs 內部以 100 張一批串行查詢；通行證圖示多時分組平行（4 組），
-// 結果合併，欄位與失敗行為不變（任一組失敗仍整體拋錯）。
-async function assetThumbsParallel(ids) {
-  const uniq = [...new Set(ids.filter(Boolean))];
-  if (uniq.length <= 100) return assetThumbs(uniq);
-  const groups = [];
-  for (let i = 0; i < uniq.length; i += 250) groups.push(uniq.slice(i, i + 250));
-  const maps = await pool(groups, 4, g => assetThumbs(g));
-  return Object.assign({}, ...maps.filter(m => m && !m.__error)); // 縮圖失敗降級無圖
-}
 export default async function handler(req, res) {
   if (req.method !== 'GET') return send(res, 405, { error: 'method not allowed' });
   if (rateLimited(req)) return send(res, 429, { error: '查詢太頻繁' });
   const userId = Number(req.query?.userId);
   if (!Number.isSafeInteger(userId) || userId <= 0) return send(res, 400, { error: '缺少 userId' });
   try {
+    // 同帳號 60 秒重查用快取（與 CDN 一致）；blocked/發現失敗只快取
+    // 10 秒，同時查詢去重，失敗拋錯不快取。
+    const obj = await cached('gamepasses:' + userId, 60000, () => buildGamepasses(userId), {
+      shortTtlMs: 10000,
+      shortenIf: o => o.blocked || !!o.discoverError,
+    });
+    send(res, 200, obj);
+  } catch (e) { console.error('[gamepasses.js]', String(e?.message || e).slice(0, 200)); send(res, 502, { error: '暫時查不到資料，請稍後再試一次。', retryable: true }); }
+}
+async function buildGamepasses(userId) {
+  {
     const fetchedAt = new Date().toISOString();
     const [discovered, perGameLists] = await Promise.all([
       discoverOwned(userId),
@@ -71,7 +74,7 @@ export default async function handler(req, res) {
     const seen = new Set();
     const ownedAll = [];
     for (const g of discovered.passes) {
-      if (seen.has(g.gamePassId)) continue;
+      if (!g || g.gamePassId == null || seen.has(g.gamePassId)) continue;
       seen.add(g.gamePassId);
       const k = known.get(g.gamePassId);
       const price = g.price ?? k?.price ?? null;
@@ -92,19 +95,18 @@ export default async function handler(req, res) {
         selfCreated,
         excluded: selfCreated ? '自己建立的通行證（捐贈型，不計價）' : null,
         priceSource: price == null ? '無價格資料（已下架）' : (tp ? (tp.exact ? '第三方市場價（多來源中位數）' : '第三方代送行情推估') : '即時官方價'),
-        fetchedAt,
         iconAssetId: g.iconAssetId || k?.iconAssetId || null,
       });
     }
     const games = perGameLists.map(g => ({
       game: g.game, universeId: g.universeId,
       checked: (g.passes || []).length,
-      owned: ownedAll.filter(x => x.game === g.game && x.knownGame),
+      ownedCount: ownedAll.filter(x => x.game === g.game && x.knownGame).length,
       blocked: discovered.blocked ? 1 : 0,
     }));
-    const thumbs = await assetThumbsParallel(ownedAll.map(x => x.iconAssetId).filter(Boolean));
+    const thumbs = await assetThumbs(ownedAll.map(x => x.iconAssetId).filter(Boolean));
     ownedAll.forEach(x => { x.thumb = x.iconAssetId ? (thumbs[x.iconAssetId] || null) : null; x.thumbSource = x.thumb ? '官方' : null; });
-    send(res, 200, {
+    return {
       games, ownedAll,
       totalChecked: games.reduce((s, g) => s + g.checked, 0),
       totalOwned: ownedAll.length,
@@ -118,6 +120,6 @@ export default async function handler(req, res) {
       thirdPartyEstimateCount: ownedAll.filter(x => x.thirdPartyR > 0 && !x.thirdPartyExact).length,
       thirdPartyCheckedAt: THIRDPARTY_CHECKED_AT,
       priceCap: GP_PRICE_CAP, fetchedAt,
-    });
-  } catch (e) { console.error('[gamepasses.js]', String(e?.message || e).slice(0, 200)); send(res, 502, { error: '暫時查不到資料，請稍後再試一次。', retryable: true }); }
+    };
+  }
 }

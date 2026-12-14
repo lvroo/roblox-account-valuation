@@ -53,6 +53,15 @@ export default async function handler(req, res) {
       country, ip_hash: hash, device, browser,
       referer_host: refererHost(req),
     };
+    // 個人歷史與主紀錄平行寫入（互不依賴；原串行多等一趟 Supabase）
+    const me = sessionUser(req);
+    const historyP = me ? supabase('/rest/v1/user_history', {
+      method: 'POST',
+      headers: { prefer: 'return=minimal' },
+      body: JSON.stringify({
+        roblox_user_id: me.id, username, estimate_twd: estimate, mode, success,
+      }),
+    }).catch(() => null) : null;
     let r = await supabase('/rest/v1/search_logs', {
       method: 'POST',
       headers: { prefer: 'return=minimal' },
@@ -66,18 +75,7 @@ export default async function handler(req, res) {
         body: JSON.stringify(row),
       });
     }
-    // Logged-in users also get a personal history row ("我的搜尋紀錄").
-    // Fail-soft: a missing user_history table never breaks the valuation.
-    const me = sessionUser(req);
-    if (me) {
-      await supabase('/rest/v1/user_history', {
-        method: 'POST',
-        headers: { prefer: 'return=minimal' },
-        body: JSON.stringify({
-          roblox_user_id: me.id, username, estimate_twd: estimate, mode, success,
-        }),
-      }).catch(() => null);
-    }
+    if (historyP) await historyP;
     if (!r.ok) return sendJson(res, 200, { ok: false, skipped: true, reason: 'insert-failed' });
     return sendJson(res, 200, { ok: true, stored: true });
   } catch (e) {
