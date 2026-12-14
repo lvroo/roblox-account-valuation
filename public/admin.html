@@ -5,6 +5,14 @@
 <title>搜尋紀錄後台｜Roblox 帳號一鍵估價</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#173f5f">
+<div id="detailModal" class="modal-back" hidden><div class="modal" role="dialog" aria-modal="true" aria-label="紀錄詳情"><div id="detailBody"></div></div></div>
+<div id="cleanupModal" class="modal-back" hidden><div class="modal" role="dialog" aria-modal="true" aria-label="確認清理">
+<h3>確認清理舊紀錄</h3>
+<p id="cleanupConfirmText" class="muted"></p>
+<label class="small"><input type="checkbox" id="cleanupAck"> 我了解刪除後無法復原</label>
+<div class="controls"><button class="btn danger" id="cleanupConfirmBtn" disabled>確認刪除</button>
+<button class="btn ghost" data-close-modal>取消</button></div>
+</div></div>
 <script>try{var _t=localStorage.getItem('rv_theme')||'system';document.documentElement.dataset.theme=(_t==='dark'||(_t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))?'dark':'light';}catch(e){}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23173f5f'/%3E%3Ctext x='50' y='68' font-size='56' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3ER%3C/text%3E%3C/svg%3E">
 <style>
@@ -132,6 +140,44 @@ td:nth-child(2){font-weight:700;overflow-wrap:anywhere}
 }
 
 .hint{display:block;color:var(--muted);font-size:13.5px;line-height:1.7;margin:6px 0 0}.card>p.hint{margin-top:-6px;margin-bottom:12px}
+
+/* v5.1 搜尋紀錄儀表板 */
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:16px 0 4px}
+.toolbar .spacer{flex:1}
+.newbadge{background:var(--accent2);color:#fff;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700}
+html[data-theme=dark] .newbadge{color:#08131f}
+.anomaly{border-radius:14px;padding:12px 16px;margin:10px 0;line-height:1.65;border:1px solid var(--border);background:var(--surface2)}
+.anomaly.warn{background:color-mix(in srgb,#c98a1b 10%,var(--surface));border-color:color-mix(in srgb,#c98a1b 45%,transparent)}
+.anomaly b{display:block}
+.period .sub{color:var(--muted);font-size:13px;line-height:1.7;margin-top:6px}
+.period .delta{font-size:13px;font-weight:700}
+.delta.up{color:var(--good)}.delta.down{color:var(--bad)}
+.chartgrid{display:grid;grid-template-columns:1fr;gap:18px}
+canvas.chart{width:100%;height:auto;border:1px solid var(--border);border-radius:16px;background:var(--surface2);padding:10px}
+.distgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.dist h4{margin:0 0 10px;font-size:14px}
+.bar-row{display:grid;grid-template-columns:minmax(72px,1fr) 2fr auto;gap:8px;align-items:center;font-size:13px;padding:3px 0}
+.bar-row .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-track{height:10px;border-radius:999px;background:var(--surface3);overflow:hidden}
+.bar-fill{height:100%;border-radius:999px;background:var(--accent2);min-width:2px}
+.bar-row .val{font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
+.heatwrap{overflow-x:auto;padding-bottom:6px}
+.heat{display:grid;grid-template-columns:34px repeat(24,minmax(22px,1fr));gap:3px;min-width:640px;font-size:11px;color:var(--muted)}
+.heat .cell{height:22px;border-radius:5px;background:var(--surface3);display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+.heat .hlabel{display:flex;align-items:center;justify-content:center}
+select.fsel{min-height:46px;border:1px solid var(--border2);border-radius:13px;background:var(--surface);padding:10px 12px;font-size:15px;width:100%}
+tbody tr.clickable{cursor:pointer}
+.modal-back{position:fixed;inset:0;background:rgba(10,18,28,.55);z-index:90;display:flex;align-items:flex-end;justify-content:center;padding:0}
+.modal-back[hidden]{display:none}
+.modal{background:var(--surface);color:var(--text);width:min(680px,100%);max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:24px;box-shadow:var(--shadow)}
+@media(min-width:700px){.modal-back{align-items:center;padding:20px}.modal{border-radius:20px}}
+.modal h3{margin:0 0 6px;font-size:19px}
+.kv{display:grid;grid-template-columns:118px 1fr;gap:6px 14px;font-size:14px;margin:14px 0}
+.kv dt{color:var(--muted);font-weight:650}.kv dd{margin:0;overflow-wrap:anywhere}
+.hist-list{max-height:260px;overflow:auto;border:1px solid var(--border);border-radius:12px}
+.hist-list table{min-width:0}
+.switch{display:inline-flex;align-items:center;gap:8px;font-weight:700;cursor:pointer;min-height:44px}
+@media(max-width:640px){.kv{grid-template-columns:96px 1fr}.modal{padding:20px 16px}}
 </style>
 </head>
 <body>
@@ -165,29 +211,85 @@ td:nth-child(2){font-weight:700;overflow-wrap:anywhere}
 </div>
 
 <div id="dash" hidden>
-  <div class="grid g4">
-    <div class="card stat"><div class="slabel">今日搜尋</div><b id="stToday">—</b></div>
-    <div class="card stat"><div class="slabel">總搜尋數</div><b id="stTotal">—</b></div>
-    <div class="card stat"><div class="slabel">不重複被查 username</div><b id="stUnique">—</b></div>
-    <div class="card stat"><div class="slabel">目前篩選結果</div><b id="stFiltered">—</b></div>
+  <div class="toolbar">
+    <label class="switch"><input type="checkbox" id="autoRefresh"> 自動刷新</label>
+    <label class="srlabel" for="refreshSec">刷新間隔</label>
+    <select id="refreshSec" class="fsel" style="width:auto">
+      <option value="30">每 30 秒</option><option value="60" selected>每 60 秒</option><option value="300">每 5 分鐘</option>
+    </select>
+    <span id="newBadge" class="newbadge" hidden></span>
+    <span class="spacer"></span>
+    <span id="lastUpdated" class="small muted"></span>
+    <button class="btn ghost small" id="copySummaryBtn">複製報表摘要</button>
+    <button class="btn ghost small" id="logoutBtn">登出</button>
+  </div>
+  <div id="anomalies"></div>
+  <div class="grid g4" id="periodCards">
+    <div class="card stat period"><div class="slabel">今日搜尋</div><b>—</b><div class="sub">載入中…</div></div>
+    <div class="card stat period"><div class="slabel">昨日搜尋</div><b>—</b><div class="sub">載入中…</div></div>
+    <div class="card stat period"><div class="slabel">近 7 天</div><b>—</b><div class="sub">載入中…</div></div>
+    <div class="card stat period"><div class="slabel">近 30 天</div><b>—</b><div class="sub">載入中…</div></div>
+  </div>
+  <p class="small muted" id="statsNote"></p>
+  <div class="card">
+    <h3>搜尋趨勢與估價分佈</h3>
+    <p class="hint">上圖：每日搜尋量（綠＝成功、紅＝失敗堆疊，折線＝總量）。下圖：近 30 天成功估價的金額分佈，看多數帳號落在什麼價位。</p>
+    <div class="controls" style="max-width:320px">
+      <label class="srlabel" for="trendDays">趨勢天數</label>
+      <select id="trendDays" class="fsel"><option value="7">近 7 天</option><option value="30" selected>近 30 天</option><option value="90">近 90 天</option></select>
+    </div>
+    <div class="chartgrid">
+      <canvas id="trendChart" class="chart" width="1040" height="300" aria-label="每日搜尋量趨勢圖"></canvas>
+      <canvas id="histChart" class="chart" width="1040" height="260" aria-label="估價金額分佈圖"></canvas>
+    </div>
   </div>
   <div class="card">
-    <h3>熱門被查 Top 10</h3><p class="hint">大家最常查的 10 個 username，後面的 ×N 是被查次數。</p>
+    <h3>搜尋者分佈（近 30 天）</h3>
+    <p class="hint">位置是依 IP 推估的約略地區／城市（城市級，不是 GPS 精確定位，使用 VPN 時會不準），只有你在後台看得到。</p>
+    <div class="distgrid" id="distGrid"><p class="muted small">載入中…</p></div>
+  </div>
+  <div class="card">
+    <h3>時段熱力（近 30 天，台灣時間）</h3>
+    <p class="hint">顏色越深代表那個星期與小時搜尋越多，數字是次數。可以用來看訪客主要什麼時候來。</p>
+    <div class="heatwrap"><div class="heat" id="heatmap"></div></div>
+  </div>
+  <div class="card">
+    <h3>熱門被查 Top 15（近 30 天）</h3><p class="hint">大家最常查的 username，含被查次數、最高估價與最近一次被查時間。點名稱可篩選下方紀錄。</p>
     <div id="topList" class="small muted">—</div>
   </div>
   <div class="card">
-    <p class="hint">篩選搜尋紀錄：左邊打 username 關鍵字（打一部分也可以），中間選日期範圍，按「篩選」套用；「匯出 CSV」把目前篩選結果下載成表格檔。</p>
+    <h3>搜尋紀錄列表</h3>
+    <p class="hint">用關鍵字、日期、結果、國家／地區／城市、裝置等條件篩選；點任一列看單筆詳情與該帳號的歷史估價變化。匯出會把目前篩選結果下載（最多 5,000 筆）。</p>
     <div class="controls">
       <label class="srlabel" for="q">搜尋 username 關鍵字</label><input type="text" id="q" placeholder="username 關鍵字（例如 builder）">
       <label class="srlabel" for="from">起始日期</label><input type="date" id="from" title="起始日期" aria-label="起始日期">
       <label class="srlabel" for="to">結束日期</label><input type="date" id="to" title="結束日期" aria-label="結束日期">
-      <button class="btn" id="searchBtn">篩選</button>
+      <label class="srlabel" for="fSuccess">結果</label>
+      <select id="fSuccess" class="fsel"><option value="">全部結果</option><option value="true">只看成功</option><option value="false">只看失敗</option></select>
+      <label class="srlabel" for="fMode">模式</label>
+      <select id="fMode" class="fsel"><option value="">全部模式</option><option value="single">單一</option><option value="batch">批次</option></select>
+    </div>
+    <div class="controls">
+      <label class="srlabel" for="fCountry">國家</label>
+      <select id="fCountry" class="fsel"><option value="">全部國家</option></select>
+      <label class="srlabel" for="fRegion">地區</label><input type="text" id="fRegion" placeholder="地區（例如 Taipei City）">
+      <label class="srlabel" for="fCity">城市</label><input type="text" id="fCity" placeholder="城市（例如 Taipei）">
+      <label class="srlabel" for="fDevice">裝置</label>
+      <select id="fDevice" class="fsel"><option value="">全部裝置</option><option value="Mobile">手機</option><option value="Desktop">電腦</option><option value="Tablet">平板</option></select>
+      <label class="srlabel" for="fSort">排序</label>
+      <select id="fSort" class="fsel"><option value="newest">最新優先</option><option value="oldest">最舊優先</option><option value="estimateDesc">估價高到低</option><option value="estimateAsc">估價低到高</option></select>
+      <label class="srlabel" for="fPageSize">每頁筆數</label>
+      <select id="fPageSize" class="fsel"><option value="10">每頁 10 筆</option><option value="25" selected>每頁 25 筆</option><option value="50">每頁 50 筆</option><option value="100">每頁 100 筆</option></select>
+    </div>
+    <div class="controls">
+      <button class="btn" id="searchBtn">套用篩選</button>
+      <button class="btn ghost" id="clearBtn">清除篩選</button>
       <button class="btn ghost" id="csvBtn">匯出 CSV</button>
-      <button class="btn ghost" id="logoutBtn">登出</button>
+      <button class="btn ghost" id="jsonBtn">匯出 JSON</button>
     </div>
     <p id="dashErr" class="err small"></p>
     <div class="tblwrap"><table>
-      <thead><tr><th scope="col">時間</th><th scope="col">被查 username</th><th scope="col" class="num">估價 NT$</th><th scope="col">模式</th><th scope="col">結果</th><th scope="col">國家</th><th scope="col">裝置</th><th scope="col">瀏覽器</th><th scope="col">來源</th></tr></thead>
+      <thead><tr><th scope="col">時間</th><th scope="col">被查 username</th><th scope="col" class="num">估價 NT$</th><th scope="col">模式</th><th scope="col">結果</th><th scope="col">位置（約略）</th><th scope="col">裝置</th><th scope="col">瀏覽器</th><th scope="col">來源</th></tr></thead>
       <tbody id="rows"></tbody>
     </table></div>
     <div class="pager">
@@ -195,7 +297,23 @@ td:nth-child(2){font-weight:700;overflow-wrap:anywhere}
       <span id="pageInfo" class="small muted"></span>
       <button class="btn ghost small" id="nextBtn">下一頁</button>
     </div>
-    <p class="small muted">時間為台灣時間。IP 只存雜湊值，不存完整位址。紀錄刪除與保留方式見 README-RECORDS.md。</p>
+    <p class="small muted">時間為台灣時間。位置為 IP 約略位置（城市級），非精確定位。IP 只存雜湊值，不存完整位址。</p>
+  </div>
+  <div class="card">
+    <h3>資料管理</h3>
+    <p class="hint">紀錄會一直累積。建議保留最近 180 天就好，舊紀錄清理後無法復原；清理前可以先匯出備份。容量為粗估值。</p>
+    <div id="storageInfo" class="small muted">載入中…</div>
+    <div class="controls">
+      <label class="srlabel" for="cleanupDays">清理範圍</label>
+      <select id="cleanupDays" class="fsel" style="max-width:340px">
+        <option value="30">刪除 30 天以前的紀錄</option>
+        <option value="90">刪除 90 天以前的紀錄</option>
+        <option value="180" selected>刪除 180 天以前的紀錄</option>
+        <option value="365">刪除 365 天以前的紀錄</option>
+      </select>
+      <button class="btn danger" id="cleanupBtn">清理舊紀錄…</button>
+    </div>
+    <p id="cleanupMsg" class="small muted"></p>
   </div>
   <div class="card">
     <h3>站方分析（近 30 天）</h3><p class="hint">近 30 天的搜尋量與市集概況。備份 JSON 會下載刊登、求購、成交、評價、檢舉、工單與站方設定，建議定期備份。</p>
@@ -246,12 +364,19 @@ themeSel.onchange=()=>{try{localStorage.setItem('rv_theme',themeSel.value);}catc
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',applyTheme);applyTheme();
 
 let pw=sessionStorage.getItem('rv_admin_pw')||'';
-let page=1;const pageSize=25;let totalPages=1;
+let page=1;let pageSize=25;let totalPages=1;
 
 function filters(){const p=new URLSearchParams();
   const q=$('#q').value.trim();if(q)p.set('q',q);
   if($('#from').value)p.set('from',$('#from').value);
   if($('#to').value)p.set('to',$('#to').value);
+  if($('#fSuccess').value)p.set('success',$('#fSuccess').value);
+  if($('#fMode').value)p.set('mode',$('#fMode').value);
+  if($('#fCountry').value)p.set('country',$('#fCountry').value);
+  const region=$('#fRegion').value.trim();if(region)p.set('region',region);
+  const city=$('#fCity').value.trim();if(city)p.set('city',city);
+  if($('#fDevice').value)p.set('device',$('#fDevice').value);
+  p.set('sort',$('#fSort').value);
   return p;}
 async function apiFetch(params){
   let r;try{r=await fetch('/api/admin-records?'+params.toString(),{headers:{'x-admin-password':pw}});}
@@ -261,34 +386,30 @@ async function apiFetch(params){
   return j;}
 function fmtTime(iso){try{return new Date(iso).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false});}catch{return iso;}}
 async function load(){
+  pageSize=Number($('#fPageSize').value)||25;
   const p=filters();p.set('page',page);p.set('pageSize',pageSize);
   const d=await apiFetch(p);
-  if(!d.stats||!Array.isArray(d.records))throw new Error('伺服器回傳的資料格式不對，請重新整理；若一直發生，檢查 Supabase 設定。');
+  if(!Array.isArray(d.records))throw new Error('伺服器回傳的資料格式不對，請重新整理；若一直發生，檢查 Supabase 設定。');
   const maxPage=Math.max(1,Math.ceil((d.total||0)/pageSize));
   if(page>maxPage&&(d.total||0)>0){page=maxPage;return load();}
-  $('#stToday').textContent=fmt(d.stats.today);
-  $('#stTotal').textContent=fmt(d.stats.totalAll)+(d.stats.statsCapped?'+':'');
-  $('#stUnique').textContent=fmt(d.stats.uniqueUsernames);
-  $('#stFiltered').textContent=fmt(d.total);
-  $('#topList').innerHTML=(d.stats.top||[]).length
-    ? d.stats.top.map((t,i)=>`<span class="badge">${i+1}. ${esc(t.username)} × ${fmt(t.count)}</span>`).join(' ')
-    : '尚無紀錄';
-  $('#rows').innerHTML=d.records.length?d.records.map(r=>`<tr>
+  if(d.geoFilterIgnored)$('#dashErr').textContent='位置欄位尚未建立（請執行 supabase-v5.1.sql），地區／城市篩選暫時未套用。';
+  $('#rows').innerHTML=d.records.length?d.records.map(r=>`<tr class="clickable" data-record-id="${esc(r.id)}" title="點一下看詳情">
     <td class="small">${esc(fmtTime(r.created_at))}</td>
     <td><b>${esc(r.username)}</b></td>
     <td class="num">${r.estimate_twd==null?'—':fmt(r.estimate_twd)}</td>
     <td>${r.mode==='batch'?'批次':'單一'}</td>
     <td>${r.success?'成功':'<span class="err">失敗</span>'}</td>
-    <td>${esc(r.country||'—')}</td><td class="small">${esc(r.device||'—')}</td>
+    <td class="small">${esc(placeText(r))}</td>
+    <td class="small">${esc(r.device||'—')}</td>
     <td class="small">${esc(r.browser||'—')}</td><td class="small">${esc(r.referer_host||'—')}</td></tr>`).join('')
-    : '<tr><td colspan="9" class="muted">沒有符合條件的紀錄。</td></tr>';
+    : '<tr><td colspan="9" class="muted">沒有符合條件的紀錄。換個關鍵字或清除篩選試試。</td></tr>';
   totalPages=Math.max(1,Math.ceil(d.total/pageSize));
   $('#pageInfo').textContent=`第 ${page} / ${totalPages} 頁（共 ${fmt(d.total)} 筆）`;
   $('#prevBtn').disabled=page<=1;$('#nextBtn').disabled=page>=totalPages;
 }
 async function showDash(){
   $('#loginBox').hidden=true;$('#setupBox').hidden=true;$('#loadingBox').hidden=true;$('#dash').hidden=false;
-  try{await load();$('#dashErr').textContent='';loadV4();}
+  try{await load();$('#dashErr').textContent='';loadStats().catch(e=>{$('#statsNote').textContent='儀表板載入失敗：'+e.message;});loadV4();setupAutoRefresh();}
   catch(e){$('#dashErr').textContent=e.message;
     if(e.status===401){sessionStorage.removeItem('rv_admin_pw');pw='';$('#dash').hidden=true;$('#loginBox').hidden=false;$('#loginErr').textContent='密碼錯誤或已失效，請重新登入。';}}
 }
@@ -307,15 +428,268 @@ $('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){page=1;load().catch((
 $('#prevBtn').onclick=()=>{if(page>1){page--;load().catch(()=>{});}};
 $('#nextBtn').onclick=()=>{if(page<totalPages){page++;load().catch(()=>{});}};
 $('#logoutBtn').onclick=()=>{sessionStorage.removeItem('rv_admin_pw');pw='';location.reload();};
-$('#csvBtn').onclick=async()=>{
-  const p=filters();p.set('export','csv');
-  let r;try{r=await fetch('/api/admin-records?'+p.toString(),{headers:{'x-admin-password':pw}});}
-  catch{$('#dashErr').textContent='匯出失敗：連不上伺服器，請檢查網路後再試。';return;}
-  if(!r.ok){$('#dashErr').textContent='匯出失敗（HTTP '+r.status+'），請重新整理後再試。';return;}
-  const blob=await r.blob();const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);a.download='search-records.csv';a.click();
-  setTimeout(()=>URL.revokeObjectURL(a.href),2000);};
+$('#csvBtn').onclick=()=>downloadExport('csv');
+$('#jsonBtn').onclick=()=>downloadExport('json');
 
+
+
+// ---- v5.1 搜尋紀錄儀表板 ----
+let statsData=null,lastLatestId=null,refreshTimer=null;
+const pct=v=>v==null?'—':(v*100).toFixed(v>=0.995||v===0?0:1)+'%';
+const money=v=>v==null?'—':'NT$ '+fmt(v);
+function placeText(r){
+const parts=[r.country,r.region,r.city].filter(Boolean);
+return parts.length?parts.join(' · '):'未知';
+}
+async function loadStats(){
+const d=await apiSend('stats','GET');
+statsData=d;
+const labels={today:'今日搜尋',yesterday:'昨日搜尋',last7d:'近 7 天',last30d:'近 30 天'};
+const order=['today','yesterday','last7d','last30d'];
+$('#periodCards').innerHTML=order.map(k=>{
+const p=d.periods[k];
+let delta='';
+if(k==='today'&&d.periods.yesterday.count>0){
+const diff=p.count-d.periods.yesterday.count;
+delta=` <span class="delta ${diff>=0?'up':'down'}">${diff>=0?'▲':'▼'} ${fmt(Math.abs(diff))} vs 昨日全天</span>`;
+}
+return `<div class="card stat period"><div class="slabel">${labels[k]}</div><b>${fmt(p.count)}</b>${delta}
+<div class="sub">成功率 ${pct(p.successRate)}（失敗 ${fmt(p.failed)}）<br>
+平均估價 ${money(p.avgEstimate)}・中位 ${money(p.medianEstimate)}<br>
+不重複帳號 ${fmt(p.uniqueUsernames)}・訪客約 ${fmt(p.uniqueVisitors)} 人</div></div>`;
+}).join('');
+$('#statsNote').textContent=
+(d.capped?'注意：近 30 天紀錄超過 10,000 筆，統計以最近 10,000 筆計算，可能略低估。':'')+
+(d.storage&&d.storage.geoColumns===false?'位置欄位尚未建立（請執行 supabase-v5.1.sql），目前只有國家資料。':'');
+$('#anomalies').innerHTML=(d.anomalies||[]).map(a=>
+`<div class="anomaly ${a.level==='warn'?'warn':''}"><b>${a.level==='warn'?'⚠ ':'ℹ '}${esc(a.title)}</b>${esc(a.detail)}</div>`).join('');
+$('#topList').innerHTML=(d.top||[]).length
+? d.top.map((t,i)=>`<span class="badge" style="cursor:pointer" data-top-user="${esc(t.username)}" title="點一下篩選此帳號">${i+1}. ${esc(t.username)} × ${fmt(t.count)}${t.maxEstimate?'・最高 '+money(t.maxEstimate):''}</span>`).join(' ')
+: '近 30 天尚無紀錄';
+renderDistributions(d.distributions||{});
+renderHeatmap(d.heatmap||[]);
+drawTrend(d.daily||[]);
+drawHistogram(d.histogram||[]);
+renderStorage(d.storage);
+// 國家篩選選項（保留目前選擇）
+const sel=$('#fCountry');const cur=sel.value;
+const countries=(d.distributions?.country||[]).map(x=>x.name).filter(n=>/^[A-Z]{2}$/.test(n));
+sel.innerHTML='<option value="">全部國家</option>'+countries.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
+if(countries.includes(cur))sel.value=cur;
+// 新紀錄提示
+if(lastLatestId!==null&&d.latestId&&d.latestId>lastLatestId){
+const n=d.latestId-lastLatestId;
+const badge=$('#newBadge');badge.hidden=false;badge.textContent='有 '+fmt(n)+' 筆新紀錄';
+setTimeout(()=>{badge.hidden=true;},15000);
+}
+if(d.latestId)lastLatestId=d.latestId;
+$('#lastUpdated').textContent='更新於 '+new Date().toLocaleTimeString('zh-TW',{hour12:false});
+}
+function renderDistributions(dist){
+const blocks=[['國家','country'],['地區','region'],['城市','city'],['時區','timezone'],
+['裝置','device'],['作業系統','os'],['瀏覽器','browser'],['來源網站','referer'],['模式','mode']];
+$('#distGrid').innerHTML=blocks.map(([label,key])=>{
+const rows=dist[key]||[];
+const max=Math.max(...rows.map(r=>r.count),1);
+return `<div class="dist"><h4>${label}</h4>${rows.length?rows.map(r=>
+`<div class="bar-row"><span class="name" title="${esc(r.name)}">${esc(r.name)}</span>
+<span class="bar-track"><span class="bar-fill" style="display:block;width:${Math.max(2,r.count/max*100)}%"></span></span>
+<span class="val">${fmt(r.count)}（${pct(r.rate)}）</span></div>`).join('')
+:'<p class="muted small">無資料</p>'}</div>`;
+}).join('');
+}
+function renderHeatmap(heat){
+const days=['日','一','二','三','四','五','六'];
+const max=Math.max(1,...heat.flat());
+let html='<div class="hlabel"></div>'+Array.from({length:24},(_,h)=>`<div class="hlabel">${h}</div>`).join('');
+heat.forEach((row,d)=>{
+html+=`<div class="hlabel">週${days[d]}</div>`+row.map((v,h)=>{
+const a=v?0.15+0.85*(v/max):0;
+return `<div class="cell" title="週${days[d]} ${h}:00–${h+1}:00：${fmt(v)} 次" style="${v?`background:color-mix(in srgb,var(--accent2) ${Math.round(a*100)}%,var(--surface));color:${a>0.55?'#fff':'var(--text)'}`:''}">${v||''}</div>`;
+}).join('');
+});
+$('#heatmap').innerHTML=html;
+}
+function chartColors(){
+const dark=document.documentElement.dataset.theme==='dark';
+return {text:dark?'#a3b4c7':'#54657a',good:dark?'#5cb894':'#1e7a52',
+bad:dark?'#e07a63':'#a83a29',accent:dark?'#8fc0e8':'#17456e',grid:dark?'#1e2c3f':'#dde5ee'};
+}
+function drawTrend(daily){
+const cv=$('#trendChart');if(!cv)return;
+const ctx=cv.getContext('2d');const W=cv.width,H=cv.height;const c=chartColors();
+ctx.clearRect(0,0,W,H);ctx.font='19px system-ui';ctx.fillStyle=c.text;
+if(!daily.length){ctx.fillText('尚無資料',16,40);return;}
+const max=Math.max(...daily.map(d=>d.count),1);
+const padL=54,padB=44,padT=36,plotW=W-padL-16,plotH=H-padT-padB;
+ctx.strokeStyle=c.grid;ctx.beginPath();
+for(let i=0;i<=4;i++){const y=padT+plotH*i/4;ctx.moveTo(padL,y);ctx.lineTo(W-16,y);}
+ctx.stroke();
+ctx.fillText('每日搜尋量（最高 '+fmt(max)+'）',padL,24);
+const bw=Math.max(3,plotW/daily.length-3);
+daily.forEach((d,i)=>{
+const x=padL+i*(plotW/daily.length);
+const hs=plotH*d.success/max,hf=plotH*d.failed/max;
+ctx.fillStyle=c.good;ctx.fillRect(x,padT+plotH-hs,bw,hs);
+if(hf>0){ctx.fillStyle=c.bad;ctx.fillRect(x,padT+plotH-hs-hf,bw,hf);}
+if(i%Math.ceil(daily.length/10)===0||i===daily.length-1){
+ctx.fillStyle=c.text;ctx.fillText(String(d.date).slice(5),x,H-16);}
+});
+// 總量折線
+ctx.strokeStyle=c.accent;ctx.lineWidth=2.5;ctx.beginPath();
+daily.forEach((d,i)=>{
+const x=padL+i*(plotW/daily.length)+bw/2;
+const y=padT+plotH-plotH*d.count/max;
+i?ctx.lineTo(x,y):ctx.moveTo(x,y);
+});
+ctx.stroke();ctx.lineWidth=1;
+}
+function drawHistogram(hist){
+const cv=$('#histChart');if(!cv)return;
+const ctx=cv.getContext('2d');const W=cv.width,H=cv.height;const c=chartColors();
+ctx.clearRect(0,0,W,H);ctx.font='18px system-ui';ctx.fillStyle=c.text;
+const max=Math.max(...hist.map(h=>h.count),1);
+ctx.fillText('估價金額分佈（近 30 天，最高 '+fmt(max)+' 筆）',54,24);
+const padL=54,padB=52,padT=36,plotW=W-padL-16,plotH=H-padT-padB;
+const bw=plotW/Math.max(hist.length,1)-8;
+hist.forEach((h,i)=>{
+const x=padL+i*(plotW/hist.length);
+const bh=Math.max(h.count?3:0,plotH*h.count/max);
+ctx.fillStyle=c.accent;ctx.fillRect(x,padT+plotH-bh,bw,bh);
+ctx.fillStyle=c.text;
+if(h.count)ctx.fillText(fmt(h.count),x,padT+plotH-bh-6);
+ctx.save();ctx.translate(x+4,H-8);ctx.rotate(-0.5);
+ctx.fillText(h.label,0,0);ctx.restore();
+});
+}
+function renderStorage(s){
+if(!s){$('#storageInfo').textContent='無法取得資料量資訊。';return;}
+const mb=s.estBytes==null?'—':(s.estBytes/1048576).toFixed(2)+' MB（粗估）';
+const cand=s.cleanupCandidates||{};
+$('#storageInfo').innerHTML=
+`<span class="badge">總筆數 ${s.total==null?'—':fmt(s.total)}</span> `+
+`<span class="badge">最早紀錄 ${s.oldestAt?esc(fmtTime(s.oldestAt)):'—'}</span> `+
+`<span class="badge">容量約 ${mb}</span> `+
+`<span class="badge">90 天前 ${cand[90]==null?'—':fmt(cand[90])} 筆</span> `+
+`<span class="badge">180 天前 ${cand[180]==null?'—':fmt(cand[180])} 筆</span> `+
+`<span class="badge">365 天前 ${cand[365]==null?'—':fmt(cand[365])} 筆</span>`;
+}
+async function openDetail(id){
+const back=$('#detailModal');back.hidden=false;
+$('#detailBody').innerHTML='<p class="muted">載入中…</p>';
+try{
+const d=await apiSend('detail','GET',null,{id});
+const r=d.record,h=d.historySummary;
+const mapLink=(r.lat!=null&&r.lng!=null)
+? `<a href="https://www.google.com/maps?q=${encodeURIComponent(r.lat+','+r.lng)}" target="_blank" rel="noopener">在地圖上看約略位置（${esc(r.lat)}, ${esc(r.lng)}）</a>`
+: '無座標資料';
+$('#detailBody').innerHTML=`
+<h3>${esc(r.username)} 的搜尋紀錄 #${esc(r.id)}</h3>
+<p class="hint">${esc(d.geoNote||'')}</p>
+<dl class="kv">
+<dt>時間</dt><dd>${esc(fmtTime(r.created_at))}</dd>
+<dt>估價</dt><dd>${r.estimate_twd==null?'—':money(r.estimate_twd)}</dd>
+<dt>模式／結果</dt><dd>${r.mode==='batch'?'批次':'單一'}／${r.success?'成功':'失敗'}</dd>
+<dt>位置（約略）</dt><dd>${esc(placeText(r))}${r.timezone?'（'+esc(r.timezone)+'）':''}<br>${mapLink}</dd>
+<dt>裝置／瀏覽器</dt><dd>${esc(r.device||'—')}／${esc(r.browser||'—')}</dd>
+<dt>來源網站</dt><dd>${esc(r.referer_host||'直接開啟')}</dd>
+<dt>來源雜湊</dt><dd>${esc(r.ip_hash_short||'—')}…（IP 只存雜湊）</dd>
+</dl>
+<h4>這個帳號的歷史搜尋（共 ${fmt(h.count)} 次）</h4>
+<p class="small muted">首次 ${h.firstAt?esc(fmtTime(h.firstAt)):'—'}・最近 ${h.lastAt?esc(fmtTime(h.lastAt)):'—'}
+・估價最低 ${money(h.minEstimate)}・最高 ${money(h.maxEstimate)}・最新 ${money(h.latestEstimate)}</p>
+<div class="hist-list"><table><thead><tr><th>時間</th><th class="num">估價 NT$</th><th>結果</th><th>位置</th></tr></thead>
+<tbody>${d.history.map(x=>`<tr><td class="small">${esc(fmtTime(x.created_at))}</td>
+<td class="num">${x.estimate_twd==null?'—':fmt(x.estimate_twd)}</td>
+<td>${x.success?'成功':'失敗'}</td><td class="small">${esc(placeText(x))}</td></tr>`).join('')}</tbody></table></div>
+<div class="controls"><button class="btn ghost" data-close-modal>關閉</button></div>`;
+}catch(e){$('#detailBody').innerHTML='<p class="err">'+esc(e.message)+'</p><div class="controls"><button class="btn ghost" data-close-modal>關閉</button></div>';}
+}
+function closeModals(){document.querySelectorAll('.modal-back').forEach(m=>m.hidden=true);}
+document.addEventListener('click',e=>{
+const t=e.target;if(!(t instanceof HTMLElement))return;
+if(t.dataset.closeModal!==undefined||t.classList.contains('modal-back'))closeModals();
+const top=t.closest('[data-top-user]');
+if(top){$('#q').value=top.dataset.topUser;page=1;load().catch(err=>$('#dashErr').textContent=err.message);
+document.getElementById('rows').scrollIntoView({behavior:'smooth',block:'center'});}
+const row=t.closest('tr[data-record-id]');
+if(row)openDetail(row.dataset.recordId);
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModals();});
+async function downloadExport(format){
+const p=filters();p.set('action','export');p.set('format',format);
+let r;try{r=await fetch('/api/admin-records?'+p.toString(),{headers:{'x-admin-password':pw}});}
+catch{$('#dashErr').textContent='匯出失敗：連不上伺服器，請檢查網路後再試。';return;}
+if(!r.ok){const j=await r.json().catch(()=>({}));
+$('#dashErr').textContent='匯出失敗：'+(j.error||('HTTP '+r.status));return;}
+const blob=await r.blob();const a=document.createElement('a');
+a.href=URL.createObjectURL(blob);
+a.download='search-records.'+format;a.click();
+setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+function summaryText(){
+if(!statsData)return '尚無統計資料，請等儀表板載入完成。';
+const p=statsData.periods;
+const line=(label,x)=>`${label}：${fmt(x.count)} 次，成功率 ${pct(x.successRate)}，平均估價 ${money(x.avgEstimate)}，訪客約 ${fmt(x.uniqueVisitors)} 人`;
+const top=(statsData.top||[]).slice(0,5).map((t,i)=>`${i+1}. ${t.username}（${fmt(t.count)} 次）`).join('、');
+const dist=(key)=>((statsData.distributions?.[key]||[]).slice(0,3)
+.map(x=>`${x.name} ${pct(x.rate)}`).join('、')||'無資料');
+return [''+new Date().toLocaleString('zh-TW',{hour12:false}),
+line('今日',p.today),line('昨日',p.yesterday),line('近7天',p.last7d),line('近30天',p.last30d),
+'熱門被查：'+(top||'無'),
+'國家：'+dist('country'),'城市：'+dist('city'),'裝置：'+dist('device'),'來源：'+dist('referer'),
+(statsData.anomalies||[]).length?'異常提示：'+statsData.anomalies.map(a=>a.title).join('；'):'異常提示：無',
+].join('\n');
+}
+function setupAutoRefresh(){
+clearInterval(refreshTimer);refreshTimer=null;
+if(!$('#autoRefresh').checked)return;
+const sec=Number($('#refreshSec').value)||60;
+refreshTimer=setInterval(()=>{
+if(document.hidden||$('#dash').hidden)return;
+loadStats().catch(()=>{});
+if(page===1)load().catch(()=>{});
+},sec*1000);
+}
+
+
+
+$('#clearBtn').onclick=()=>{['q','from','to','fRegion','fCity'].forEach(id=>document.getElementById(id).value='');
+  ['fSuccess','fMode','fCountry','fDevice'].forEach(id=>document.getElementById(id).value='');
+  $('#fSort').value='newest';page=1;$('#dashErr').textContent='';
+  load().catch(e=>$('#dashErr').textContent=e.message);};
+['fSuccess','fMode','fCountry','fDevice','fSort','fPageSize'].forEach(id=>{
+  document.getElementById(id).addEventListener('change',()=>{page=1;
+    load().catch(e=>$('#dashErr').textContent=e.message);});});
+$('#trendDays').onchange=async()=>{
+  try{const d=await apiSend('trend','GET',null,{days:$('#trendDays').value});drawTrend(d.daily||[]);}
+  catch(e){$('#dashErr').textContent='趨勢載入失敗：'+e.message;}};
+$('#autoRefresh').onchange=setupAutoRefresh;
+$('#refreshSec').onchange=setupAutoRefresh;
+$('#copySummaryBtn').onclick=async()=>{
+  const text=summaryText();
+  try{await navigator.clipboard.writeText(text);
+    $('#copySummaryBtn').textContent='已複製 ✓';
+    setTimeout(()=>$('#copySummaryBtn').textContent='複製報表摘要',2000);}
+  catch{const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);
+    ta.select();try{document.execCommand('copy');}catch{}ta.remove();}};
+$('#cleanupBtn').onclick=()=>{
+  const days=$('#cleanupDays').value;
+  const cand=statsData?.storage?.cleanupCandidates?.[days];
+  $('#cleanupConfirmText').textContent=
+    `將刪除 ${days} 天以前的搜尋紀錄${cand==null?'':`，目前約 ${fmt(cand)} 筆`}。刪除後無法復原，建議先匯出備份。`;
+  $('#cleanupAck').checked=false;$('#cleanupConfirmBtn').disabled=true;
+  $('#cleanupModal').hidden=false;};
+$('#cleanupAck').onchange=e=>{$('#cleanupConfirmBtn').disabled=!e.target.checked;};
+$('#cleanupConfirmBtn').onclick=async()=>{
+  const btn=$('#cleanupConfirmBtn');btn.disabled=true;btn.textContent='清理中…';
+  try{const d=await apiSend('cleanup','POST',
+      {olderThanDays:Number($('#cleanupDays').value),confirm:true});
+    closeModals();
+    $('#cleanupMsg').textContent='已清理 '+(d.deleted==null?'':fmt(d.deleted)+' 筆')+'舊紀錄。';
+    page=1;await load().catch(()=>{});await loadStats().catch(()=>{});}
+  catch(e){$('#cleanupMsg').textContent='清理失敗：'+e.message;}
+  finally{btn.textContent='確認刪除';}};
 
 // ---- v4.0 後台區塊 ----
 async function apiSend(action, method, bodyObj, extra){
