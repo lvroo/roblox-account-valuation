@@ -3,9 +3,15 @@
 // ?action=status is public and only reports whether setup is complete.
 // v3.0 公開 action（在管理員密碼檢查之前處理，皆限流、優雅降級）：
 //   market / listings / wants / ratings / namecheck / item
+// v4.0 公開 action：sellers / discussions / discussion / price-history /
+//   record-prices(POST) / similar / rankings / site-settings / user-page /
+//   suggest。v4.0 管理員 action（密碼驗證後）：reports / report-resolve /
+//   blacklist / tickets / ticket-resolve / site-settings-admin / backup /
+//   analytics。表未建時公開回 configured:false 200，管理寫入回 503
+//   提示執行 supabase-v4.sql。
 // 市集表格（listings/wants/ratings）未建立或 Supabase 未設定時回
 // {configured:false,...} HTTP 200，絕不讓公開頁面壞掉。
-import { sendJson, ipHash, rateHit, ratePeek, passwordOk, supabase, supabaseConfigured, adminConfigured } from './_records.js';
+import { sendJson, ipHash, rateHit, ratePeek, passwordOk, readJson, supabase, supabaseConfigured, adminConfigured } from './_records.js';
 import { jfetch, pool, rolimons, roliInfo } from '../lib/roblox.mjs';
 import {
   THIRDPARTY_CHECKED_AT, GAMEPASS_THIRDPARTY, TOYCODE_PRICES_USD,
@@ -17,6 +23,128 @@ const publicRateOk = (req, action, max) => !rateHit(`pub:${action}:` + ipHash(re
 const tooMany = res => sendJson(res, 429, { error: '請求太頻繁，請稍後再試' });
 // PostgREST ilike 關鍵字清理（與後台搜尋相同規則，另去掉 * 萬用字元）
 const cleanKeyword = v => String(v || '').trim().slice(0, 60).replace(/[%_,()*]/g, '');
+const lower = v => String(v || '').trim().toLowerCase();
+const USERNAME_RE = /^[A-Za-z0-9_]{3,20}$/;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const NOT_READY = { configured: false, error: '資料表尚未建立，請站長執行 supabase-v4.sql' };
+
+// 公開刊登形狀（與 user-data 一致）；本站估價實時重算，不回存的舊值
+function publicListing(l) {
+  return {
+    id: l.id, seller_username: l.seller_username,
+    seller_roblox_user_id: l.seller_roblox_user_id ?? null,
+    account_username: l.account_username, title: l.title, price_twd: l.price_twd,
+    description: l.description, contact: l.contact, created_at: l.created_at,
+    status: l.status,
+    ownership_verified: lower(l.account_username) === lower(l.seller_username),
+    listing_type: l.listing_type || 'sale',
+    auction_ends_at: l.auction_ends_at ?? null,
+    expires_at: l.expires_at ?? null,
+    promoted_until: l.promoted_until ?? null,
+    video_url: l.video_url ?? null,
+    anomaly: l.anomaly ?? null,
+    estimate_twd: null, estimate_pending: true,
+  };
+}
+const listingLive = l => l.status === 'active' &&
+  (!l.expires_at || Date.parse(l.expires_at) > Date.now());
+function publicWant(w) {
+  return {
+    id: w.id, buyer_username: w.buyer_username,
+    buyer_roblox_user_id: w.buyer_roblox_user_id ?? null,
+    seller_roblox_user_id: null, ownership_verified: false,
+    title: w.title, budget_twd: w.budget_twd, description: w.description,
+    contact: w.contact, created_at: w.created_at, status: w.status,
+    listing_type: 'want', auction_ends_at: null, expires_at: null,
+    promoted_until: null, video_url: null, anomaly: null,
+  };
+}
+const ratingSummary = rows => {
+  const count = rows.length;
+  if (!count) return { count: 0, avg: null, positiveRate: null };
+  const avg = Math.round(rows.reduce((sum, x) => sum + Number(x.rating || 0), 0) / count * 100) / 100;
+  const positiveRate = Math.round(rows.filter(x => Number(x.rating) >= 4).length / count * 1000) / 1000;
+  return { count, avg, positiveRate };
+};
+
+// 賣家聚合（ratings/trades/listings/blacklist）。names=null 時全量（排行榜用）。
+// verified = 曾有「刊登帳號 == 賣家本人」的刊登（防冒名規則下的已驗證賣家）。
+async function aggregateSellers(names) {
+  if (!supabaseConfigured()) return { configured: false, sellers: new Map() };
+  const orFor = col => names && names.length
+    ? `&or=(${names.map(n => `${col}.ilike.*${encodeURIComponent(n)}*`).join(',')})` : '';
+  const lim = names ? 2000 : 10000;
+  const [ratingsR, tradesR, listingsR, blacklistR] = await Promise.all([
+    supabase(`/rest/v1/ratings?select=seller_username,rating${orFor('seller_username')}&limit=${lim}`),
+    supabase(`/rest/v1/trades?select=counterparty_username${orFor('counterparty_username')}&limit=${lim}`),
+    supabase(`/rest/v1/listings?select=seller_username,account_username,status${orFor('seller_username')}&limit=${lim}`),
+    supabase('/rest/v1/blacklist?select=username_lower&limit=5000'),
+  ]);
+  if (!ratingsR.ok || !tradesR.ok || !listingsR.ok) return { configured: false, sellers: new Map() };
+  const blacklisted = new Set(blacklistR.ok ? (blacklistR.body || []).map(x => x.username_lower) : []);
+  const sellers = new Map();
+  const ensure = name => {
+    const key = lower(name);
+    if (!sellers.has(key)) {
+      sellers.set(key, {
+        username: name, verified: false, listingCount: 0, ratingCount: 0,
+        avg: null, positiveRate: null, tradeCount: 0,
+        blacklisted: blacklisted.has(key), _ratingSum: 0, _positive: 0,
+      });
+    }
+    return sellers.get(key);
+  };
+  if (names) for (const n of names) ensure(n);
+  for (const r of ratingsR.body || []) {
+    if (names && !names.includes(lower(r.seller_username))) continue;
+    const s = ensure(r.seller_username);
+    s.ratingCount++; s._ratingSum += Number(r.rating || 0);
+    if (Number(r.rating) >= 4) s._positive++;
+  }
+  for (const t of tradesR.body || []) {
+    if (names && !names.includes(lower(t.counterparty_username))) continue;
+    ensure(t.counterparty_username).tradeCount++;
+  }
+  for (const l of listingsR.body || []) {
+    if (names && !names.includes(lower(l.seller_username))) continue;
+    const s = ensure(l.seller_username);
+    if (l.status === 'active') s.listingCount++;
+    if (lower(l.account_username) === lower(l.seller_username)) s.verified = true;
+  }
+  for (const s of sellers.values()) {
+    if (s.ratingCount) {
+      s.avg = Math.round(s._ratingSum / s.ratingCount * 100) / 100;
+      s.positiveRate = Math.round(s._positive / s.ratingCount * 1000) / 1000;
+    }
+    delete s._ratingSum; delete s._positive;
+  }
+  return { configured: true, sellers };
+}
+
+async function fetchSiteSettings() {
+  const out = {
+    announcement: { enabled: false, text: '' },
+    ad: { enabled: false, text: '', url: '' },
+  };
+  if (!supabaseConfigured()) return { configured: false, ...out };
+  try {
+    const r = await supabase('/rest/v1/site_settings?select=key,value&key=in.(announcement,ad)');
+    if (!r.ok) return { configured: false, ...out };
+    for (const row of r.body || []) {
+      const v = row.value && typeof row.value === 'object' ? row.value : {};
+      if (row.key === 'announcement') {
+        out.announcement = { enabled: !!v.enabled, text: String(v.text || '').slice(0, 500) };
+      } else if (row.key === 'ad') {
+        const url = String(v.url || '');
+        out.ad = {
+          enabled: !!v.enabled, text: String(v.text || '').slice(0, 500),
+          url: url.startsWith('https://') ? url.slice(0, 500) : '',
+        };
+      }
+    }
+    return { configured: true, ...out };
+  } catch { return { configured: false, ...out }; }
+}
 
 async function activitySeries() {
   // search_logs 近 30 天每日（台北日期）平均估價與次數；無資料回空陣列，
@@ -90,17 +218,28 @@ async function publicListings(req, res, q) {
     const enc = encodeURIComponent(keyword);
     filters.push(`or=(title.ilike.*${enc}*,account_username.ilike.*${enc}*,seller_username.ilike.*${enc}*)`);
   }
+  const minPrice = Math.floor(Number(q.minPrice));
+  if (Number.isFinite(minPrice) && minPrice > 0) filters.push(`price_twd=gte.${minPrice}`);
   const maxPrice = Math.floor(Number(q.maxPrice));
   if (Number.isFinite(maxPrice) && maxPrice > 0) filters.push(`price_twd=lte.${maxPrice}`);
+  // sort=discount 需實時估價、由前端算，後端忽略（以 new 排序回傳）
   const order = q.sort === 'priceAsc' ? 'price_twd.asc'
     : q.sort === 'priceDesc' ? 'price_twd.desc' : 'created_at.desc';
   try {
-    const r = await supabase(`/rest/v1/listings?select=id,seller_username,account_username,title,price_twd,description,contact,created_at&${filters.join('&')}&order=${order}&limit=50`);
+    const r = await supabase(`/rest/v1/listings?select=*&${filters.join('&')}&order=${order}&limit=200`);
     if (!r.ok || !Array.isArray(r.body)) return sendJson(res, 200, { configured: false, listings: [] });
-    // v3.2：本站估價不回存的舊值（含舊手填），前端先顯示骨架，
-    // 再打 action=estimates 實時重算填入（8 分鐘短快取）。
-    const listings = r.body.map(l => ({ ...l, estimate_twd: null, estimate_pending: true }));
-    return sendJson(res, 200, { configured: true, listings });
+    const now = Date.now();
+    let rows = r.body.filter(listingLive);
+    if (q.type === 'sale' || q.type === 'auction') {
+      rows = rows.filter(l => (l.listing_type || 'sale') === q.type);
+    }
+    // 推廣未到期排最前，其餘維持所選排序（穩定排序）
+    rows = rows.map((l, i) => ({ l, i })).sort((a, b) => {
+      const pa = a.l.promoted_until && Date.parse(a.l.promoted_until) > now ? 0 : 1;
+      const pb = b.l.promoted_until && Date.parse(b.l.promoted_until) > now ? 0 : 1;
+      return pa - pb || a.i - b.i;
+    }).map(x => x.l);
+    return sendJson(res, 200, { configured: true, listings: rows.slice(0, 50).map(publicListing) });
   } catch { return sendJson(res, 200, { configured: false, listings: [] }); }
 }
 
@@ -118,15 +257,15 @@ async function publicWants(req, res) {
   if (!publicRateOk(req, 'wants', 60)) return tooMany(res);
   if (!supabaseConfigured()) return sendJson(res, 200, { configured: false, wants: [] });
   try {
-    const r = await supabase('/rest/v1/wants?select=id,buyer_username,title,budget_twd,description,contact,created_at&status=eq.active&order=created_at.desc&limit=50');
+    const r = await supabase('/rest/v1/wants?select=*&status=eq.active&order=created_at.desc&limit=50');
     if (!r.ok || !Array.isArray(r.body)) return sendJson(res, 200, { configured: false, wants: [] });
-    return sendJson(res, 200, { configured: true, wants: r.body });
+    return sendJson(res, 200, { configured: true, wants: r.body.map(publicWant) });
   } catch { return sendJson(res, 200, { configured: false, wants: [] }); }
 }
 
 async function publicRatings(req, res, q) {
   if (!publicRateOk(req, 'ratings', 60)) return tooMany(res);
-  const empty = configured => sendJson(res, 200, { configured, summary: { count: 0, avg: null }, recent: [] });
+  const empty = configured => sendJson(res, 200, { configured, summary: { count: 0, avg: null, positiveRate: null }, recent: [] });
   const username = String(q.username || '').trim().slice(0, 20);
   if (!supabaseConfigured()) return empty(false);
   if (!/^[A-Za-z0-9_]{3,20}$/.test(username)) return empty(true);
@@ -134,11 +273,9 @@ async function publicRatings(req, res, q) {
     // ilike 模糊查再以 JS 精確比對（底線在 LIKE 是萬用字元，不能直接 ilike 等值）
     const r = await supabase(`/rest/v1/ratings?select=seller_username,rating,comment,created_at&seller_username=ilike.*${encodeURIComponent(username)}*&order=created_at.desc&limit=1000`);
     if (!r.ok || !Array.isArray(r.body)) return empty(false);
-    const rows = r.body.filter(x => String(x.seller_username || '').toLowerCase() === username.toLowerCase());
-    const count = rows.length;
-    const avg = count ? Math.round(rows.reduce((s, x) => s + Number(x.rating || 0), 0) / count * 100) / 100 : null;
+    const rows = r.body.filter(x => lower(x.seller_username) === lower(username));
     const recent = rows.slice(0, 20).map(x => ({ rating: x.rating, comment: x.comment, created_at: x.created_at }));
-    return sendJson(res, 200, { configured: true, summary: { count, avg }, recent });
+    return sendJson(res, 200, { configured: true, summary: ratingSummary(rows), recent });
   } catch { return empty(false); }
 }
 
@@ -191,6 +328,400 @@ async function publicItem(req, res, q) {
   }
 }
 
+// ---------- v4.0 公開 action ----------
+async function publicSellers(req, res, q) {
+  if (!publicRateOk(req, 'sellers', 60)) return tooMany(res);
+  const names = [...new Set(String(q.usernames || '').split(',')
+    .map(x => x.trim()).filter(x => USERNAME_RE.test(x)).map(lower))].slice(0, 50);
+  if (!names.length) return sendJson(res, 200, { configured: supabaseConfigured(), sellers: {} });
+  try {
+    const { configured, sellers } = await aggregateSellers(names);
+    return sendJson(res, 200, { configured, sellers: Object.fromEntries(sellers) });
+  } catch { return sendJson(res, 200, { configured: false, sellers: {} }); }
+}
+
+async function publicDiscussions(req, res, q) {
+  if (!publicRateOk(req, 'discussions', 60)) return tooMany(res);
+  if (!supabaseConfigured()) return sendJson(res, 200, { configured: false, discussions: [] });
+  const filters = ['status=eq.active'];
+  const category = String(q.category || '').trim().slice(0, 40).replace(/[%_,()*]/g, '');
+  if (category) filters.push(`category=eq.${encodeURIComponent(category)}`);
+  try {
+    const r = await supabase(`/rest/v1/discussions?select=*&${filters.join('&')}&order=created_at.desc&limit=50`);
+    if (!r.ok) return sendJson(res, 200, { configured: false, discussions: [] });
+    const posts = r.body || [];
+    const counts = new Map();
+    if (posts.length) {
+      const rr = await supabase('/rest/v1/discussion_replies?select=post_id&status=eq.active' +
+        `&post_id=in.(${posts.map(p => p.id).join(',')})&limit=5000`);
+      if (rr.ok) for (const x of rr.body || []) counts.set(x.post_id, (counts.get(x.post_id) || 0) + 1);
+    }
+    return sendJson(res, 200, {
+      configured: true,
+      discussions: posts.map(p => ({ ...p, replyCount: counts.get(p.id) || 0 })),
+    });
+  } catch { return sendJson(res, 200, { configured: false, discussions: [] }); }
+}
+
+async function publicDiscussion(req, res, q) {
+  if (!publicRateOk(req, 'discussion', 60)) return tooMany(res);
+  const id = String(q.id || '');
+  if (!UUID_RE.test(id)) return sendJson(res, 400, { error: '缺少有效 id' });
+  if (!supabaseConfigured()) return sendJson(res, 200, { configured: false, discussion: null, replies: [] });
+  try {
+    const [postR, repliesR] = await Promise.all([
+      supabase(`/rest/v1/discussions?select=*&id=eq.${id}&status=eq.active&limit=1`),
+      supabase(`/rest/v1/discussion_replies?select=*&post_id=eq.${id}&status=eq.active&order=created_at.asc&limit=200`),
+    ]);
+    if (!postR.ok) return sendJson(res, 200, { configured: false, discussion: null, replies: [] });
+    const post = (postR.body || [])[0] || null;
+    if (!post) return sendJson(res, 404, { error: '討論不存在' });
+    return sendJson(res, 200, {
+      configured: true, discussion: post, replies: repliesR.ok ? (repliesR.body || []) : [],
+    });
+  } catch { return sendJson(res, 200, { configured: false, discussion: null, replies: [] }); }
+}
+
+async function publicPriceHistory(req, res, q) {
+  if (!publicRateOk(req, 'price-history', 60)) return tooMany(res);
+  if (!supabaseConfigured()) return sendJson(res, 200, { configured: false, rows: [] });
+  const kind = String(q.kind || '').trim().slice(0, 40);
+  const filter = /^[a-z_]+$/.test(kind) ? `&kind=eq.${kind}` : '';
+  try {
+    const r = await supabase('/rest/v1/price_history?select=date,kind,item_key,name,value,unit,source' +
+      `${filter}&order=date.desc,value.desc&limit=500`);
+    if (!r.ok) return sendJson(res, 200, { configured: false, rows: [] });
+    return sendJson(res, 200, { configured: true, rows: r.body || [] });
+  } catch { return sendJson(res, 200, { configured: false, rows: [] }); }
+}
+
+const slugKey = s => lower(s).replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 120) || 'item';
+
+// 公開限流：以現有 market 資料寫今日行情快照（unique 忽略重複，冪等）
+async function publicRecordPrices(req, res) {
+  if (req.method !== 'POST') return sendJson(res, 405, { error: 'method not allowed' });
+  if (!publicRateOk(req, 'record-prices', 10)) return tooMany(res);
+  if (!supabaseConfigured()) return sendJson(res, 200, { configured: false, recorded: 0 });
+  const date = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10); // Asia/Taipei
+  const rows = [{
+    date, kind: 'robux', item_key: 'eldorado_median', name: 'Robux 市場價（Eldorado 中位）',
+    value: ROBUX_MARKET_USD_PER_1000.eldoradoMedian, unit: 'USD/1000 R$',
+    source: `第三方市場查核 ${THIRDPARTY_CHECKED_AT}（刊登價）`,
+  }];
+  const index = await collectibleIndex();
+  if (index?.medianValue) {
+    rows.push({
+      date, kind: 'collectible', item_key: 'median_value', name: '收藏品價值中位數',
+      value: index.medianValue, unit: 'R$', source: 'Rolimons 即時',
+    });
+  }
+  for (const [name, v] of Object.entries(TOYCODE_PRICES_USD)
+    .sort((a, b) => b[1].usd - a[1].usd).slice(0, 12)) {
+    rows.push({
+      date, kind: 'toycode', item_key: slugKey(name), name,
+      value: v.usd, unit: 'USD', source: String(v.source || ''),
+    });
+  }
+  const gps = Object.entries(GAMEPASS_THIRDPARTY)
+    .flatMap(([game, passes]) => Object.entries(passes).map(([name, v]) => ({ game, name, ...v })))
+    .sort((a, b) => b.usd - a.usd).slice(0, 12);
+  for (const g of gps) {
+    rows.push({
+      date, kind: 'gamepass', item_key: slugKey(`${g.game}:${g.name}`),
+      name: `${g.game} - ${g.name}`, value: g.usd, unit: 'USD', source: String(g.sources || ''),
+    });
+  }
+  try {
+    const r = await supabase('/rest/v1/price_history?on_conflict=date,kind,item_key', {
+      method: 'POST',
+      headers: { prefer: 'resolution=ignore-duplicates,return=representation' },
+      body: JSON.stringify(rows),
+    });
+    if (!r.ok) return sendJson(res, 200, { configured: false, recorded: 0 });
+    return sendJson(res, 200, { configured: true, date, recorded: (r.body || []).length, total: rows.length });
+  } catch { return sendJson(res, 200, { configured: false, recorded: 0 }); }
+}
+
+async function publicSimilar(req, res, q) {
+  if (!publicRateOk(req, 'similar', 60)) return tooMany(res);
+  const estimate = Math.floor(Number(q.estimate));
+  if (!Number.isFinite(estimate) || estimate <= 0) {
+    return sendJson(res, 200, { configured: supabaseConfigured(), trades: [], soldListings: [] });
+  }
+  if (!supabaseConfigured()) return sendJson(res, 200, { configured: false, trades: [], soldListings: [] });
+  const lo = Math.floor(estimate * 0.5), hi = Math.ceil(estimate * 2);
+  try {
+    const [tradesR, soldR] = await Promise.all([
+      supabase('/rest/v1/trades?select=id,counterparty_username,price_twd,rating,comment,created_at' +
+        `&status=eq.active&price_twd=gte.${lo}&price_twd=lte.${hi}&order=created_at.desc&limit=100`),
+      supabase('/rest/v1/listings?select=*&status=eq.sold' +
+        `&price_twd=gte.${lo}&price_twd=lte.${hi}&order=created_at.desc&limit=50`),
+    ]);
+    if (!tradesR.ok) return sendJson(res, 200, { configured: false, trades: [], soldListings: [] });
+    const trades = (tradesR.body || [])
+      .sort((a, b) => Math.abs(a.price_twd - estimate) - Math.abs(b.price_twd - estimate))
+      .slice(0, 20);
+    const soldListings = soldR.ok ? (soldR.body || []).map(publicListing) : [];
+    return sendJson(res, 200, { configured: true, trades, soldListings });
+  } catch { return sendJson(res, 200, { configured: false, trades: [], soldListings: [] }); }
+}
+
+async function publicRankings(req, res) {
+  if (!publicRateOk(req, 'rankings', 30)) return tooMany(res);
+  try {
+    const { configured, sellers } = await aggregateSellers(null);
+    const ranked = [...sellers.values()]
+      .filter(s => s.tradeCount > 0 || s.ratingCount > 0)
+      .sort((a, b) => b.tradeCount - a.tradeCount || b.ratingCount - a.ratingCount ||
+        (b.avg || 0) - (a.avg || 0))
+      .slice(0, 20);
+    let hotAssets = [];
+    if (supabaseConfigured()) {
+      const r = await supabase('/rest/v1/price_history?select=date,kind,item_key,name,value,unit,source' +
+        '&kind=in.(toycode,gamepass)&order=date.desc,value.desc&limit=50');
+      if (r.ok && (r.body || []).length) {
+        const latest = r.body[0].date;
+        hotAssets = r.body.filter(x => x.date === latest).slice(0, 10);
+      }
+    }
+    if (!hotAssets.length) {
+      hotAssets = Object.entries(TOYCODE_PRICES_USD)
+        .map(([name, v]) => ({ kind: 'toycode', name, value: v.usd, unit: 'USD', source: v.source }))
+        .sort((a, b) => b.value - a.value).slice(0, 10);
+    }
+    return sendJson(res, 200, { configured, sellers: ranked, discounts: [], hotAssets });
+  } catch { return sendJson(res, 200, { configured: false, sellers: [], discounts: [], hotAssets: [] }); }
+}
+
+async function publicUserPage(req, res, q) {
+  if (!publicRateOk(req, 'user-page', 60)) return tooMany(res);
+  const username = String(q.username || '').trim().slice(0, 20);
+  const empty = configured => sendJson(res, 200, {
+    configured, username, listings: [], wants: [],
+    ratings: { summary: { count: 0, avg: null, positiveRate: null }, recent: [] },
+    seller: null,
+  });
+  if (!supabaseConfigured()) return empty(false);
+  if (!USERNAME_RE.test(username)) return empty(true);
+  const enc = encodeURIComponent(username);
+  try {
+    const [listR, wantR, ratingsR, agg] = await Promise.all([
+      supabase(`/rest/v1/listings?select=*&status=eq.active&seller_username=ilike.*${enc}*&order=created_at.desc&limit=100`),
+      supabase(`/rest/v1/wants?select=*&status=eq.active&buyer_username=ilike.*${enc}*&order=created_at.desc&limit=50`),
+      supabase(`/rest/v1/ratings?select=seller_username,rating,comment,created_at&seller_username=ilike.*${enc}*&order=created_at.desc&limit=1000`),
+      aggregateSellers([lower(username)]),
+    ]);
+    if (!listR.ok) return empty(false);
+    const listings = (listR.body || [])
+      .filter(l => lower(l.seller_username) === lower(username) && listingLive(l))
+      .map(publicListing);
+    const wants = wantR.ok
+      ? (wantR.body || []).filter(w => lower(w.buyer_username) === lower(username)).map(publicWant)
+      : [];
+    const ratingRows = ratingsR.ok
+      ? (ratingsR.body || []).filter(x => lower(x.seller_username) === lower(username)) : [];
+    return sendJson(res, 200, {
+      configured: true, username, listings, wants,
+      ratings: {
+        summary: ratingSummary(ratingRows),
+        recent: ratingRows.slice(0, 20).map(x => ({ rating: x.rating, comment: x.comment, created_at: x.created_at })),
+      },
+      seller: agg.sellers.get(lower(username)) || null,
+    });
+  } catch { return empty(false); }
+}
+
+async function publicSuggest(req, res, q) {
+  if (!publicRateOk(req, 'suggest', 60)) return tooMany(res);
+  const prefix = lower(q.q).replace(/[^a-z0-9_]/g, '').slice(0, 20);
+  if (!prefix || !supabaseConfigured()) return sendJson(res, 200, { suggestions: [] });
+  try {
+    const enc = encodeURIComponent(prefix);
+    const [logsR, listR] = await Promise.all([
+      supabase(`/rest/v1/search_logs?select=username&success=eq.true&username=ilike.${enc}*&order=created_at.desc&limit=2000`),
+      supabase(`/rest/v1/listings?select=seller_username,account_username&status=eq.active&or=(seller_username.ilike.${enc}*,account_username.ilike.${enc}*)&limit=200`),
+    ]);
+    const counts = new Map();
+    const add = (name, w) => {
+      if (!name || !lower(name).startsWith(prefix)) return;
+      const cur = counts.get(lower(name)) || { username: name, score: 0 };
+      cur.score += w;
+      counts.set(lower(name), cur);
+    };
+    if (logsR.ok) for (const x of logsR.body || []) add(x.username, 1);
+    if (listR.ok) for (const x of listR.body || []) { add(x.seller_username, 3); add(x.account_username, 3); }
+    const suggestions = [...counts.values()]
+      .sort((a, b) => b.score - a.score).slice(0, 10).map(x => x.username);
+    return sendJson(res, 200, { suggestions });
+  } catch { return sendJson(res, 200, { suggestions: [] }); }
+}
+
+// ---------- v4.0 管理員 action（密碼驗證後呼叫） ----------
+const ADMIN_V4_ACTIONS = new Set(['reports', 'report-resolve', 'blacklist',
+  'tickets', 'ticket-resolve', 'site-settings-admin', 'backup', 'analytics']);
+
+async function handleAdminV4(req, res, q) {
+  const action = q.action;
+  const body = req.method === 'POST' ? await readJson(req).catch(() => ({})) : {};
+
+  if (action === 'reports' && req.method === 'GET') {
+    const r = await supabase('/rest/v1/reports?select=*&order=created_at.desc&limit=100');
+    if (!r.ok) return sendJson(res, 503, NOT_READY);
+    const reports = r.body || [];
+    let byId = new Map();
+    const ids = [...new Set(reports.map(x => x.listing_id))];
+    if (ids.length) {
+      const lr = await supabase(`/rest/v1/listings?select=*&id=in.(${ids.join(',')})`);
+      if (lr.ok) byId = new Map((lr.body || []).map(l => [l.id, publicListing(l)]));
+    }
+    return sendJson(res, 200, {
+      configured: true,
+      reports: reports.map(x => ({ ...x, listing: byId.get(x.listing_id) || null })),
+    });
+  }
+  if (action === 'report-resolve' && req.method === 'POST') {
+    const id = String(body.id || '');
+    if (!UUID_RE.test(id)) return sendJson(res, 400, { error: '缺少有效 id' });
+    if (!['hide', 'dismiss'].includes(body.decision)) {
+      return sendJson(res, 400, { error: 'decision 須為 hide 或 dismiss' });
+    }
+    const cur = await supabase(`/rest/v1/reports?select=*&id=eq.${id}&limit=1`);
+    if (!cur.ok) return sendJson(res, 503, NOT_READY);
+    const report = (cur.body || [])[0];
+    if (!report) return sendJson(res, 404, { error: '檢舉不存在' });
+    if (body.decision === 'hide') {
+      const hide = await supabase(`/rest/v1/listings?id=eq.${report.listing_id}`, {
+        method: 'PATCH', headers: { prefer: 'return=minimal' },
+        body: JSON.stringify({ status: 'hidden' }),
+      });
+      if (!hide.ok) return sendJson(res, 503, NOT_READY);
+    }
+    const r = await supabase(`/rest/v1/reports?id=eq.${id}`, {
+      method: 'PATCH', headers: { prefer: 'return=representation' },
+      body: JSON.stringify({
+        status: body.decision === 'hide' ? 'resolved' : 'dismissed',
+        resolved_at: new Date().toISOString(),
+      }),
+    });
+    if (!r.ok) return sendJson(res, 503, NOT_READY);
+    return sendJson(res, 200, { ok: true });
+  }
+  if (action === 'blacklist') {
+    if (req.method === 'GET') {
+      const r = await supabase('/rest/v1/blacklist?select=*&order=created_at.desc&limit=500');
+      if (!r.ok) return sendJson(res, 503, NOT_READY);
+      return sendJson(res, 200, { configured: true, blacklist: r.body || [] });
+    }
+    if (req.method === 'POST') {
+      const username = String(body.username || '').trim();
+      if (!USERNAME_RE.test(username)) return sendJson(res, 400, { error: 'username 格式不正確' });
+      const reason = String(body.reason || '').trim().slice(0, 500);
+      const r = await supabase('/rest/v1/blacklist?on_conflict=username_lower', {
+        method: 'POST',
+        headers: { prefer: 'resolution=merge-duplicates,return=representation' },
+        body: JSON.stringify({ username_lower: lower(username), username, reason }),
+      });
+      if (!r.ok) return sendJson(res, 503, NOT_READY);
+      return sendJson(res, 200, { ok: true });
+    }
+    if (req.method === 'DELETE') {
+      const username = lower(q.username);
+      if (!USERNAME_RE.test(username)) return sendJson(res, 400, { error: '缺少有效 username' });
+      const r = await supabase(`/rest/v1/blacklist?username_lower=eq.${encodeURIComponent(username)}`, {
+        method: 'DELETE', headers: { prefer: 'return=minimal' },
+      });
+      if (!r.ok) return sendJson(res, 503, NOT_READY);
+      return sendJson(res, 200, { ok: true });
+    }
+  }
+  if (action === 'tickets' && req.method === 'GET') {
+    const r = await supabase('/rest/v1/tickets?select=*&order=created_at.desc&limit=100');
+    if (!r.ok) return sendJson(res, 503, NOT_READY);
+    return sendJson(res, 200, { configured: true, tickets: r.body || [] });
+  }
+  if (action === 'ticket-resolve' && req.method === 'POST') {
+    const id = String(body.id || '');
+    if (!UUID_RE.test(id)) return sendJson(res, 400, { error: '缺少有效 id' });
+    if (!['open', 'answered', 'closed'].includes(body.status)) {
+      return sendJson(res, 400, { error: 'status 須為 open / answered / closed' });
+    }
+    const patch = { status: body.status, updated_at: new Date().toISOString() };
+    if (body.admin_reply != null) patch.admin_reply = String(body.admin_reply).slice(0, 5000);
+    const r = await supabase(`/rest/v1/tickets?id=eq.${id}`, {
+      method: 'PATCH', headers: { prefer: 'return=representation' },
+      body: JSON.stringify(patch),
+    });
+    if (!r.ok) return sendJson(res, 503, NOT_READY);
+    if (!(r.body || []).length) return sendJson(res, 404, { error: '工單不存在' });
+    return sendJson(res, 200, { ok: true });
+  }
+  if (action === 'site-settings-admin') {
+    if (req.method === 'GET') {
+      const s = await fetchSiteSettings();
+      return sendJson(res, 200, s);
+    }
+    if (req.method === 'POST') {
+      const ann = body.announcement || {};
+      const ad = body.ad || {};
+      const adUrl = String(ad.url || '').trim();
+      if (adUrl && !adUrl.startsWith('https://')) {
+        return sendJson(res, 400, { error: '廣告連結須為 https:// 開頭' });
+      }
+      const rows = [
+        { key: 'announcement', value: { enabled: !!ann.enabled, text: String(ann.text || '').slice(0, 500) }, updated_at: new Date().toISOString() },
+        { key: 'ad', value: { enabled: !!ad.enabled, text: String(ad.text || '').slice(0, 500), url: adUrl.slice(0, 500) }, updated_at: new Date().toISOString() },
+      ];
+      const r = await supabase('/rest/v1/site_settings?on_conflict=key', {
+        method: 'POST',
+        headers: { prefer: 'resolution=merge-duplicates,return=minimal' },
+        body: JSON.stringify(rows),
+      });
+      if (!r.ok) return sendJson(res, 503, NOT_READY);
+      return sendJson(res, 200, { ok: true, ...(await fetchSiteSettings()) });
+    }
+  }
+  if (action === 'backup' && req.method === 'GET') {
+    const tables = ['listings', 'wants', 'trades', 'ratings', 'reports', 'tickets', 'site_settings'];
+    const out = { exported_at: new Date().toISOString(), _meta: { missingTables: [] } };
+    for (const t of tables) {
+      const r = await supabase(`/rest/v1/${t}?select=*&order=created_at.desc&limit=5000`)
+        .catch(() => ({ ok: false }));
+      // site_settings 無 created_at 欄位，失敗時改不排序重查
+      const rr = r.ok ? r : await supabase(`/rest/v1/${t}?select=*&limit=5000`).catch(() => ({ ok: false }));
+      out[t] = rr.ok ? (rr.body || []) : [];
+      if (!rr.ok) out._meta.missingTables.push(t);
+    }
+    res.statusCode = 200;
+    res.setHeader('content-type', 'application/json; charset=utf-8');
+    res.setHeader('content-disposition',
+      `attachment; filename="valuation-backup-${new Date().toISOString().slice(0, 10)}.json"`);
+    res.setHeader('cache-control', 'no-store');
+    return res.end(JSON.stringify(out, null, 2));
+  }
+  if (action === 'analytics' && req.method === 'GET') {
+    const [daily, listingsR, tradesR, reportsR] = await Promise.all([
+      activitySeries(),
+      supabase('/rest/v1/listings?select=id&limit=10000'),
+      supabase('/rest/v1/trades?select=id&limit=10000'),
+      supabase('/rest/v1/reports?select=id,status&limit=10000'),
+    ]);
+    const count = r => (r.ok ? (r.body || []).length : null);
+    return sendJson(res, 200, {
+      configured: true,
+      daily,
+      totals: {
+        searches30d: daily.reduce((sum, d) => sum + d.count, 0),
+        listings: count(listingsR),
+        trades: count(tradesR),
+        reports: count(reportsR),
+        openReports: reportsR.ok
+          ? (reportsR.body || []).filter(x => x.status === 'open').length : null,
+      },
+    });
+  }
+  return sendJson(res, 405, { error: 'method not allowed' });
+}
+
 function csvCell(v) {
   const s = v == null ? '' : String(v);
   return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
@@ -214,6 +745,20 @@ export default async function handler(req, res) {
   if (q.action === 'ratings') return publicRatings(req, res, q);
   if (q.action === 'namecheck') return publicNamecheck(req, res, q);
   if (q.action === 'item') return publicItem(req, res, q);
+  if (q.action === 'sellers') return publicSellers(req, res, q);
+  if (q.action === 'discussions') return publicDiscussions(req, res, q);
+  if (q.action === 'discussion') return publicDiscussion(req, res, q);
+  if (q.action === 'price-history') return publicPriceHistory(req, res, q);
+  if (q.action === 'record-prices') return publicRecordPrices(req, res);
+  if (q.action === 'similar') return publicSimilar(req, res, q);
+  if (q.action === 'rankings') return publicRankings(req, res);
+  if (q.action === 'site-settings') {
+    if (!publicRateOk(req, 'site-settings', 120)) return tooMany(res);
+    const s = await fetchSiteSettings();
+    return sendJson(res, 200, { announcement: s.announcement, ad: s.ad, configured: s.configured });
+  }
+  if (q.action === 'user-page') return publicUserPage(req, res, q);
+  if (q.action === 'suggest') return publicSuggest(req, res, q);
   if (q.action === 'public-stats') {
     // Public leaderboard: aggregate only (username, count, max estimate).
     if (!supabaseConfigured()) return sendJson(res, 200, { hot: [], top: [] });
@@ -253,6 +798,11 @@ export default async function handler(req, res) {
   if (!passwordOk(req.headers['x-admin-password'])) {
     rateHit('admin-fail:' + hash, 10, 10 * 60000);
     return sendJson(res, 401, { error: '密碼錯誤' });
+  }
+
+  if (ADMIN_V4_ACTIONS.has(q.action)) {
+    try { return await handleAdminV4(req, res, q); }
+    catch { return sendJson(res, 502, { error: '後台操作失敗' }); }
   }
 
   const page = Math.max(1, parseInt(q.page) || 1);
