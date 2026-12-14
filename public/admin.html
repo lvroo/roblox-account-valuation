@@ -51,6 +51,86 @@ code{background:var(--surface3);border:1px solid var(--border);border-radius:6px
 @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .fade{animation:fade .3s ease both}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(max-width:640px){.wrap{padding:14px 14px 56px}.card{padding:18px}#loginBox{margin:36px auto;padding:26px 20px}th,td{padding:8px 7px}.controls>*{min-width:130px}}
+
+/* v4.1 後台視覺操作性：與主站同一套按鈕/表單/狀態層級 */
+:root{--control-h:46px;--focus-ring:0 0 0 4px color-mix(in srgb,var(--accent2) 22%,transparent);--danger-bg:color-mix(in srgb,var(--bad) 9%,var(--surface));--danger-border:color-mix(in srgb,var(--bad) 48%,transparent)}
+html{scroll-padding-top:24px}body{overflow-x:hidden}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--accent2) 65%,transparent);outline-offset:2px}
+header.top{gap:14px;padding:12px 0}
+header.top a{display:inline-flex;align-items:center;min-height:44px;padding:6px 10px;border:1px solid var(--border2);border-radius:999px;background:var(--surface);font-weight:720}
+header.top a:hover{border-color:var(--accent2);text-decoration:none}
+#themeSel{min-height:44px;border-color:var(--border2)}
+.card{border-radius:20px;padding:28px;margin:20px 0}
+.card h2{font-size:23px}.card h3{font-size:17px;padding-bottom:11px;border-bottom:1px solid var(--border);margin-bottom:16px}
+#loginBox{padding:34px 32px}
+input[type=text],input[type=password],input[type=date]{min-height:var(--control-h);border-color:var(--border2);border-radius:13px;background:var(--surface);padding:11px 14px;font-size:15px}
+input:hover{border-color:color-mix(in srgb,var(--accent2) 55%,var(--border2))}
+input:focus{border-color:var(--accent2);box-shadow:var(--focus-ring);outline:none}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--btn);vertical-align:-4px;cursor:pointer}
+label.small{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:700;cursor:pointer}
+.btn{min-height:46px;padding:11px 22px;border-radius:13px;font-weight:760;box-shadow:0 2px 8px color-mix(in srgb,var(--btn) 24%,transparent);transition:filter .15s,background .15s,border-color .15s,transform .12s}
+.btn:hover{filter:brightness(1.08);opacity:1}.btn:active{transform:translateY(1px) scale(.99)}
+.btn.ghost{background:var(--surface);border-color:var(--border2);box-shadow:none;font-weight:720}
+.btn.ghost:hover{background:var(--surface3);border-color:var(--accent2);filter:none}
+.btn.small{min-height:42px;padding:9px 16px;border-radius:11px}
+.btn:disabled{opacity:.48;cursor:not-allowed;filter:grayscale(.25);box-shadow:none}
+button[data-report-dismiss],button[data-blacklist-remove],button[data-ticket-close]{background:var(--danger-bg)!important;border:1px solid var(--danger-border)!important;color:var(--bad)!important;box-shadow:none!important}
+.controls{gap:10px;align-items:stretch}.controls .btn{align-self:center}
+.grid.g4{gap:16px}.stat{min-height:124px;display:flex;flex-direction:column;justify-content:center}
+.stat .slabel{font-size:12.5px;font-weight:740;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.stat b{font-size:34px}
+.tblwrap{border-radius:16px;scrollbar-gutter:stable}
+th{padding:12px 14px;white-space:nowrap;background:var(--surface2);color:var(--muted)}
+td{padding:12px 14px;line-height:1.55}
+tbody tr:hover{background:color-mix(in srgb,var(--accent2) 5%,var(--surface))}
+.badge{min-height:24px;display:inline-flex;align-items:center;padding:3px 10px;font-weight:720}
+.pager{gap:12px}.pager .btn{min-width:112px}
+#reportsList>div,#ticketsList>div,#blacklistList>div{border:1px solid var(--border);border-radius:16px;background:var(--surface2);padding:16px 18px;margin:12px 0;line-height:1.7}
+#analyticsChart{border:1px solid var(--border);border-radius:16px;background:var(--surface2);padding:12px}
+.err{line-height:1.65}
+@media(max-width:760px){
+ .wrap{padding:14px 14px 56px}header.top{align-items:flex-start}
+ header.top>div:last-child{display:flex;gap:8px;flex-wrap:wrap;width:100%}
+ header.top a{flex:1;justify-content:center}#themeSel{flex:1;margin-left:0!important}
+ .card{padding:21px 18px;border-radius:18px}#loginBox{margin:34px auto;padding:28px 22px}
+ .grid.g4{grid-template-columns:1fr 1fr}.stat{min-height:108px;padding:18px}.stat b{font-size:28px}
+ .controls>*{min-width:min(150px,100%)}.controls .btn{flex:1 1 140px;min-height:48px}
+ .btn.small{min-height:44px}th,td{padding:10px 11px}
+}
+@media(max-width:430px){.grid.g4{grid-template-columns:1fr 1fr}.controls .btn{flex-basis:100%}.pager .btn{flex:1}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.btn:active{transform:none}}
+
+
+/* v4.1 後台審計修正 */
+html{color-scheme:light}html[data-theme=dark]{color-scheme:dark}
+.fieldlabel{display:block;font-size:14px;font-weight:740;margin:0 0 7px}
+.srlabel{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+::placeholder{color:var(--faint);opacity:1}
+.controls .btn{min-width:0;flex:0 1 auto;white-space:normal;text-align:center}
+.btn.danger{background:var(--danger-bg);border:1px solid var(--danger-border);color:var(--bad);box-shadow:none}
+.btn.danger:hover{background:color-mix(in srgb,var(--bad) 16%,var(--surface));filter:none}
+.btn:disabled,.btn.ghost:disabled:hover{opacity:.45;cursor:not-allowed;background:var(--surface3);filter:grayscale(.25)}
+.badge{max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.4}
+.tblwrap{box-shadow:inset -18px 0 18px -18px rgba(20,32,46,.35)}
+th{background:var(--surface2)!important;box-shadow:0 1px 0 var(--border2)}
+tbody tr:nth-child(even){background:color-mix(in srgb,var(--surface2) 62%,var(--surface))}
+tbody tr:hover{background:color-mix(in srgb,var(--accent2) 7%,var(--surface))}
+td:first-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+td:nth-child(2){font-weight:700;overflow-wrap:anywhere}
+.err:empty,#siteSettingsMsg:empty{display:none}
+.err,#v4Err,#dashErr,#loginErr{background:var(--danger-bg);border:1px solid var(--danger-border);border-radius:12px;padding:10px 14px}
+#siteSettingsMsg{border-radius:12px;padding:10px 14px;background:var(--surface2);border:1px solid var(--border)}
+#reportsList>div,#ticketsList>div,#blacklistList>div{overflow-wrap:anywhere;color:var(--muted)}
+#reportsList b,#ticketsList b,#blacklistList b{color:var(--text);font-size:15px}
+#analyticsChart{min-width:640px}
+.card:has(#analyticsChart){overflow-x:auto}
+@media(max-width:640px){
+ .tblwrap{max-height:none}
+ .grid.g4{grid-template-columns:1fr 1fr}
+ #analyticsChart{min-width:560px}
+ .controls .btn{flex:1 1 140px}
+}
+
 </style>
 </head>
 <body>
@@ -77,7 +157,7 @@ code{background:var(--surface3);border:1px solid var(--border);border-radius:6px
   <h2>管理員登入</h2>
   <p class="muted small">密碼是你設定在 Vercel 環境變數 <code>ADMIN_PASSWORD</code> 的值，只會送到本站後端驗證。</p>
   <form id="loginForm">
-    <input type="password" id="pw" placeholder="管理員密碼" autocomplete="current-password" required>
+    <label class="fieldlabel" for="pw">管理員密碼</label><input type="password" id="pw" placeholder="輸入管理員密碼" autocomplete="current-password" required>
     <div class="controls"><button class="btn" type="submit" style="flex:1">登入查看紀錄</button></div>
     <p id="loginErr" class="err small"></p>
   </form>
@@ -96,16 +176,16 @@ code{background:var(--surface3);border:1px solid var(--border);border-radius:6px
   </div>
   <div class="card">
     <div class="controls">
-      <input type="text" id="q" placeholder="搜尋 username 關鍵字">
-      <input type="date" id="from" title="起始日期">
-      <input type="date" id="to" title="結束日期">
+      <label class="srlabel" for="q">搜尋 username 關鍵字</label><input type="text" id="q" placeholder="搜尋 username 關鍵字">
+      <label class="srlabel" for="from">起始日期</label><input type="date" id="from" title="起始日期" aria-label="起始日期">
+      <label class="srlabel" for="to">結束日期</label><input type="date" id="to" title="結束日期" aria-label="結束日期">
       <button class="btn" id="searchBtn">篩選</button>
       <button class="btn ghost" id="csvBtn">匯出 CSV</button>
       <button class="btn ghost" id="logoutBtn">登出</button>
     </div>
     <p id="dashErr" class="err small"></p>
     <div class="tblwrap"><table>
-      <thead><tr><th>時間</th><th>被查 username</th><th class="num">估價 NT$</th><th>模式</th><th>結果</th><th>國家</th><th>裝置</th><th>瀏覽器</th><th>來源</th></tr></thead>
+      <thead><tr><th scope="col">時間</th><th scope="col">被查 username</th><th scope="col" class="num">估價 NT$</th><th scope="col">模式</th><th scope="col">結果</th><th scope="col">國家</th><th scope="col">裝置</th><th scope="col">瀏覽器</th><th scope="col">來源</th></tr></thead>
       <tbody id="rows"></tbody>
     </table></div>
     <div class="pager">
@@ -129,9 +209,9 @@ code{background:var(--surface3);border:1px solid var(--border);border-radius:6px
   <div class="card">
     <h3>黑名單</h3>
     <div class="controls">
-      <input type="text" id="blUsername" placeholder="username">
-      <input type="text" id="blReason" placeholder="原因（選填）">
-      <button class="btn" id="blAddBtn">加入黑名單</button>
+      <label class="srlabel" for="blUsername">黑名單 username</label><input type="text" id="blUsername" placeholder="username">
+      <label class="srlabel" for="blReason">黑名單原因（選填）</label><input type="text" id="blReason" placeholder="原因（選填）">
+      <button class="btn danger" id="blAddBtn">加入黑名單</button>
     </div>
     <div id="blacklistList" class="small muted">載入中…</div>
   </div>
@@ -142,11 +222,11 @@ code{background:var(--surface3);border:1px solid var(--border);border-radius:6px
   <div class="card">
     <h3>站方設定（公告 / 廣告）</h3>
     <label class="small"><input type="checkbox" id="annEnabled"> 顯示公告</label>
-    <div class="controls"><input type="text" id="annText" placeholder="公告文字" maxlength="500"></div>
+    <div class="controls"><label class="srlabel" for="annText">公告文字</label><input type="text" id="annText" placeholder="公告文字" maxlength="500"></div>
     <label class="small"><input type="checkbox" id="adEnabled"> 顯示廣告</label>
     <div class="controls">
-      <input type="text" id="adText" placeholder="廣告文字" maxlength="500">
-      <input type="text" id="adUrl" placeholder="廣告連結（https://…）" maxlength="500">
+      <label class="srlabel" for="adText">廣告文字</label><input type="text" id="adText" placeholder="廣告文字" maxlength="500">
+      <label class="srlabel" for="adUrl">廣告連結</label><input type="url" id="adUrl" placeholder="廣告連結（https://…）" maxlength="500">
     </div>
     <div class="controls"><button class="btn" id="siteSettingsBtn">儲存站方設定</button></div>
     <p id="siteSettingsMsg" class="small muted"></p>
@@ -273,7 +353,7 @@ async function loadV4(){
       · <span class="badge">${esc(r.status)}</span> <span class="muted">${esc(fmtTime(r.created_at))}</span><br>
       刊登：${r.listing?esc(r.listing.title)+'（'+esc(r.listing.account_username)+'，NT$ '+fmt(r.listing.price_twd)+'，'+esc(r.listing.status)+'）':'已刪除'}<br>
       ${r.detail?esc(r.detail)+'<br>':''}
-      ${r.status==='open'?`<button class="btn small" data-report-hide="${esc(r.id)}">隱藏刊登</button>
+      ${r.status==='open'?`<button class="btn danger small" data-report-hide="${esc(r.id)}">隱藏刊登</button>
       <button class="btn ghost small" data-report-dismiss="${esc(r.id)}">駁回檢舉</button>`:''}
     </div>`).join(''):'目前沒有檢舉。';
   }catch(e){$('#reportsList').textContent='檢舉載入失敗（可能尚未執行 supabase-v4.sql）：'+e.message;}

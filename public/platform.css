@@ -312,3 +312,325 @@ input[readonly]{background:var(--surface2);color:var(--muted)}
  .collimg{flex-basis:80px}.collimg img,.collimg .thumbph{width:80px;height:80px}
 }
 @media print{.subtabs,.lactions2,.offerbox,.adslot{display:none!important}}
+
+/* ============================================================
+   v4.1 視覺操作性重設計
+   原則：主要操作一眼可見、次要操作退後、危險操作明確；
+   每個區塊依操作情境單獨排版，不只套全域樣式。
+   ============================================================ */
+:root{
+ --space-1:6px;--space-2:10px;--space-3:14px;--space-4:20px;--space-5:28px;
+ --control-h:46px;--control-h-s:40px;--tap:44px;
+ --focus-ring:0 0 0 4px color-mix(in srgb,var(--accent2) 22%,transparent);
+ --danger-bg:color-mix(in srgb,var(--bad) 9%,var(--surface));
+ --danger-border:color-mix(in srgb,var(--bad) 48%,transparent);
+}
+html{scroll-padding-top:92px}
+body{overflow-x:hidden}
+::selection{background:color-mix(in srgb,var(--accent2) 28%,transparent)}
+button,a,input,select,textarea,summary{-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--accent2) 65%,transparent);outline-offset:2px}
+
+/* ---------- 統一按鈕層級 ---------- */
+.btn{min-height:var(--control-h);padding:11px 22px;border-radius:13px;font-size:15px;font-weight:760;line-height:1.25;box-shadow:0 2px 8px color-mix(in srgb,var(--btn) 24%,transparent);transition:filter .15s,background .15s,border-color .15s,transform .12s,box-shadow .15s}
+.btn:hover{filter:brightness(1.08);box-shadow:0 4px 14px color-mix(in srgb,var(--btn) 28%,transparent)}
+.btn:active{transform:translateY(1px) scale(.99);box-shadow:none}
+.btn.ghost{background:var(--surface);border-color:var(--border2);color:var(--text);box-shadow:none;font-weight:700}
+.btn.ghost:hover{background:var(--surface3);border-color:var(--accent2);filter:none;box-shadow:none}
+.btn.small{min-height:var(--control-h-s);padding:9px 16px;font-size:14px;border-radius:11px}
+.btn:disabled,.btn[aria-disabled="true"]{opacity:.48;cursor:not-allowed;filter:grayscale(.25);box-shadow:none;transform:none}
+.btn.danger,button[data-manual-del],button[data-acc-del],button[data-nw-del],button[data-pa-del],button[data-lg-del],button[data-delete],button[data-remove],button[data-report-dismiss]{
+ background:var(--danger-bg)!important;border:1px solid var(--danger-border)!important;color:var(--bad)!important;box-shadow:none!important;font-weight:740}
+.btn.danger:hover,button[data-manual-del]:hover,button[data-acc-del]:hover,button[data-nw-del]:hover,button[data-pa-del]:hover,button[data-lg-del]:hover,button[data-delete]:hover,button[data-remove]:hover,button[data-report-dismiss]:hover{background:color-mix(in srgb,var(--bad) 16%,var(--surface))!important;filter:none}
+.btn.textbtn{background:transparent;border-color:transparent;color:var(--accent2);box-shadow:none;padding-inline:10px}
+.btn.textbtn:hover{background:color-mix(in srgb,var(--accent2) 10%,transparent);filter:none;box-shadow:none}
+.authbtn,.linkbtn{min-height:var(--tap);border-color:var(--border2);font-weight:720}
+.authbtn:hover,.linkbtn:hover{border-color:var(--accent2)}
+.sellerbtn,.rankrow button{min-height:var(--tap);display:inline-flex;align-items:center;padding:4px 2px;text-underline-offset:3px}
+.sellerbtn:hover,.rankrow button:hover{text-decoration:underline}
+
+/* ---------- 表單：分組、標籤、狀態 ---------- */
+label.f{font-size:14px;font-weight:740;color:var(--text);margin:18px 0 7px}
+label.f:first-child{margin-top:0}
+input[type=text],input[type=number],input[type=password],input[type=date],input[type=datetime-local],select,textarea{
+ min-height:var(--control-h);border:1px solid var(--border2);border-radius:13px;background:var(--surface);padding:11px 14px;font-size:15px;line-height:1.45;box-shadow:inset 0 1px 2px rgba(20,32,46,.03)}
+textarea{min-height:124px}
+input:hover,select:hover,textarea:hover{border-color:color-mix(in srgb,var(--accent2) 55%,var(--border2))}
+input:focus,select:focus,textarea:focus{border-color:var(--accent2);box-shadow:var(--focus-ring);outline:none}
+input:disabled,select:disabled,textarea:disabled{background:var(--surface3);color:var(--muted);cursor:not-allowed}
+input[type=checkbox],input[type=radio]{width:20px;height:20px;accent-color:var(--btn);flex:none;cursor:pointer}
+.formgrid{gap:4px 18px}
+.formgrid>div{min-width:0}
+.controls{gap:10px;align-items:stretch}
+.controls>.btn{align-self:center}
+.checkitem{min-height:54px;border-radius:14px;padding:12px 14px;background:var(--surface);transition:border-color .15s,background .15s}
+.checkitem:hover{border-color:var(--accent2)}
+.checkitem:has(input:checked){border-color:var(--accent2);background:color-mix(in srgb,var(--accent2) 9%,var(--surface));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent2) 45%,transparent)}
+.req{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;margin-left:5px;padding:0 5px;border-radius:999px;background:var(--danger-bg);border:1px solid var(--danger-border);font-size:11px;vertical-align:2px}
+
+/* ---------- 卡片與標題層級 ---------- */
+.card{border-radius:20px;padding:28px}
+.card>h2:first-child,.card>h3:first-child{padding-bottom:12px;border-bottom:1px solid var(--border);margin-bottom:16px}
+.card h2{font-size:23px;line-height:1.3}
+.card h3{font-size:17px;line-height:1.4}
+.card p{overflow-wrap:anywhere}
+.badge{min-height:24px;display:inline-flex;align-items:center;padding:3px 10px;font-size:12px;font-weight:720;line-height:1.35}
+.htag{min-height:26px;display:inline-flex;align-items:center;padding:4px 11px}
+details{border-radius:16px}
+details>summary{min-height:var(--tap);display:flex;align-items:center;gap:8px;list-style:none}
+details>summary::-webkit-details-marker{display:none}
+details>summary::after{content:"";width:8px;height:8px;margin-left:auto;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .18s;flex:none;opacity:.65}
+details[open]>summary::after{transform:rotate(225deg)}
+details.guide{background:var(--surface2);padding:8px 18px}
+details.guide[open]{padding-bottom:16px}
+.emptybox{padding:34px 24px;border-radius:18px}
+.emptybox .btn{margin-top:4px}
+.toast{border-radius:14px;padding:13px 20px;line-height:1.5}
+.modal{padding:20px}
+.modal .box{border-radius:22px;padding:30px;overscroll-behavior:contain}
+.tblwrap{border-radius:16px;scrollbar-gutter:stable}
+th{padding:12px 14px;white-space:nowrap}
+td{padding:12px 14px}
+tbody tr:hover{background:color-mix(in srgb,var(--accent2) 5%,var(--surface))}
+
+/* ---------- 主導航：長頁也能找到功能 ---------- */
+header.top{padding:10px 0}
+.headright select{min-height:var(--tap)}
+.mainTabs{position:sticky;top:10px;z-index:35;margin:24px auto 8px;padding:6px;background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(12px);box-shadow:0 8px 28px rgba(20,32,46,.12)}
+.mainTabs button{min-height:44px;padding:10px 20px;border-radius:999px}
+.tabs button,.subtabs button,.subTabs button{min-height:44px}
+.tabs button:not(.on):hover,.subtabs button:not(.on):hover,.subTabs button:not(.on):hover{background:var(--surface3)}
+.tabs button.on,.subtabs button.on,.subTabs button.on{font-weight:780}
+.subtabs,.subTabs{padding:6px;background:var(--surface2)}
+#resultTabs{position:sticky;top:78px;z-index:30;background:color-mix(in srgb,var(--surface) 95%,transparent);backdrop-filter:blur(12px);box-shadow:0 8px 24px rgba(20,32,46,.10)}
+
+/* ---------- 首頁儀表板與搜尋 ---------- */
+.hero{padding:58px 20px 12px}
+.searchrow{max-width:720px;padding:8px;border:1.5px solid var(--border2);border-radius:20px}
+.searchrow input{min-height:50px;font-size:16px}
+.searchrow .btn{min-height:50px;padding-inline:26px;border-radius:14px}
+.hero .note{font-size:13.5px;color:var(--muted)}
+.invguide{margin-top:30px;padding:26px;border-radius:20px}
+.invsteps .col{border-radius:16px;padding:18px 20px}
+.features{gap:16px}
+.feature{padding:24px;border-radius:18px}
+.feature .fic{width:44px;height:44px;border-radius:13px;background:color-mix(in srgb,var(--accent2) 11%,var(--surface));align-items:center;justify-content:center;margin-bottom:14px}
+.dashwrap{margin-top:26px}
+.dashgrid{gap:16px}
+.idxcard{padding:20px;border-radius:18px;min-height:132px;display:flex;flex-direction:column}
+.idxcard .isub{margin-top:auto;padding-top:8px}
+.rankrow{min-height:48px;align-items:center}
+#leaderboard .card,#dashListings .card{padding:24px}
+
+/* ---------- 估價結果：價格先行、操作分組 ---------- */
+#result>.card:first-of-type{padding:30px}
+.summaryHead{gap:24px}
+.avatar{width:124px;height:124px;border-radius:22px}
+#mainPrice{margin:2px 0 4px}
+.pricecards{gap:12px;margin-top:22px}
+.pricecard{min-height:104px;padding:18px;border-radius:16px;display:flex;flex-direction:column;justify-content:center}
+.pricecard .plabel{font-size:13px;font-weight:700;color:var(--muted)}
+.compbar{height:18px;margin:14px 0}
+.legend{gap:12px 24px}
+.legend>span{line-height:1.45}
+#result .controls.no-print{gap:9px;padding-top:6px}
+#result .controls.no-print .btn{flex:1 1 150px}
+#result .controls.no-print #saveSnap{flex-basis:180px}
+.rtab .card{margin-top:16px}
+.itemcard{padding:16px 12px;border-radius:16px}
+.itemcard:hover{transform:translateY(-1px);border-color:var(--accent2)}
+.thumb{width:56px;height:56px;border-radius:12px}
+.progress{gap:12px}
+.pstep{min-height:54px;border-radius:14px;padding:13px 15px}
+
+/* ---------- 市集：列表掃描、詳情展開、刊登表單 ---------- */
+.listinggrid{gap:16px}
+.listing{padding:20px;border-radius:18px;display:flex;flex-direction:column}
+.listing:hover{border-color:var(--border2);box-shadow:0 10px 28px rgba(20,32,46,.08)}
+.lhead{gap:14px}
+.lavatar{width:58px;height:58px;border-radius:15px}
+.listing .lprice{line-height:1.15}
+.listing .lmeta{line-height:1.75}
+.lactions,.lactions2{gap:9px;margin-top:auto;padding-top:16px}
+.lactions .btn,.lactions2 .btn{flex:1 1 128px}
+details.lddetails{margin-top:14px;padding-top:4px}
+details.lddetails>summary{min-height:44px;color:var(--accent2);padding:4px 2px}
+.ldgrid{gap:12px 16px}
+.ldgrid>div{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:10px 12px}
+.offerbox,.reportbox{border-radius:16px;padding:16px 18px}
+.advfilter{border:1px solid var(--border);border-radius:16px;background:var(--surface2);padding:6px 18px 14px;margin:14px 0}
+.advfilter .checkrow{padding-top:12px}
+#marketplaceRoot .formgrid>div{background:var(--surface2);border:1px solid var(--border);border-radius:16px;padding:4px 16px 16px}
+#marketplaceRoot .formgrid>.full{padding-bottom:16px}
+.estbox{min-height:52px;border-radius:13px;padding:12px 14px}
+.avatarfull img{border-radius:18px}
+.collimgrow{padding-bottom:12px}
+
+/* ---------- 行情中心 ---------- */
+#tab-market .idxcard{min-height:140px}
+.chartwrap{border:1px solid var(--border);border-radius:16px;background:var(--surface2);padding:14px}
+canvas.pchart{height:240px}
+#tab-market .tblwrap{margin-top:12px}
+.srcnote{font-size:13px;color:var(--muted)}
+
+/* ---------- 個人頁：點數、通知、收藏 ---------- */
+.profilehead{gap:20px}
+.profilehead img{width:92px;height:92px;border-radius:20px}
+.statgrid{gap:14px}
+.statgrid .idxcard{min-height:112px}
+.notif{padding:15px 18px;border-radius:16px}
+.notif.unread{box-shadow:inset 4px 0 0 var(--accent2)}
+.ach{padding:18px 12px;border-radius:16px;min-height:112px;justify-content:center}
+.myrow{gap:12px}
+.batchbar{position:sticky;bottom:14px;z-index:20;background:color-mix(in srgb,var(--surface) 95%,transparent);backdrop-filter:blur(10px);border:1px solid var(--border2);border-radius:16px;padding:12px;box-shadow:var(--shadow)}
+
+/* ---------- 更多工具：每張工具卡操作區固定節奏 ---------- */
+.toolgrid{gap:18px}
+.toolgrid>.card{height:100%;display:flex;flex-direction:column}
+.toolgrid>.card>.controls:first-of-type{margin-top:16px}
+.toolgrid>.card .toolfoot{margin-top:auto;padding-top:12px}
+.toolgrid textarea{min-height:132px}
+.checkgrid{gap:10px}
+.histrow{gap:8px}
+.histrow .btn{min-height:38px}
+.verdict{line-height:1.15;margin:8px 0}
+.riskbig{line-height:1.2}
+
+/* ---------- 討論、私訊、出價拍賣 ---------- */
+.conv,.discpost{border-radius:16px;margin:12px 0;background:var(--surface)}
+.convhead{min-height:56px;padding:14px 18px}
+.convbody,.discbody{padding:10px 18px 18px}
+.msgbubble{border-radius:16px;padding:12px 15px;margin:10px 0;line-height:1.6}
+.msgbubble.mine{border-color:color-mix(in srgb,var(--accent2) 35%,transparent)}
+.offerrow{padding:15px 2px}
+.offeracts{gap:9px}
+.discfilter{gap:9px}
+.discfilter .btn{min-height:42px}
+
+/* ---------- 手機：觸控與單欄操作 ---------- */
+@media(max-width:760px){
+ html{scroll-padding-top:82px}
+ .wrap{padding-inline:14px}
+ header.top{align-items:flex-start}
+ .logo{font-size:17px;padding-top:4px}
+ .headright{gap:8px}
+ .headright select{flex:1 1 118px;min-width:0}
+ .autharea{flex:1 1 100%}
+ .authbtn{width:100%;justify-content:center}
+ .mainTabs{top:8px;justify-content:flex-start;width:100%;border-radius:18px}
+ .mainTabs button{padding:10px 16px}
+ #resultTabs{top:74px;width:100%;border-radius:18px}
+ .hero{padding:38px 2px 8px}
+ .searchrow{gap:8px;padding:8px}
+ .searchrow .sicon{margin-left:6px}
+ .searchrow input{flex:1 1 calc(100% - 38px);min-height:48px}
+ .searchrow .btn{flex:1 1 100%;min-height:52px}
+ .card{padding:21px 18px;border-radius:18px}
+ .card>h2:first-child,.card>h3:first-child{padding-bottom:10px;margin-bottom:14px}
+ .controls{gap:9px}
+ .controls>*{min-width:min(150px,100%)}
+ .controls .btn{flex:1 1 140px}
+ .btn{min-height:48px}
+ .btn.small{min-height:44px}
+ .tabs button,.subtabs button,.subTabs button{min-height:46px}
+ .subtabs,.subTabs{width:100%;border-radius:18px}
+ .summaryHead{gap:16px}
+ .avatar{width:92px;height:92px}
+ .pricecards{grid-template-columns:1fr 1fr}
+ .pricecard{min-height:96px;padding:15px}
+ .listing{padding:18px}
+ .lactions .btn,.lactions2 .btn{flex-basis:calc(50% - 5px)}
+ .formgrid{gap:2px}
+ .statgrid{grid-template-columns:1fr 1fr}
+ .idxcard{min-height:118px;padding:17px}
+ .modal{padding:10px;align-items:flex-end}
+ .modal .box{max-height:92dvh;border-radius:22px 22px 16px 16px;padding:24px 20px}
+ .toast{width:100%}
+ .batchbar{bottom:10px}
+}
+@media(max-width:430px){
+ .pricecards{grid-template-columns:1fr}
+ .statgrid{grid-template-columns:1fr 1fr}
+ .dashgrid{grid-template-columns:1fr}
+ .controls .btn{flex-basis:100%}
+ .lactions .btn,.lactions2 .btn{flex-basis:100%}
+ .lhead{flex-wrap:wrap}
+ .lhead .lprice{margin-left:auto}
+ .headright select{flex-basis:calc(50% - 4px)}
+}
+@media(prefers-reduced-motion:reduce){
+ .itemcard:hover,.btn:active{transform:none}
+}
+@media print{
+ .mainTabs,#resultTabs,.batchbar{position:static;box-shadow:none;backdrop-filter:none}
+ .card{padding:18px}
+}
+
+/* v4.1 審計補強 */
+html{color-scheme:light}html[data-theme=dark]{color-scheme:dark}
+::placeholder{color:var(--faint);opacity:1}
+.controls .btn{min-width:0;white-space:normal;text-align:center}
+.badge{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.tblwrap{box-shadow:inset -18px 0 18px -18px rgba(20,32,46,.32)}
+tbody tr:nth-child(even){background:color-mix(in srgb,var(--surface2) 58%,var(--surface))}
+tbody tr:hover{background:color-mix(in srgb,var(--accent2) 7%,var(--surface))}
+.btn:disabled,.btn.ghost:disabled:hover{cursor:not-allowed}
+input[aria-invalid="true"],textarea[aria-invalid="true"],select[aria-invalid="true"]{border-color:var(--bad);box-shadow:0 0 0 4px color-mix(in srgb,var(--bad) 16%,transparent)}
+.errcard,.emptybox.errbox{border-radius:18px}
+.suggestitem{min-height:48px;align-items:center}
+.histrow button,.toolfoot button{min-height:40px}
+@media(max-width:640px){.tblwrap{max-height:70dvh}.histrow button,.toolfoot button{min-height:44px}}
+
+/* v4.1 逐區審計修正 */
+:root{--faint:#5b6b7f}
+html[data-theme=dark]{--faint:#8fa3ba}
+#tab-single:has(#result:not(:empty)) .invguide,#tab-single:has(#progress:not(:empty)) .invguide{display:none}
+#result .controls.no-print .btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+#result .controls.no-print .btn.ghost:hover{background:var(--surface3);color:var(--text);border-color:var(--border)}
+button[data-watch-del],button[data-clear],#clearHistory,#assetClear{color:var(--bad)!important;border-color:var(--danger-border)!important;background:var(--danger-bg)!important}
+.btn[aria-busy="true"]{opacity:.72;cursor:wait;pointer-events:none}
+[data-accent][aria-pressed="true"]{border-color:var(--accent2)!important;box-shadow:inset 0 0 0 2px var(--accent2)!important}
+#assetTabs{background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:5px;width:fit-content;max-width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+#assetTabs::-webkit-scrollbar{display:none}
+.rtab .card,.toolpanel .card{box-shadow:0 1px 3px rgba(20,32,46,.05)}
+.srcnote{max-width:76ch}
+.summaryHead>div{min-width:0}.summaryHead h2,.big,.pricecard b{overflow-wrap:anywhere}
+.compbar i{box-shadow:inset 0 0 0 1px rgba(0,0,0,.14)}
+.thumb{transition:border-color .15s,transform .15s}.thumb:hover{border-color:var(--accent2);transform:translateY(-1px)}
+.msgbubble{width:fit-content;min-width:72px}
+.reportbox{min-width:0;width:min(340px,100%)}
+.convhead::after{content:"";width:8px;height:8px;margin-left:auto;border-right:2px solid var(--faint);border-bottom:2px solid var(--faint);transform:rotate(-45deg);transition:transform .18s;flex:none}
+.convhead[aria-expanded="true"]::after{transform:rotate(45deg)}
+.conv:has(.countbadge){border-color:var(--accent2);box-shadow:inset 4px 0 0 var(--accent2)}
+.conv:has(.countbadge) .convhead b{font-weight:850}
+.convhead b,.discpost b,.offerrow>div,.notif b,.ldgrid b,.profilehead>div{min-width:0;overflow-wrap:anywhere}
+[data-subpanel="prof:mine"] .lactions2{display:none}
+.offerrow b{font-size:18px;font-variant-numeric:tabular-nums}
+[data-offer-respond="reject"]{color:var(--bad)!important;border-color:var(--danger-border)!important;background:var(--danger-bg)!important}
+.favbtn.on{background:color-mix(in srgb,var(--bad) 10%,var(--surface))!important;border-color:var(--danger-border)!important;color:var(--bad)}
+.favbtn .heart{display:inline-flex}
+.discbody>p{white-space:pre-wrap;overflow-wrap:anywhere}
+.discfilter .btn{flex:0 1 auto}
+#marketRoot .tblwrap table{min-width:0}
+#marketRoot .grid,.grid.g2{align-items:start}
+.listing.is-auction{border-color:color-mix(in srgb,var(--warn) 55%,transparent)}
+.listing.is-ended{opacity:.78}
+.listing.is-ended .offerbox{opacity:.55;pointer-events:none}
+.offerbox{margin:14px 0 4px;border-color:color-mix(in srgb,var(--accent2) 38%,transparent);background:color-mix(in srgb,var(--accent2) 6%,var(--surface))}
+.estslot{min-height:2.6em}
+.avatarfull img{aspect-ratio:4/5;width:min(260px,100%);height:auto}
+.achicon{display:inline-flex}
+.ach.locked{opacity:.72;filter:none}
+.ach.locked .achicon{color:var(--faint)}
+@media(pointer:coarse){
+ input,select,textarea{font-size:16px}
+ .btn.small,.tabs button,.subtabs button,.subTabs button,.linkbtn,.rankrow button,.authuser .logout,details>summary{min-height:44px}
+}
+@media(max-width:900px){.listinggrid{grid-template-columns:1fr}}
+@media(max-width:760px){
+ .dashgrid{grid-template-columns:1fr 1fr;max-width:none;margin-inline:auto}
+ .checkgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+ .tblwrap th:last-child,.tblwrap td:last-child{position:sticky;right:0;background:var(--surface);box-shadow:-10px 0 14px -12px rgba(20,32,46,.45);z-index:2}
+ .tblwrap th:last-child{z-index:3;background:var(--surface2)}
+}
+@media(max-width:520px){.dashgrid{grid-template-columns:1fr}.checkgrid{grid-template-columns:1fr 1fr}}

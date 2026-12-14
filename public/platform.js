@@ -844,8 +844,7 @@ function listingDetailHtml(est,price,listing){
    ${adviceHtml(est,price)}
    ${health?`<h5>${esc(t('health_t'))} <span class="badge ${health.score>=70?'good':health.score>=45?'warn':'bad'}">${health.score} / 100</span></h5><ul class="ldlist">${health.rows.map(r=>`<li>${esc(r)}</li>`).join('')}</ul><p class="small muted">${esc(t('health_note'))}</p>`:''}
    ${listing?.id!=null?`<div data-similar-for="${esc(listing.id)}" data-similar-est="${est.estimateTwd||''}"></div>
-   <div data-offers-for="${esc(listing.id)}"></div>
-   ${offerFormHtml(listing)}`:''}
+   <div data-offers-for="${esc(listing.id)}"></div>`:''}
    ${antifraudHtml()}
   </div>`;
 }
@@ -943,7 +942,7 @@ function listingActionsHtml(l){
   const seller=l.seller_username||'';
   const following=seller&&v4.follows.has(seller.toLowerCase());
   return`<div class="controls lactions lactions2">
-    <button class="btn ghost small favbtn${fav?' on':''}" type="button" data-fav="${esc(l.id)}" aria-pressed="${fav}" aria-label="${esc(fav?t('fav_remove'):t('fav_add'))}"><span class="heart" aria-hidden="true">${fav?'♥':'♡'}</span> ${esc(t('fav_add'))}</button>
+    <button class="btn ghost small favbtn${fav?' on':''}" type="button" data-fav="${esc(l.id)}" aria-pressed="${fav}" aria-label="${esc(fav?t('fav_remove'):t('fav_add'))}"><span class="heart" aria-hidden="true">${fav?'<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.7C6.4 16.9 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.3.9 4.4 2.4C13.1 5.9 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7-9 10.8Z"/></svg>':'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.7C6.4 16.9 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.3.9 4.4 2.4C13.1 5.9 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7-9 10.8Z"/></svg>'}</span> ${esc(fav?t('fav_remove'):t('fav_add'))}</button>
     ${seller?`<button class="btn ghost small" type="button" data-msg-seller="${esc(seller)}" data-msg-listing="${esc(l.id)}">${esc(t('msg_seller'))}</button>
     <button class="btn ghost small" type="button" data-follow="${esc(seller)}" aria-pressed="${!!following}">${esc(following?t('following'):t('follow_seller'))}</button>`:''}
     <details class="reportfold"><summary>${esc(t('report'))}</summary>
@@ -961,7 +960,7 @@ function listingCard(l){
   const est=l._est||(acc?estStore.get(acc.toLowerCase()):null);
   const avatar=est?.account?.avatar?`<img src="${esc(est.account.avatar)}" alt="" loading="lazy">`:'';
   const shareUrl=location.protocol.startsWith('http')?location.origin+location.pathname+'?listing='+encodeURIComponent(l.id??''):location.href;
-  return`<div class="listing${isPromoted(l)?' is-promoted':''}" ${l.id!=null?`data-listing-card="${esc(l.id)}" data-acc="${esc(acc)}" data-price="${Number(l.price_twd)||0}"`:''}>
+  return`<div class="listing${isPromoted(l)?' is-promoted':''}${isAuction(l)?' is-auction':''}${isAuction(l)&&l.auction_ends_at&&new Date(l.auction_ends_at)<new Date()?' is-ended':''}" ${l.id!=null?`data-listing-card="${esc(l.id)}" data-acc="${esc(acc)}" data-price="${Number(l.price_twd)||0}"`:''}>
    <div class="lhead"><span class="lavatar" ${acc&&!avatar?`data-est-avatar-for="${esc(acc)}"`:''}>${avatar}</span>
     <div class="lheadmain"><h4>${esc(l.title||acc||'')}</h4>
     <div class="lmeta">${esc(t('mp_account'))}：${esc(acc||'—')}${est?.account?.displayName&&est.account.displayName!==acc?'（'+esc(est.account.displayName)+'）':''}</div></div>
@@ -978,6 +977,7 @@ function listingCard(l){
    <details class="lddetails" ${l.id!=null?`data-detail-for="${esc(l.id)}"`:''}><summary>${esc(t('ld_detail'))}</summary>
     <div ${acc&&!est?`data-est-detail-for="${esc(acc)}" data-est-price="${Number(l.price_twd)||0}" ${l.id!=null?`data-listing-id="${esc(l.id)}"`:''}`:''}>${est?listingDetailHtml(est,Number(l.price_twd)||0,l):`<p class="small muted"><span class="estskel">${esc(t('ld_loading_detail'))}</span></p>`}</div>
    </details>
+   ${offerFormHtml(l)}
    ${listingActionsHtml(l)}
    <div class="controls lactions">
     ${acc?`<button class="btn small" type="button" data-listing-full="${esc(acc)}">${esc(t('ld_full'))}</button>`:''}
@@ -1565,7 +1565,7 @@ function achievementsHtml(mine){
     ['ach_offer',(v4.offers||[]).length>0],
   ];
   return`<div class="achgrid">${defs.map(([k,on])=>
-    `<div class="ach${on?' on':' locked'}" title="${esc(on?t(k):t(k)+'・'+t('ach_locked'))}"><span class="achicon" aria-hidden="true">${on?'★':'☆'}</span><span>${esc(t(k))}</span>${on?'':`<span class="small muted">${esc(t('ach_locked'))}</span>`}</div>`).join('')}</div>`;
+    `<div class="ach${on?' on':' locked'}" title="${esc(on?t(k):t(k)+'・'+t('ach_locked'))}"><span class="achicon" aria-hidden="true">${on?'<svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1L3.2 9.4l6.1-.8L12 3Z"/></svg>':'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1L3.2 9.4l6.1-.8L12 3Z"/></svg>'}</span><span>${esc(t(k))}</span>${on?'':`<span class="small muted">${esc(t('ach_locked'))}</span>`}</div>`).join('')}</div>`;
 }
 function notificationsHtml(){
   const cloud=(v4.notifications||[]).map(n=>({...n,_cloud:true}));
