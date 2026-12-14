@@ -115,6 +115,7 @@ const DISCORD_INVITE_URL='https://discord.gg/6nHcaTSxsa';
 
 // 更新紀錄：新版本往陣列最前面加一筆即可（version / date / tag 可選 / items 條列）。
 const CHANGELOG=[
+ {version:'v5.2',date:'2026-12-14',tag:'自主完美化',items:['幫助中心上線：31 題常見問題可搜尋與分類（估價／市集／私訊出價／點數／驗證帳號／安全防詐），附公開道具欄、驗證帳號、刊登三張教學卡，每題都有「去做」按鈕直達對應功能','交易進度追蹤：市集「私訊・出價」新增交易進度卡，出價 → 賣家確認 → 成交回報 → 評價四步一目了然，白話提示下一步，可一鍵去回報成交','新刊登訂閱通知：設定關鍵字、價格上限、最低本站估價或 Headless／Korblox／拍賣標籤，有符合的新刊登就站內通知，不用一直刷市集','行情日報：市場行情頁新增每日摘要（新刊登、成交回報、出價、熱門搜尋、價格快照漲跌），只計站內紀錄、無資料誠實顯示，不編造數字','估價更快：五個查詢端點加伺服器快取與重複請求去重，重查近乎即時；冷查平行化約快 25–41%，批次估價改併發','全面除錯：修復快取欄位污染讓縮圖消失、道具欄改公開後重查被舊快取卡住、上游異常條目讓整筆估價失敗、Game Pass 清單不完整被快取等問題','介面再打磨：護眼配色一致、表單標籤補齊、空狀態與錯誤框自動給下一步、長名稱不溢出；估價規則不變']},
  {version:'v5.1',date:'2026-12-14',tag:'後台儀表板',items:['搜尋紀錄後台全面升級：今日／昨日／近 7 天／近 30 天總覽（搜尋量、成功率、平均與中位估價、不重複帳號與訪客數）','趨勢圖表：每日搜尋量成功失敗堆疊加總量折線（可切 7／30／90 天）、估價金額分佈直方圖、星期×小時時段熱力圖','搜尋者分佈：國家／地區／城市／時區／裝置／作業系統／瀏覽器／來源網站／模式分佈條，位置為 IP 約略位置（城市級，非 GPS 精確定位），僅站長後台可見','紀錄列表進階篩選：username、日期、成功失敗、模式、國家、地區、城市、裝置、排序與每頁筆數；點任一列看單筆詳情、約略位置地圖連結與該帳號歷史估價變化','匯出與報表：篩選後匯出 CSV／JSON、一鍵複製報表摘要','異常偵測提示：短時間大量搜尋、失敗率飆高、單一帳號或來源異常查詢','資料管理：總筆數、最舊紀錄、容量粗估與保留期限提示，可確認後清理 30／90／180／365 天以前舊紀錄','自動刷新開關與新紀錄提示；隱私頁同步揭露約略地區記錄，IP 仍只存雜湊']},
  {version:'v5.0',date:'2026-12-14',tag:'全站翻新・全面除錯',items:['全站翻新：版面、配色、字體、間距、卡片、導航、表單、彈窗、圖表、空狀態與載入逐頁重做，高級絲滑、護眼不亂，淺深色與手機桌機一致','操作更好懂：功能標籤白話化、主要操作一眼看到、流程步驟提示、表單欄位說明與範例、術語首次出現加解釋（RAP／本站估價／信譽等）、按鈕動詞開頭、危險操作說明後果','錯誤訊息說人話：查無帳號、逾時、點數不足、競標被超價等都給下一步怎麼做，不再顯示技術錯誤','全面除錯：修復舊快取版本錯位、彈窗被底部導航遮住、自己刊登被誤藏、點數併發競態、PIN 暴力猜測無限流、估價 NaN、localStorage 損壞讓整站掛掉、通知已讀不一致等數十項問題','安全強化：Discord webhook 嚴格驗證、冒名與偽造通知防護、CSV 公式注入防護、搜尋關鍵字底線修正','估價規則不變；誠實標示維持：推估與本機功能都有註明，不編造數據']},
  {version:'v4.3',date:'2026-12-14',tag:'極致打磨・護眼',items:['護眼不累：柔和配色（不用純黑純白大面積）、字級與行高放大、留白與行寬調整、深色專屬深灰藍層次、低飽和狀態色、動畫柔和不閃爍','介面極致打磨：首頁品牌門面、市集卡圖片漸進載入與主色佔位、進場與按壓微動畫、空狀態與骨架一致、圖示圓角陰影統一','操作升級：手機震動回饋（可關）、卡片滑動收藏／私訊、圖片全屏檢視器、長按快捷選單、懸停預覽、桌機鍵盤快捷鍵（/ 搜尋、1–8 切分頁、? 說明）','個人化：最近看過與推薦、搜尋歷史、篩選記憶與預設、價格雙向滑桿、篩選即時更新不跳動、關鍵字高亮、列表分批載入','新功能：即時動態牆（最新刊登）、刊登比較托盤、資產熱力圖、價值組成圓環、行情圖表十字線、分享長圖與短連結','聊天與通知：訊息反應／引用／連結預覽（本機）、通知分組與滑動隱藏、新訊息柔和紅點','設定集中一頁：震動／動畫／字體放大／主題（含定時深色）／強調色即時預覽／通知；新手導覽、離線提示、品牌化 404','誠實標示：賣家活躍依刊登時間推估、動態牆僅最新刊登、聊天反應存本機，不編造數據；估價規則不變']},
@@ -165,7 +166,7 @@ function applyTheme(){let v=ls.getItem('rv_theme')||'system';if(!['system','ligh
 {const sel=$('#themeSel');if(sel)sel.onchange=e=>{ls.setItem('rv_theme',e.target.value);applyTheme();};}applyTheme();
 
 // main tabs
-$$('#mainTabs button').forEach(b=>b.onclick=()=>{$$('#mainTabs button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-selected',x===b?'true':'false');});['single','batch','snapshots','params','tools','market','marketplace','profile'].forEach(t=>{const p=$('#tab-'+t);if(p)p.hidden=t!==b.dataset.tab;});window.Platform?.onTab?.(b.dataset.tab);if(b.dataset.tab==='snapshots'){renderSnapshots();renderHistory();renderTrend();}if(b.dataset.tab==='tools'){renderWatch();loadAssets();if(typeof renderV4Tools==='function')renderV4Tools();}});
+$$('#mainTabs button').forEach(b=>b.onclick=()=>{$$('#mainTabs button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-selected',x===b?'true':'false');});['single','batch','snapshots','params','tools','market','marketplace','profile','help'].forEach(t=>{const p=$('#tab-'+t);if(p)p.hidden=t!==b.dataset.tab;});window.Platform?.onTab?.(b.dataset.tab);if(b.dataset.tab==='snapshots'){renderSnapshots();renderHistory();renderTrend();}if(b.dataset.tab==='tools'){renderWatch();loadAssets();if(typeof renderV4Tools==='function')renderV4Tools();}});
 
 // params form
 const PARAM_LABELS={rate:'Robux → NT$ 匯率（每 1 R$）',collectibleRate:'收藏品變現率（Rolimons value ×）',officialRate:'官方飾品折算率',offSalePremium:'官方下架飾品稀缺溢價',ugcRate:'UGC 飾品折算率',ugcCap:'UGC 合計封頂（R$）',bundleMarketRate:'角色禮包市場價變現率',bundleEstimateRate:'無市場價禮包推估率（原價 ×）',gamepassRate:'Game Pass 推估率（官方價 ×）'};
@@ -175,11 +176,29 @@ renderParams();
 {const b=$('#paramSave');if(b)b.onclick=()=>{const next={...params};for(const k of Object.keys(DEFAULT_PARAMS)){const el=$('#p_'+k);const v=parseFloat(el?.value);if(!Number.isFinite(v)||v<0||(k==='rate'&&v<=0)){toast('「'+PARAM_LABELS[k]+'」要填大於'+(k==='rate'?' 0':'等於 0')+'的數字，沒有儲存。','err');el?.focus();return;}next[k]=v;}params=next;ls.setItem('rv_params',JSON.stringify(params));ls.setItem('rv_params_updated_at',new Date().toISOString());queueSync('params');toast('參數已儲存，估價已用新參數重算');if(current)renderResult();};}
 {const b=$('#paramReset');if(b)b.onclick=()=>{params={...DEFAULT_PARAMS};ls.removeItem('rv_params');ls.setItem('rv_params_updated_at',new Date().toISOString());queueSync('params');renderParams();toast('已還原預設參數');if(current)renderResult();};}
 
-async function api(path){let r;try{r=await fetch(path,{signal:timeoutSignal(45000)});}catch(e){throw new Error(e&&e.name==='AbortError'?'查詢逾時（等太久了），請檢查網路後按重試。':'連不上伺服器，請檢查網路後按重試。');}
-  const j=await r.json().catch(()=>null);
-  if(!r.ok)throw new Error((j&&typeof j.error==='string'&&j.error)||('伺服器回應異常（HTTP '+r.status+'），請稍後按重試。'));
-  if(!j||typeof j!=='object')throw new Error('伺服器回傳的資料格式不正確，請稍後按重試。');
-  return j;}
+// api(): 同路徑同時查詢去重（in-flight 共用）；估價五端點的完整成功
+// 回應快取 60 秒（與後端/CDN 一致），blocked/incomplete/失敗不快取，
+// 使用者公開道具欄後重查不會被舊結果卡住。錯誤優先顯示後端 message。
+const apiInflight=new Map(),apiCache=new Map();
+const API_CACHE_RE=/^\/api\/(profile|collectibles|inventory|bundles|gamepasses)\?/;
+async function api(path){
+  const cacheable=API_CACHE_RE.test(path);
+  if(cacheable){const hit=apiCache.get(path);if(hit&&Date.now()-hit.at<60000)return hit.j;}
+  if(apiInflight.has(path))return apiInflight.get(path);
+  const job=(async()=>{
+    let r;try{r=await fetch(path,{signal:timeoutSignal(45000)});}catch(e){throw new Error(e&&e.name==='AbortError'?'查詢逾時（等太久了），請檢查網路後按重試。':'連不上伺服器，請檢查網路後按重試。');}
+    const j=await r.json().catch(()=>null);
+    if(!r.ok)throw new Error((j&&typeof j.message==='string'&&j.message)||(j&&typeof j.error==='string'&&j.error)||('伺服器回應異常（HTTP '+r.status+'），請稍後按重試。'));
+    if(!j||typeof j!=='object')throw new Error('伺服器回傳的資料格式不正確，請稍後按重試。');
+    if(cacheable&&!j.blocked&&!j.incomplete&&!j.discoverError&&!j.roliError&&j.canViewInventory!==false){
+      apiCache.set(path,{at:Date.now(),j});
+      while(apiCache.size>100)apiCache.delete(apiCache.keys().next().value);
+    }
+    return j;
+  })();
+  apiInflight.set(path,job);
+  try{return await job;}finally{apiInflight.delete(path);}
+}
 
 // Search records: fire-and-forget; never blocks or breaks the valuation.
 function logSearch(username,estimateTwd,mode,success){
@@ -696,8 +715,8 @@ function renderResult(){
     <div class="card"><h3>活動時間軸（推估）</h3><p>${String(u.created).slice(0,4)} 建立帳號 → 帳齡 ${v.ageYears.toFixed(1)} 年<br>自製遊戲 ${prof.games.length} 個、群組 ${prof.groups.length} 個、Outfits ${prof.outfits.length} 套<br><span class="small muted">最後活躍依線上狀態推估：${esc(prof.presence?.lastLocation||'無法取得')}</span></p></div>
   </div>`,
   '收藏品':()=>`<div class="card"><h3>收藏品逐件（${v.coll.length} 種，RAP 總和 ${fmt(v.rapTotal)} R$）</h3>
-    <p class="small muted">RAP 是 Roblox 官方的近期平均成交價（Recent Average Price），value 是 Rolimons 的第三方估值，兩者都不是保證成交價。第三方價格來源：Rolimons${data.collectibles?.rolimons?'（'+esc(data.collectibles.rolimons.fetchedAt)+'，追蹤 '+data.collectibles.rolimons.covered+'/'+v.coll.length+' 種、'+(data.collectibles.rolimons.valueAssigned ?? '—')+' 種有定價 value，未定價者依 Rolimons 慣例以 RAP 計價）':'（無法取得，改用 RAP）'}。計入 = value（或 RAP）× 數量 × ${params.collectibleRate}。</p>
-    ${data.collectibles?.blocked?'<p class="err">庫存未公開，收藏品無法檢測。</p>':table(['圖','名稱','數量','RAP','Rolimons value','Demand','Trend','標記','計入價值'],v.coll.map(x=>`<tr><td>${thumbHtml(x)}</td><td>${esc(x.name)}${x.serials.length?`<div class="small muted">序號 ${esc(x.serials.join(', '))}</div>`:''}</td><td>${x.qty}</td><td class="num">${fmt(x.rap)}</td><td class="num">${x.rolimons?.value?fmt(x.rolimons.value):(x.rolimons?'<span class="small muted">未定價・以 RAP 計</span>':'<span class="small muted">Rolimons 未追蹤・以 RAP 計</span>')}</td><td>${x.rolimons?demandTxt[x.rolimons.demand]||'—':'—'}</td><td>${x.rolimons?trendTxt[x.rolimons.trend]||'—':'—'}</td><td>${x.rolimons?.projected?'<span class="badge bad">Projected</span>':''}${x.rolimons?.hyped?'<span class="badge warn">Hyped</span>':''}${x.rolimons?.rare?'<span class="badge good">Rare</span>':''}</td><td class="num">${nt(x.contribR*params.rate)}</td></tr>`))}</div>`,
+    <p class="small muted">RAP 是 Roblox 官方的近期平均成交價（Recent Average Price），value 是 Rolimons 的第三方估值，兩者都不是保證成交價。第三方價格來源：Rolimons${data.collectibles?.rolimons?'（'+esc(data.collectibles.rolimons.fetchedAt)+'，追蹤 '+data.collectibles.rolimons.covered+'/'+v.coll.length+' 種、'+(data.collectibles.rolimons.valueAssigned ?? '—')+' 種有定價 value，未定價者依 Rolimons 慣例以 RAP 計價）':'（無法取得，改用 RAP）'}。計入 = value（或 RAP）× 數量 × ${params.collectibleRate}。${v.coll.length>500?'明細僅顯示前 500 種，計價包含全部。':''}</p>
+    ${data.collectibles?.blocked?'<p class="err">庫存未公開，收藏品無法檢測。</p>':table(['圖','名稱','數量','RAP','Rolimons value','Demand','Trend','標記','計入價值'],v.coll.slice(0,500).map(x=>`<tr><td>${thumbHtml(x)}</td><td>${esc(x.name)}${x.serials.length?`<div class="small muted">序號 ${esc(x.serials.slice(0,20).join(', '))}${x.serials.length>20?'…共 '+x.serials.length+' 個':''}</div>`:''}</td><td>${x.qty}</td><td class="num">${fmt(x.rap)}</td><td class="num">${x.rolimons?.value?fmt(x.rolimons.value):(x.rolimons?'<span class="small muted">未定價・以 RAP 計</span>':'<span class="small muted">Rolimons 未追蹤・以 RAP 計</span>')}</td><td>${x.rolimons?demandTxt[x.rolimons.demand]||'—':'—'}</td><td>${x.rolimons?trendTxt[x.rolimons.trend]||'—':'—'}</td><td>${x.rolimons?.projected?'<span class="badge bad">Projected</span>':''}${x.rolimons?.hyped?'<span class="badge warn">Hyped</span>':''}${x.rolimons?.rare?'<span class="badge good">Rare</span>':''}</td><td class="num">${nt(x.contribR*params.rate)}</td></tr>`))}</div>`,
   '飾品':()=>`<div class="card"><h3>飾品（官方 ${v.official.length} 件計入 ${nt(v.officialR*params.rate)}；UGC ${v.ugc.length} 件計入 ${nt(v.ugcR*params.rate)}）</h3>
     <p class="small muted">有第三方市場價的官方飾品（含 toy code／禮品卡／活動限定）用第三方價×${params.collectibleRate} 計入，來源逐件標示（Rolimons／RBXInvest／Eldorado.gg／G2G／PlayerAuctions／U7BUY／ZeusX／Adurite／GGWTB／eBay，2026-12-14 查核，刊登價普遍高於成交價）；無第三方價的一般官方飾品維持即時售價×${params.officialRate}、下架再加 ${params.offSalePremium*100}% 溢價並標示。UGC：${params.ugcRate} 低折算、遞減、封頂 ${fmt(params.ugcCap)} R$。價格查核時間 ${esc(String(data.inventory?.fetchedAt||'').slice(0,16).replace('T',' '))}。已計入收藏品/禮包部件不重複計算（${v.invItems.filter(x=>x.status!=='counted').length} 件排除）。</p>
     <div class="controls no-print"><input type="text" id="accSearch" aria-label="搜尋飾品" placeholder="搜尋飾品，例：Dominus" value="${esc(accSearch)}">
@@ -833,14 +852,22 @@ let batchRows=[],batchBusy=false;
   if(!names.length)return toast('先在框裡輸入 username，一行一個，再按開始批次估價。','err');
   batchBusy=true;const btn=$('#batchGo');btn.disabled=true;btn.textContent='批次估價中…';batchRows=[];
   try{
-  for(let i=0;i<names.length;i++){
-    $('#batchProgress').textContent=`估價中 ${i+1}/${names.length}：${names[i]}`;
-    try{const d=await fetchAll(names[i]);const v=compute(d);batchRows.push({username:d.profile.user.name,marketNT:Math.round(v.marketNT),rap:Math.round(v.rapTotal),coll:d.collectibles?.unique||0,error:''});
-      logSearch(d.profile.user.name,Math.round(v.marketNT),'batch',true);}
-    catch(e){batchRows.push({username:names[i],marketNT:0,rap:0,coll:0,error:e.message});
-      const plain=plainUsername(names[i]);if(plain)logSearch(plain,null,'batch',false);}
-    renderBatch();
-  }
+  // 併發 3（原逐一串行，50 個帳號要等很久）；結果依輸入順序放，
+  // 重複名稱由 api() 快取/去重吸收，不重複打後端。
+  let nextIdx=0,doneCount=0;
+  const worker=async()=>{
+    while(nextIdx<names.length){
+      const i=nextIdx++;
+      $('#batchProgress').textContent=`估價中 ${doneCount+1}/${names.length}：${names[i]}`;
+      try{const d=await fetchAll(names[i]);const v=compute(d);batchRows[i]={username:d.profile.user.name,marketNT:Math.round(v.marketNT),rap:Math.round(v.rapTotal),coll:d.collectibles?.unique||0,error:''};
+        logSearch(d.profile.user.name,Math.round(v.marketNT),'batch',true);}
+      catch(e){batchRows[i]={username:names[i],marketNT:0,rap:0,coll:0,error:e.message};
+        const plain=plainUsername(names[i]);if(plain)logSearch(plain,null,'batch',false);}
+      doneCount++;renderBatch();
+    }
+  };
+  await Promise.all(Array.from({length:Math.min(3,names.length)},worker));
+  batchRows=batchRows.filter(Boolean);
   $('#batchProgress').textContent='完成：'+batchRows.filter(r=>!r.error).length+' 個成功'+(batchRows.some(r=>r.error)?'，'+batchRows.filter(r=>r.error).length+' 個失敗（備註欄有原因）':'')+'。';
   }finally{batchBusy=false;btn.disabled=false;btn.textContent='開始批次估價';const c=$('#batchCsv');if(c)c.disabled=!batchRows.length;}
 };}

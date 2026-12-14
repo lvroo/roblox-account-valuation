@@ -1,12 +1,12 @@
 'use strict';
-/* v5.0 PWA service worker: app-shell cache only.
+/* v5.2 PWA service worker: app-shell cache only.
    策略：
    - 頁面導航、JS、CSS、manifest：network-first（有網路一定拿最新版，
      避免新 HTML 配舊 JS 的版本錯位），離線才用快取。
    - 圖片與 game-assets.json：stale-while-revalidate（先給快取、背景更新）。
    - /api/：永遠走網路、永不快取（不存個人資料），離線回 JSON 錯誤。
    每次改版請同步 bump CACHE 版本，舊快取會在 activate 時清除。 */
-const CACHE = 'rv-shell-v50';
+const CACHE = 'rv-shell-v52';
 const SHELL = ['/', '/index.html', '/app.js', '/platform.js', '/platform.css',
   '/extreme.css', '/extreme.js', '/404.html', '/manifest.webmanifest',
   '/icon.svg', '/game-assets.json'];

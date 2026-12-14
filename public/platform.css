@@ -832,3 +832,29 @@ body:has(#tab-marketplace:not([hidden])) .filterbar{top:8px}
   .notifdrop{width:min(380px,calc(100vw - 24px))}
 }
 @media(min-width:1600px){.wrap{max-width:1320px}}
+
+/* v5.2 交易進度步驟條 / 刊登訂閱 / 行情日報（護眼：只用既有色票變數） */
+.flowrow{border:1px solid var(--border);border-radius:14px;padding:14px 16px;background:var(--surface2);margin:12px 0}
+.flowhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.flowsteps{display:flex;list-style:none;margin:14px 0 4px;padding:0}
+.flowstep{flex:1 1 0;min-width:0;text-align:center;position:relative;padding:0 2px}
+.flowstep::before{content:"";position:absolute;top:13px;left:-50%;width:100%;height:2px;background:var(--border2)}
+.flowstep:first-child::before{display:none}
+.flowstep.done::before{background:var(--good)}
+.flowdot{display:flex;align-items:center;justify-content:center;width:26px;height:26px;margin:0 auto;border-radius:50%;border:2px solid var(--border2);background:var(--surface);color:var(--muted);font-size:14px;font-weight:800;position:relative;z-index:1}
+.flowstep.done .flowdot{border-color:var(--good);background:var(--good);color:#fff}
+html[data-theme=dark] .flowstep.done .flowdot{color:#0a1622}
+.flowstep.current .flowdot{border-color:var(--accent);color:var(--accent)}
+.flowstep.ended .flowdot{border-color:var(--bad);color:var(--bad)}
+.flowstep.unknown .flowdot{border-style:dashed}
+.flowlabel{display:block;margin-top:6px;font-size:13.5px;font-weight:700;color:var(--text);line-height:1.4}
+.flowstep.todo .flowlabel,.flowstep.unknown .flowlabel{color:var(--muted);font-weight:600}
+.flowstep .small{display:block;line-height:1.4}
+.subrow{flex-wrap:wrap;gap:10px}
+input[type=date]{min-height:46px;padding:10px 14px;border:1px solid var(--border2);border-radius:12px;background:var(--surface);color:var(--text);font:inherit}
+@media(max-width:480px){
+ .flowlabel{font-size:12.5px}
+ .flowrow{padding:12px}
+ .subrow .controls{width:100%}
+ .subrow .controls .btn{flex:1 1 auto}
+}

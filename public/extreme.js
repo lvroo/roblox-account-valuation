@@ -22,7 +22,7 @@ const debounce=(fn,ms)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>f
 const clampN=(v,a,b)=>Math.max(a,Math.min(b,v));
 const hashStr=s=>{let h=0;const str=String(s||'');for(let i=0;i<str.length;i++)h=((h<<5)-h+str.charCodeAt(i))|0;return 'h'+(h>>>0).toString(36);};
 function run(name,fn){try{fn();}catch(e){try{console.warn('[extreme]',name,e);}catch(_){}}}
-const TABS=['single','batch','snapshots','params','tools','market','marketplace','profile'];
+const TABS=['single','batch','snapshots','params','tools','market','marketplace','profile','help'];
 function currentTab(){const b=q('#mainTabs button.on');return b?b.dataset.tab:'single';}
 function gotoTab(name){if(!TABS.includes(name))return;const b=q('#mainTabs button[data-tab="'+name+'"]');
   if(b&&!b.classList.contains('on'))b.click();}
@@ -105,7 +105,7 @@ function buildSettings(){
       '<input type="checkbox" data-ext-set="vibrate" aria-label="震動回饋"></div>'+
     '<div class="setrow"><div><b>通知紅點</b><p>打開時，右上角鈴鐺會顯示未讀通知的數字。關掉只是不顯示數字，通知本身還在，點鈴鐺一樣看得到。</p></div>'+
       '<input type="checkbox" data-ext-set="notif" aria-label="通知紅點"></div>'+
-    '<p class="small muted" style="margin-top:14px">電腦鍵盤快捷鍵（打字時不會觸發）：按 / 直接跳到搜尋框、按 1–8 切換分頁、按 ? 看說明、按 Esc 關閉彈窗。</p>';
+    '<p class="small muted" style="margin-top:14px">電腦鍵盤快捷鍵（打字時不會觸發）：按 / 直接跳到搜尋框、按 1–9 切換分頁、按 ? 看說明、按 Esc 關閉彈窗。</p>';
   document.body.appendChild(panel);
   const setSettingsOpen=open=>{
     if(open){panel.hidden=false;void panel.offsetWidth;panel.classList.add('open');}
@@ -296,9 +296,9 @@ document.addEventListener('keydown',e=>{
     if(e.key==='/'){e.preventDefault();gotoTab('single');
       const u=q('#username');if(u){u.focus();u.select&&u.select();}}
     else if(e.key==='?'){e.preventDefault();
-      askX({title:'鍵盤快捷鍵',desc:'／：聚焦搜尋框\n1–8：切換分頁（單一估價／批次／快照／參數／更多工具／行情／市集／個人頁）\n？：顯示這份說明\nEsc：關閉彈窗、選單與圖片檢視器\n圖片檢視器中：← → 切換圖片、滾輪縮放、雙擊放大',
+      askX({title:'鍵盤快捷鍵',desc:'／：聚焦搜尋框\n1–9：切換分頁（單一估價／批次／快照／參數／更多工具／行情／市集／個人頁／幫助中心）\n？：顯示這份說明\nEsc：關閉彈窗、選單與圖片檢視器\n圖片檢視器中：← → 切換圖片、滾輪縮放、雙擊放大',
         confirmText:'知道了',cancelText:'關閉'});}
-    else if(/^[1-8]$/.test(e.key)){gotoTab(TABS[Number(e.key)-1]);vib(8);}
+    else if(/^[1-9]$/.test(e.key)){gotoTab(TABS[Number(e.key)-1]);vib(8);}
   });
 });
 
@@ -432,7 +432,8 @@ async function loadActivity(){
   const box=q('[data-ext-activity]');if(!box)return;
   try{
     const res=await fetch('/api/admin-records?action=listings&sort=new',
-      {headers:{Accept:'application/json'},credentials:'same-origin'});
+      {headers:{Accept:'application/json'},credentials:'same-origin',
+       signal:typeof AbortSignal!=='undefined'&&AbortSignal.timeout?AbortSignal.timeout(20000):undefined});
     if(!res.ok)throw new Error('HTTP '+res.status);
     const j=await res.json();
     const items=((j.listings||j.data?.listings||[])||[]).filter(l=>l&&typeof l==='object').slice(0,6);
@@ -1879,6 +1880,290 @@ document.addEventListener('submit',e=>{
   });
 },true);
 
+/* ---------- 幫助中心（v5.2）：搜尋＋分類＋教學整合 ----------
+   內容依網站實際功能寫；不寫後台操作、不編造金額／時效。
+   入口：主分頁「幫助中心」、頁尾按鈕、空狀態／錯誤框的下一步連結。 */
+const HELP_CATS=[
+  ['all','全部'],['valuation','估價'],['marketplace','市集'],
+  ['messages','私訊・出價'],['points','點數'],['verify','驗證帳號'],['safety','安全防詐']];
+const HELP_CAT_LABEL=Object.fromEntries(HELP_CATS);
+const HELP_FAQ=[
+ /* ---- 估價 ---- */
+ {cat:'valuation',q:'怎麼估價？要輸入什麼？',kw:'username 名字 開始估價 profile 連結',
+  a:['在首頁輸入 Roblox 的 username（登入用的英文名字，不是顯示名稱），也可以直接貼上 profile 連結，按「開始估價」就會逐項檢測收藏品、飾品、角色禮包、Game Pass 等公開資料。','估價不用密碼，本站只讀公開資料。輸入前先確認道具欄已公開（見下一題），不然很多物品查不到、價格會偏低。'],
+  act:['去估價','single']},
+ {cat:'valuation',q:'估價比我想的低很多，是不是壞了？',kw:'低估 不準 道具欄公開 everyone 隱私',
+  a:['最常見的原因是道具欄沒公開：本站查不到收藏品、飾品、角色禮包和 Game Pass，算出來的就不是完整價格。','照首頁教學把 Inventory visibility（道具欄可見範圍）改成 Everyone（所有人）——選 Friends 等其他選項不夠，本站不是你的好友。改完等約 1 分鐘再重新估價；估完可以改回私人，不影響帳號安全。'],
+  act:['看公開道具欄教學','inventory']},
+ {cat:'valuation',q:'合理價、快速成交價、刊登價差在哪？',kw:'合理市場價 保守 樂觀 快速成交 刊登參考 價格怎麼看',
+  a:['合理市場價：慢慢賣、等對的買家時的參考價。快速成交價：想快點賣掉、降價求售的參考，會比較低。刊登參考價：刊登出售時標的價格，留一點議價空間，通常比較高。','三個都是參考，不是保證成交價；實際能賣多少看買家願不願意出。結果頁也會標示每個價格適合的情境。'],
+  act:['去估價看結果說明','single']},
+ {cat:'valuation',q:'為什麼有些物品寫「推估」或查不到價格？',kw:'推估 來源 rolitons rap 第三方 刊登價 查不到',
+  a:['本站優先用即時官方價與第三方市場價（例如 Rolimons），明細會逐件標來源。查不到可靠價格的物品會誠實標示「推估」或無第三方價，用保守方式計入，不會編一個看起來很準的數字。','第三方價格多半是刊登價（賣家開的價），通常比實際成交價高，所以估價本來就會留折扣。'],
+  act:['去估價看明細來源','single']},
+ {cat:'valuation',q:'Robux 餘額、信箱、遊戲內物品查不到，怎麼補？',kw:'補填 robux 信箱 遊戲內資產 blox fruits mm2 adopt me',
+  a:['這些不是公開資料，本站查不到，所以結果頁有「補填」區：填入 Robux 餘額、信箱狀態等會即時重算。','Blox Fruits 果實、MM2 刀具、Adopt Me 寵物這類遊戲內資產，到「更多工具 → 遊戲內資產估價器」勾選持有物品，可一鍵加進目前估價。補填內容只代表你自己填的數字，交易前買家還是會要求核對。'],
+  act:['去更多工具補資產','tools']},
+ {cat:'valuation',q:'查無帳號、逾時或一直失敗怎麼辦？',kw:'查無 找不到 逾時 錯誤 失敗 重試 網路',
+  a:['先確認 username 拼字正確，而且是登入用的英文名字、不是顯示名稱；也可以貼 profile 連結讓本站自己解析。','如果是逾時或連不上，通常是網路或 Roblox 那邊忙碌，等一下按「重試」。一直失敗的話，換個時間再查，或到「個人頁 → 設定 → 客服工單」回報，並寫下你查的 username 和看到的錯誤訊息。'],
+  act:['回首頁重新估價','single']},
+ {cat:'valuation',q:'批次估價、快照、估價參數是什麼？',kw:'批次 快照 參數 折扣 匯率 趨勢',
+  a:['批次估價：一行一個 username，一次估很多帳號，估完可匯出 CSV 表格檔。快照：把某次估價存下來，之後比較價格漲跌；驗證帳號後會同步到雲端。','估價參數是進階設定（例如收藏品打幾折計入），不確定就不要改，用預設值最穩；改過想還原按「恢復預設」即可。'],
+  act:['看快照紀錄','snapshots']},
+ /* ---- 市集 ---- */
+ {cat:'marketplace',q:'市集怎麼逛？怎麼找便宜又可靠的刊登？',kw:'市集 搜尋 篩選 收藏 比較 信譽 本站估價',
+  a:['在「市集 → 刊登」用關鍵字、價格區間和進階篩選（帳齡、Headless／Korblox、低於估價比例等）縮小範圍。先看售價和「本站估價」差多少：本站估價是系統即時算的，賣家改不了。','點「查看詳情」核對資產與賣家信譽（成交回報評分，筆數越多越可信）；按愛心收藏、加入比較並排看。價格異常便宜又催你付款的，要特別小心（見安全防詐）。'],
+  act:['去逛市集','marketplace:listings']},
+ {cat:'marketplace',q:'怎麼刊登賣我的帳號？',kw:'刊登 發布 賣帳號 定價 預覽 草稿 聯絡方式',
+  a:['先驗證你的 Roblox 帳號（只能刊登自己已驗證的帳號，帳號欄會自動帶入並鎖定，避免冒名）。然後到「市集 → 發布」：填標題和售價（下方有本站估價與建議售價區間可參考）→ 填聯絡方式 → 看預覽確認買家看到的樣子 → 按「發布刊登」。','表單會自動存草稿在本機，寫到一半離開回來還在。聯絡方式填 Discord 名稱或站內私訊就好，不要填密碼；說明欄寫清楚資產、信箱能不能換綁、交易方式，買家比較敢出價。'],
+  act:['去發布刊登','marketplace:post']},
+ {cat:'marketplace',q:'本站估價可以自己改嗎？售價可以自己定嗎？',kw:'本站估價 手填 改價 售價 建議售價',
+  a:['本站估價不能改：它是系統依公開資料即時計算的，賣家手填的數字不會被採用，這樣買家才信得過。','售價可以自己定。發布時會顯示建議售價區間（快速成交／合理刊登／樂觀），點金額就能帶入；定太高沒人問、定太低自己吃虧，可以參考區間再決定。'],
+  act:['去發布刊登看建議價','marketplace:post']},
+ {cat:'marketplace',q:'需求牆、討論區是什麼？',kw:'需求牆 買家需求 討論區 發文 求助',
+  a:['需求牆是買家發布「想買什麼、預算多少」的地方；你是賣家的話可以去看看有沒有人找你的帳號類型。發布需求在「市集 → 發布」右邊表單。','討論區可以問估價、交易經驗和求助，分一般／交易／求助／曬帳號。不要在討論區貼密碼或個人資料；看到詐騙刊登請用檢舉，不要在留言吵。'],
+  act:['去需求牆看看','marketplace:wants']},
+ {cat:'marketplace',q:'刊登後怎麼管理？可以刪除、續刊、置頂嗎？',kw:'我的刊登 刪除 續刊 置頂 批次 pin',
+  a:['到「個人頁 → 我的刊登」管理：可以續刊、置頂推廣（用點數）、刪除，也可以勾選多筆批次操作。刪除後買家就看不到，無法復原，按下去前會再確認一次。','如果你有設定交易 PIN，刪除等重要操作會要求輸入 PIN（4–8 位數字），請記好；忘記 PIN 會無法刪除刊登，需要聯絡站方處理。'],
+  act:['去我的刊登','profile:mine']},
+ {cat:'marketplace',q:'成交後要做什麼？',kw:'成交回報 評分 賣家信譽 星',
+  a:['到「市集 → 發布」下方的「成交回報＋給賣家評分」：填對方 username、成交價、給幾顆星和一句評語送出。','回報會累積成賣家信譽，幫助下一個買家判斷；也請只回報真的有成交的交易，不要灌水或報復性低分。'],
+  act:['去成交回報','marketplace:post']},
+ /* ---- 私訊・出價 ---- */
+ {cat:'messages',q:'怎麼私訊賣家？',kw:'私訊 聊天 聯絡賣家 訊息',
+  a:['在刊登卡點「私訊賣家」就能開始聊天（需要先驗證帳號）。對話集中在「市集 → 私訊・出價」，左邊選對話、右邊聊天，手機上點對話會全屏顯示。','有快捷訊息可用（還在嗎／可以議價嗎等）。不要在私訊裡給密碼，也不要還沒核對就先匯款。'],
+  act:['去私訊・出價','marketplace:inbox']},
+ {cat:'messages',q:'出價和競標差在哪？出價等於付款嗎？',kw:'出價 競標 拍賣 接受 拒絕 還價 offer bid',
+  a:['一般刊登是「出價」：你出一個金額，賣家在「收到的出價」裡接受、拒絕或還價。拍賣刊登是「競標出價」：截止前出價競爭，刊登卡會顯示目前最高出價與截止時間。','出價不是付款，本站不經手金錢。賣家接受後，雙方再自己約交易方式；付款前一樣要核對信箱可換綁與道具欄資產。'],
+  act:['去看我的出價','marketplace:inbox']},
+ {cat:'messages',q:'訊息送不出去或看不到新訊息怎麼辦？',kw:'訊息失敗 重試 未讀 通知 紅點',
+  a:['送出失敗的訊息會留在對話裡並標示失敗，按「重試」再送一次就好，不用重打。','新訊息會出現在對話列表並有未讀數字，頁首鈴鐺也會顯示通知；如果一直沒更新，檢查網路後重新整理，或確認你登入（驗證）的是同一個帳號。'],
+  act:['去私訊・出價','marketplace:inbox']},
+ {cat:'messages',q:'交易進度怎麼看？下一步要做什麼？',kw:'交易進度 步驟 確認 成交回報 評價 下一步',
+  a:['到「市集 → 私訊・出價」上方的「交易進度」卡，每筆交易會顯示四步：出價 → 賣家確認 → 成交回報 → 評價，並用白話告訴你下一步。','賣家接受出價後，雙方自己約交易（本站不經手付款）；完成後按「去回報成交」會自動帶好對方帳號與金額。站外直接成交的，前兩步會誠實標示「站外進行」。'],
+  act:['去看交易進度','marketplace:inbox']},
+ {cat:'marketplace',q:'怎麼訂閱新刊登通知？',kw:'訂閱 通知 新刊登 關鍵字 價格上限 Headless Korblox',
+  a:['到「市集 → 刊登」上方的「新刊登通知訂閱」：填關鍵字、價格上限、最低本站估價，或勾選 Headless／Korblox／拍賣／一般出售標籤，至少填一個條件按「新增訂閱」。','之後有符合的新刊登，站內通知會提醒你（不會通知你自己的刊登）。訂閱可以隨時暫停、恢復或刪除，每人最多 20 個。'],
+  act:['去設定訂閱','marketplace:listings']},
+ {cat:'valuation',q:'行情日報是什麼？數字準嗎？',kw:'行情日報 日報 每日 市場 摘要 熱門搜尋',
+  a:['「行情中心 → 行情日報」依站內紀錄整理當天新刊登、成交回報、出價、估價搜尋與價格快照，可以切換日期看。','數字只計站內紀錄：刊登價是開價不是成交價，成交只有使用者主動回報的才算，樣本少時波動大。沒有資料的欄位顯示「—」，不會用推估數字填。'],
+  act:['去看行情日報','market']},
+ /* ---- 點數 ---- */
+ {cat:'points',q:'點數怎麼來？可以做什麼？',kw:'點數 簽到 任務 邀請碼 置頂',
+  a:['點數在「個人頁 → 總覽」：每日簽到、完成每日任務（例如今日估價、分享、發布刊登）、邀請朋友兌換邀請碼都可以拿，畫面會顯示每次加多少。','點數可用於置頂刊登等推廣功能。點數是站內功能用的，不是錢、不能提領，也不要跟別人買賣點數。'],
+  act:['去個人頁領點數','profile:overview']},
+ {cat:'points',q:'簽到或任務沒給點數怎麼辦？',kw:'簽到失敗 任務沒完成 領取 點數不足',
+  a:['先確認今天還沒簽到過（按鈕會顯示「今日已簽到」），任務要先真的完成（例如完成一次估價）再按「領取」。','如果按了沒反應或顯示錯誤，檢查網路後重新整理再試；一直失敗就到「個人頁 → 設定 → 客服工單」回報，寫下日期和哪個任務。置頂時顯示點數不足，就先簽到／做任務補點數，或改用一般刊登。'],
+  act:['去個人頁看點數','profile:overview']},
+ {cat:'points',q:'邀請碼怎麼用？',kw:'邀請碼 兌換 複製 朋友',
+  a:['在「個人頁 → 總覽」的點數區可以看到「我的邀請碼」，複製給朋友；朋友在同一區輸入你的邀請碼按「兌換邀請碼」。','兌換失敗通常是打錯字或已經用過，核對後再試；不要把邀請碼當密碼用，它不能登入你的帳號。'],
+  act:['去個人頁看邀請碼','profile:overview']},
+ /* ---- 驗證帳號 ---- */
+ {cat:'verify',q:'為什麼要驗證帳號？不驗證可以用嗎？',kw:'驗證 好處 同步 雲端 刊登 私訊',
+  a:['估價、逛市集不用驗證。驗證後才能刊登、私訊、出價、收藏同步，並把快照、參數、追蹤清單同步到雲端，換裝置也看得到。','驗證不用密碼、不用授權任何權限：把本站給的驗證碼存成你 Roblox 帳號的一個 outfit 名稱，本站讀到就完成。'],
+  act:['驗證我的帳號','verify']},
+ {cat:'verify',q:'驗證步驟是什麼？outfit 存好可以刪嗎？',kw:'outfit 驗證碼 vc 步驟 電腦 手機 刪除',
+  a:['按頁首「驗證我的帳號」→ 輸入 username 取得驗證碼 → 到 Roblox 的 Avatar → Outfits 建立新造型，名稱整組貼上驗證碼（包含 VC-，不要加其他字或空格）→ 儲存。本站每 5 秒自動偵測，不用按按鈕。','不用換衣服，現在的造型直接存就好；驗證成功後這個 outfit 可以刪掉，不影響帳號和物品。驗證碼 10 分鐘有效，過期就重新取得一組。'],
+  act:['開始驗證','verify']},
+ {cat:'verify',q:'驗證一直偵測不到怎麼辦？',kw:'偵測不到 驗證失敗 過期 名稱被擋',
+  a:['依序確認：①outfit 名稱整組正確，包含 VC- 和後面 8 個字，沒有空格；②存 outfit 的帳號和本站輸入的 username 是同一個；③等約 30 秒讓 Roblox 更新。','名稱被擋或造型數量已滿：先刪一個舊 outfit 再存。還是不行就按「換一個帳號」重新取得新驗證碼再存一次；持續失敗可到 Discord 或客服工單回報（不要提供密碼）。'],
+  act:['重新驗證','verify']},
+ {cat:'verify',q:'登出後資料會不見嗎？換裝置怎麼辦？',kw:'登出 換手機 同步 本機 快照不見',
+  a:['登出後快照與參數改存這台裝置的瀏覽器；雲端資料還在，之後在任何裝置驗證同一個 Roblox 帳號就能同步回來。','沒驗證時資料只存在本機，清除瀏覽器資料或換裝置就會不見；重要的快照建議驗證後同步。'],
+  act:['去個人頁','profile:overview']},
+ /* ---- 安全防詐 ---- */
+ {cat:'safety',q:'交易前要核對什麼？防詐清單',kw:'防詐 詐騙 先匯款 信箱換綁 核對資產 條款',
+  a:['不要先匯款給陌生人；確認信箱可以換綁；要求賣家公開道具欄，核對宣稱的資產真的在；價格異常便宜要提高警覺；保留對話與交易紀錄。','本站只是資訊媒合，不經手金錢、無法驗證所有權，也不能保證交易安全。另外提醒：帳號買賣違反 Roblox 條款，帳號可能被找回或封禁，交易前請自行評估風險。'],
+  act:['用交易安全檢查','tools']},
+ {cat:'safety',q:'看到疑似詐騙或冒名刊登怎麼辦？',kw:'檢舉 冒名 假刊登 黑名單 回報',
+  a:['在刊登卡或對話裡按「檢舉」，選原因（疑似詐騙／假刊登・冒名／價格異常／不當內容／其他）並補充說明送出，站方會審核處理。','檢舉前先截圖保留證據，不要先付款再檢舉；也不要在討論區公開對方個資。你的檢舉進度可在「個人頁 → 我的刊登」下方看到。'],
+  act:['去市集找刊登檢舉','marketplace:listings']},
+ {cat:'safety',q:'有人要我給密碼或驗證碼，正常嗎？',kw:'密碼 驗證碼 盜號 不要給',
+  a:['不正常。本站永遠不會跟你要密碼，驗證帳號只用 outfit 名稱驗證碼；任何人（包括自稱站方或賣家）要你的密碼、登入驗證碼，都不要給。','如果已經給了，立刻到 Roblox 改密碼並登出所有裝置，再檢查信箱綁定有沒有被改。'],
+  act:['看驗證帳號說明','verify']},
+ {cat:'safety',q:'交易 PIN 是什麼？忘記怎麼辦？',kw:'pin 交易密碼 刪除 忘記',
+  a:['交易 PIN 是你在「個人頁 → 設定」自己設的 4–8 位數字，刪除刊登等重要操作前要輸入，算是第二道確認，避免別人拿到你的裝置亂刪。','請記好 PIN；忘記會無法刪除刊登，需要到客服工單或 Discord 聯絡站方處理，站方不會跟你要 Roblox 密碼。'],
+  act:['去設定 PIN','profile:settings']},
+ {cat:'safety',q:'聯絡不到賣家或交易糾紛，站方能幫什麼？',kw:'糾紛 聯絡不到 工單 客服 discord',
+  a:['先用站內私訊和刊登留的聯絡方式聯絡對方，並保留對話截圖。本站不經手金錢，無法退款或強制對方履約，但可以檢舉刊登、送客服工單請站方審核帳號與刊登。','送工單：驗證帳號後到「個人頁 → 設定 → 客服工單」，寫清楚對方 username、刊登、發生什麼事；也可以到 Discord 伺服器詢問。'],
+  act:['去送客服工單','profile:settings']},
+];
+const HELP_GUIDES=[
+ {t:'教學 1：公開道具欄（估價前必做）',go:'inventory',btn:'看完整教學',
+  steps:['電腦：roblox.com → 齒輪 Settings → Privacy & content restrictions → Trading & inventory → Inventory visibility 選 Everyone。',
+         '手機 App：左上角三條線選單 → Settings → Privacy & content restrictions → Trading & inventory → Inventory visibility 選 Everyone。',
+         '一定要選 Everyone，其他選項本站查不到；改完等約 1 分鐘再估價，估完可改回私人。']},
+ {t:'教學 2：驗證帳號（不用密碼）',go:'verify',btn:'開始驗證',
+  steps:['按頁首「驗證我的帳號」，輸入 username 取得驗證碼（VC- 開頭）。',
+         '到 Roblox Avatar → Outfits 建立新造型，名稱整組貼上驗證碼並儲存。',
+         '本站自動偵測完成；成功後 outfit 可刪掉。驗證後可刊登、私訊、同步雲端。']},
+ {t:'教學 3：刊登賣帳號',go:'marketplace:post',btn:'去發布刊登',
+  steps:['先驗證帳號（只能刊登自己的帳號），道具欄公開讓本站估價算得準。',
+         '市集 → 發布：填標題、售價（參考本站估價建議區間）、聯絡方式（不要填密碼）。',
+         '看預覽確認後按「發布刊登」；之後在個人頁 → 我的刊登管理、續刊或置頂。']},
+];
+let helpCat='all',helpQuery='';
+function helpTokens(){return helpQuery.trim().toLowerCase().split(/\s+/).filter(Boolean);}
+function helpHighlight(text,tokens){
+  const raw=String(text||'');if(!tokens.length)return escX(raw);
+  const lower=raw.toLowerCase();let out='',i=0;
+  while(i<raw.length){
+    let best=-1,bestTok='';
+    for(const tok of tokens){const j=lower.indexOf(tok,i);
+      if(j>=0&&(best<0||j<best)){best=j;bestTok=tok;}}
+    if(best<0){out+=escX(raw.slice(i));break;}
+    out+=escX(raw.slice(i,best))+'<mark>'+escX(raw.slice(best,best+bestTok.length))+'</mark>';
+    i=best+bestTok.length;
+  }
+  return out;
+}
+function helpMatches(item,tokens){
+  if(helpCat!=='all'&&item.cat!==helpCat)return false;
+  if(!tokens.length)return true;
+  const hay=(HELP_CAT_LABEL[item.cat]+' '+item.q+' '+item.a.join(' ')+' '+(item.kw||'')).toLowerCase();
+  return tokens.every(tok=>hay.includes(tok));
+}
+function helpFaqHtml(){
+  const tokens=helpTokens();
+  const shown=HELP_FAQ.filter(x=>helpMatches(x,tokens));
+  if(!shown.length)return '<div class="emptybox"><b>找不到符合的問題</b>'+
+    '<p>換個關鍵字試試，例如「道具欄」「出價」「點數」；或先清除搜尋看全部。還是找不到的話，可以送客服工單或到 Discord 詢問。</p>'+
+    '<div class="controls" style="justify-content:center">'+
+    '<button class="btn ghost small" type="button" data-help-clear>清除搜尋看全部</button>'+
+    '<button class="btn small" type="button" data-help-go="profile:settings">去送客服工單</button>'+
+    '<button class="btn ghost small" type="button" data-help-go="discord">加入 Discord 詢問</button></div></div>';
+  let lastCat='';
+  return shown.map(item=>{
+    const head=item.cat!==lastCat?'<h3 class="help-cathead">'+escX(HELP_CAT_LABEL[item.cat])+'</h3>':'';
+    lastCat=item.cat;
+    return head+'<details class="help-faq"'+(tokens.length?' open':'')+'>'+
+      '<summary><span class="help-q">'+helpHighlight(item.q,tokens)+'</span>'+
+      '<span class="badge">'+escX(HELP_CAT_LABEL[item.cat])+'</span></summary>'+
+      '<div class="help-a">'+item.a.map(p=>'<p>'+helpHighlight(p,tokens)+'</p>').join('')+
+      (item.act?'<div class="controls"><button class="btn ghost small" type="button" data-help-go="'+escX(item.act[1])+'">'+escX(item.act[0])+' →</button></div>':'')+
+      '</div></details>';
+  }).join('');
+}
+function buildHelp(){
+  const root=q('#helpRoot');if(!root||root.dataset.helpBuilt)return;
+  root.dataset.helpBuilt='1';
+  root.innerHTML=
+   '<div class="card pagehead"><h2>幫助中心</h2>'+
+   '<p class="pagelead">估價、市集、私訊出價、點數、驗證帳號與防詐的常見問題，都用白話寫。先搜尋關鍵字，找不到再送工單或到 Discord 問。</p>'+
+   '<div class="help-search"><label class="f" for="helpSearch">搜尋常見問題</label>'+
+   '<div class="searchrow help-searchrow"><span class="sicon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></span>'+
+   '<input type="search" id="helpSearch" placeholder="例：道具欄、出價、點數、驗證碼" autocomplete="off" aria-describedby="helpCount">'+
+   '<button class="btn ghost small" type="button" data-help-clear hidden>清除</button></div>'+
+   '<p class="small muted" id="helpCount" aria-live="polite"></p></div>'+
+   '<div class="help-chips" role="group" aria-label="問題分類">'+
+   HELP_CATS.map(([id,label])=>'<button type="button" class="help-chip'+(id===helpCat?' on':'')+'" data-help-cat="'+id+'" aria-pressed="'+(id===helpCat)+'">'+escX(label)+'</button>').join('')+
+   '</div></div>'+
+   '<div class="grid g3 help-guides">'+HELP_GUIDES.map(g=>
+     '<div class="card help-guide"><h3>'+escX(g.t)+'</h3><ol>'+
+     g.steps.map(s=>'<li>'+escX(s)+'</li>').join('')+'</ol>'+
+     '<div class="controls"><button class="btn small" type="button" data-help-go="'+escX(g.go)+'">'+escX(g.btn)+' →</button></div></div>').join('')+
+   '</div>'+
+   '<div class="card"><h2 class="help-faqtitle">常見問題</h2><div id="helpFaqList"></div></div>'+
+   '<div class="card help-contact"><h2>還是找不到答案？</h2>'+
+   '<p class="muted">需要站方處理（帳號、刊登、檢舉、網站問題）請送客服工單，寫清楚 username 和發生什麼事；一般使用問題也可以到 Discord 伺服器問。不要在工單或 Discord 提供密碼。</p>'+
+   '<div class="controls">'+
+   '<button class="btn" type="button" data-help-go="profile:settings">去送客服工單</button>'+
+   '<button class="btn ghost" type="button" data-help-go="discord">加入 Discord 伺服器</button>'+
+   '<button class="btn ghost" type="button" data-help-go="marketplace:discuss">去討論區求助</button>'+
+   '</div><p class="small muted">送工單需要先驗證帳號；還沒驗證的話，按上面按鈕會先帶你去驗證。</p></div>';
+  const renderList=()=>{
+    const list=q('#helpFaqList',root);if(list)list.innerHTML=helpFaqHtml();
+    const tokens=helpTokens();
+    const n=HELP_FAQ.filter(x=>helpMatches(x,tokens)).length;
+    const count=q('#helpCount',root);
+    if(count)count.textContent=(helpQuery.trim()||helpCat!=='all')
+      ?'找到 '+n+' 個符合的問題'+(helpCat!=='all'?'（分類：'+HELP_CAT_LABEL[helpCat]+'）':'')
+      :'共 '+HELP_FAQ.length+' 個常見問題，點問題展開答案。';
+    const clear=q('[data-help-clear]',root);
+    if(clear)clear.hidden=!(helpQuery.trim()||helpCat!=='all');
+    qa('[data-help-cat]',root).forEach(b=>{
+      const on=b.dataset.helpCat===helpCat;
+      b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});
+  };
+  root.addEventListener('input',e=>{
+    if(e.target.id==='helpSearch'){helpQuery=e.target.value;renderList();}
+  });
+  root.addEventListener('click',e=>{
+    const chip=e.target.closest('[data-help-cat]');
+    if(chip){helpCat=chip.dataset.helpCat;renderList();vib(6);return;}
+    if(e.target.closest('[data-help-clear]')){
+      helpCat='all';helpQuery='';
+      const s=q('#helpSearch',root);if(s){s.value='';s.focus();}
+      renderList();return;}
+    const go=e.target.closest('[data-help-go]');
+    if(go)helpGo(go.dataset.helpGo);
+  });
+  renderList();
+}
+function helpGo(dest){
+  vib(8);
+  if(dest==='discord'){
+    const b=q('#discordBtn');
+    if(b&&b.getAttribute('href')&&b.getAttribute('href')!=='#')b.click();
+    else toastX('Discord 入口在頁尾；如果還沒開放，請先用客服工單聯絡站方。','err');
+    return;
+  }
+  if(dest==='verify'){
+    let verified=false;try{verified=!!authUser;}catch(e){}
+    if(verified){toastX('你已經驗證帳號了，可以刊登、私訊和同步雲端。');gotoTab('profile');return;}
+    const b=q('#loginBtn')||q('[data-verify]');
+    if(b){b.click();return;}
+    toastX('驗證功能設定中，請稍後再試；估價功能不受影響。','err');return;
+  }
+  if(dest==='inventory'){
+    gotoTab('single');
+    setTimeout(()=>{const g=q('#inventoryGuide');
+      if(g){g.scrollIntoView({behavior:prefs.motion==='reduce'?'auto':'smooth',block:'start'});
+        g.classList.add('help-flash');setTimeout(()=>g.classList.remove('help-flash'),1600);}},60);
+    return;
+  }
+  const [tab,sub]=String(dest).split(':');
+  gotoTab(tab);
+  if(tab==='single')setTimeout(()=>q('#username')?.focus({preventScroll:true}),80);
+  if(!sub){window.scrollTo({top:0,behavior:prefs.motion==='reduce'?'auto':'smooth'});return;}
+  /* 市集／個人頁子分頁要等資料載入後才存在，重試點擊一段時間 */
+  const kind=tab==='marketplace'?'mp':tab==='profile'?'prof':null;
+  if(!kind)return;
+  let tries=0;
+  const tick=()=>{
+    const btn=q('[data-subtab="'+kind+':'+sub+'"]');
+    if(btn){if(!btn.classList.contains('on'))btn.click();
+      const target=sub==='settings'?q('#ticketSubject'):null;
+      if(target)setTimeout(()=>target.scrollIntoView({behavior:prefs.motion==='reduce'?'auto':'smooth',block:'center'}),120);
+      else window.scrollTo({top:0,behavior:prefs.motion==='reduce'?'auto':'smooth'});
+      return;}
+    if(++tries<24){setTimeout(tick,250);return;}
+    if(tab==='profile'&&q('#profileRoot [data-verify]')){
+      toastX('先驗證帳號，才能用個人頁與客服工單（不用密碼）。','err');
+      q('#profileRoot [data-verify]')?.scrollIntoView({block:'center'});}
+  };
+  setTimeout(tick,80);
+}
+function openHelp(){buildHelp();gotoTab('help');
+  window.scrollTo({top:0,behavior:prefs.motion==='reduce'?'auto':'smooth'});}
+/* 空狀態／錯誤框下一步：沒有任何按鈕或連結時，補一個幫助中心入口 */
+function scanEmptyNext(){
+  qa('.emptybox,.errbox,.errcard').forEach(box=>{
+    if(box.dataset.helpNext||box.closest('#helpRoot'))return;
+    box.dataset.helpNext='1';
+    if(box.classList.contains('errbox')||box.classList.contains('errcard'))
+      box.setAttribute('role','alert');
+    if(box.querySelector('button,a'))return;
+    const row=document.createElement('div');
+    row.className='controls';row.style.justifyContent='center';
+    row.innerHTML='<button class="btn ghost small" type="button" data-help-open>還是不懂？看幫助中心</button>';
+    box.appendChild(row);
+  });
+}
+document.addEventListener('click',e=>{
+  if(e.target.closest('#helpBtn,[data-help-open]')){e.preventDefault();openHelp();}
+});
+
 /* ---------- 掃描排程與初始化 ---------- */
 let scanQueued=false;
 function scheduleScan(){
@@ -1902,6 +2187,8 @@ function scanAll(){
   run('heatmap',scanHeatmap);
   run('charts',scanCharts);
   run('progress',scanProgress);
+  run('help',buildHelp);
+  run('empty-next',scanEmptyNext);
   run('search-hist',()=>{
     bindSearchHist('username','searchForm',false);
     bindSearchHist('headSearch','headSearchForm',true);});
@@ -1929,7 +2216,7 @@ function init(){
   }),30000);
   setTimeout(()=>run('tour',showTour),900);
 }
-window.Extreme={version:'5.0',prefs,openViewer,qrMatrix,drawQrCanvas,gotoTab};
+window.Extreme={version:'5.0',prefs,openViewer,qrMatrix,drawQrCanvas,gotoTab,openHelp};
 if(document.readyState==='loading')
   document.addEventListener('DOMContentLoaded',init);
 else init();

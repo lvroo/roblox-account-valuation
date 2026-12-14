@@ -942,3 +942,90 @@ span.msgreact{display:inline-flex;margin-top:6px}
 .fieldhint{display:block;color:var(--muted);font-size:13.5px;line-height:1.7;margin-top:4px}
 .toolcard{border-radius:20px}
 @media (max-width:430px){.pagelead{font-size:14.5px}.stepnote{font-size:14px}}
+
+/* ============================================================
+   v5.2 幫助中心＋介面好懂化再打磨
+   只用既有護眼 tokens；淺/深色、手機/桌機一致，無新色票。
+   ============================================================ */
+/* 幫助中心：搜尋 */
+.help-search{margin-top:16px}
+.help-search .f{margin-top:0}
+.help-searchrow{max-width:none;margin:0}
+.help-searchrow input{flex:1;min-width:0}
+.help-searchrow .btn{flex:none}
+#helpCount{margin:8px 2px 0;min-height:1.5em}
+/* 分類 chips：可橫捲、不擠、不溢出 */
+.help-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.help-chip{border:1px solid var(--border2);background:var(--surface2);color:var(--muted);
+  border-radius:999px;padding:8px 16px;min-height:44px;font-weight:700;font-size:14.5px;cursor:pointer;
+  transition:background .15s,color .15s,border-color .15s}
+.help-chip:hover{background:var(--surface3);color:var(--text)}
+.help-chip.on{background:var(--btn);border-color:var(--btn);color:var(--btn-text)}
+/* 教學卡 */
+.help-guides{align-items:stretch}
+.help-guide{display:flex;flex-direction:column;margin:0}
+.help-guide h3{margin-top:0;line-height:1.45}
+.help-guide ol{margin:0;padding-left:22px;color:var(--muted);font-size:14.5px;line-height:1.8;flex:1}
+.help-guide li+li{margin-top:6px}
+.help-guide .controls{margin:16px 0 0}
+.help-guide .controls .btn{flex:1}
+/* FAQ 摺疊列 */
+.help-faqtitle{margin-bottom:4px}
+.help-cathead{margin:22px 0 8px;font-size:15px;color:var(--accent2);letter-spacing:.02em}
+.help-cathead:first-child{margin-top:6px}
+details.help-faq{margin:0 0 10px;padding:0;background:var(--surface2);border-radius:16px;overflow:hidden}
+details.help-faq>summary{display:flex;align-items:center;gap:10px;padding:15px 18px;min-height:52px;
+  font-size:15.5px;line-height:1.55;list-style:none}
+details.help-faq>summary::-webkit-details-marker{display:none}
+details.help-faq>summary::after{content:"";flex:none;width:9px;height:9px;margin-left:auto;
+  border-right:2px solid var(--faint);border-bottom:2px solid var(--faint);
+  transform:rotate(45deg);transition:transform .18s ease}
+details.help-faq[open]>summary::after{transform:rotate(225deg)}
+details.help-faq>summary:hover{background:var(--surface3)}
+.help-q{flex:1;min-width:0;overflow-wrap:anywhere}
+.help-faq .badge{flex:none;margin:0}
+.help-a{padding:2px 18px 16px;color:var(--muted);font-size:15px;line-height:1.85;max-width:78ch}
+.help-a p{margin:0 0 10px;overflow-wrap:anywhere}
+.help-a .controls{margin:6px 0 0}
+.help-a mark,.help-q mark{background:var(--x-warn-soft);color:var(--text);
+  border-radius:4px;padding:0 2px}
+.help-contact .controls{margin-bottom:6px}
+.help-contact .controls .btn{flex:1 1 180px}
+/* 從幫助中心跳到道具欄教學時的短暫提示框（柔和、不閃爍） */
+.help-flash{outline:3px solid color-mix(in srgb,var(--warn) 55%,transparent);outline-offset:3px}
+/* 打磨：長字串（username／連結／刊登標題）不撐破卡片 */
+.card,.listing,.emptybox,.notif,.offerrow,.convrow-main{min-width:0}
+.card p,.card li,.listing h4,.ldesc,.notif p,.offerrow{overflow-wrap:anywhere}
+img{max-width:100%}
+/* 打磨：主分頁 9 個在窄螢幕可橫捲且不遮內容，選中項捲入可見 */
+.mainTabs{scroll-padding-inline:12px}
+.mainTabs button{flex:none}
+/* 打磨：表單標籤與欄位節奏一致，說明文字不貼邊 */
+label.f{line-height:1.5}
+.fieldhint{max-width:72ch}
+input[type=search]{background:var(--surface2);border:1px solid var(--border);
+  border-radius:var(--radius-s);padding:11px 14px;width:100%}
+input[type=search]:focus{border-color:var(--accent2);outline:none}
+.help-searchrow input[type=search]{background:transparent;border:0;padding:10px 4px}
+/* 打磨：空狀態／錯誤下一步按鈕列置中且不貼底 */
+.emptybox .controls,.errcard .controls{justify-content:center;margin-bottom:0}
+.emptybox .controls .btn{flex:0 1 auto}
+/* 手機：幫助中心單欄、觸控目標足夠、底部導航不遮最後內容 */
+@media(max-width:760px){
+  .help-guides{grid-template-columns:1fr}
+  .help-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;
+    margin-inline:-4px;padding:2px 4px 6px}
+  .help-chips::-webkit-scrollbar{display:none}
+  .help-chip{flex:none}
+  details.help-faq>summary{padding:14px 15px;font-size:15px}
+  .help-a{padding:2px 15px 15px;font-size:14.5px}
+  .help-faq .badge{display:none}
+  .help-searchrow{flex-wrap:nowrap}
+  .help-searchrow .btn{padding:8px 12px}
+  #tab-help{padding-bottom:8px}
+}
+@media(max-width:430px){
+  .help-contact .controls .btn{flex:1 1 100%}
+  .help-guide ol{font-size:14px}
+}
+@media print{#tab-help .help-search,#tab-help .help-chips{display:none!important}}

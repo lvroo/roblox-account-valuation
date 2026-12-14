@@ -282,6 +282,65 @@ Object.assign(I18N.en,{disc_account:'Account issue',disc_bug:'Site issue',disc_o
  points_howto:'Earn points by daily check-in, daily tasks and invites. Spend them on promoted listings and more.',
  disc_howto:'Ask about valuations, trading and help here. Never post passwords or personal data; report scam listings.',
  pin_howto:'Your PIN confirms sensitive actions like deleting listings (4-8 digits). Keep it safe; without it you cannot delete listings.'});
+/* v5.2 交易進度 / 刊登訂閱 / 行情日報文案 */
+Object.assign(I18N.zh,{
+ flow_title:'交易進度',flow_howto:'出價後依序是：賣家確認 → 成交回報 → 評價。這裡依站內紀錄自動整理下一步要做什麼；本站不經手付款，交易前確認信箱可換綁、不要先匯款給陌生人。',
+ flow_offer:'出價',flow_confirm:'賣家確認',flow_trade:'成交回報',flow_rating:'評價',
+ flow_empty:'還沒有交易進度。去市集對喜歡的刊登出價，或成交後回報，就會出現在這裡。',
+ flow_role_seller:'你是賣家',flow_role_bidder:'你是買家',flow_role_reporter:'你回報的成交',flow_role_counterparty:'對方回報的成交',
+ flow_next_respond_offer:'下一步：接受、拒絕或還價這筆出價（在下方「我收到的出價」操作）。',
+ flow_next_wait_seller:'下一步：等賣家接受、拒絕或還價；可以先私訊賣家確認細節。',
+ flow_next_countered_bidder:'賣家還價了。下一步：私訊確認是否接受還價，或重新出價。',
+ flow_next_countered_seller:'你已還價。下一步：等買家回覆，或私訊確認。',
+ flow_next_report_trade:'已確認價格。成交完成後，下一步是回報成交並給對方評價。',
+ flow_next_rate:'已回報成交。下一步：補上評價，幫助其他人判斷信譽。',
+ flow_next_done:'這筆交易已完成，謝謝回報。',flow_next_rejected:'賣家婉拒了這筆出價，可以看看其他刊登。',
+ flow_report_btn:'去回報成交',flow_unknown:'站外進行',
+ sub_title:'新刊登通知訂閱',sub_howto:'設定條件後，有符合的新刊登上架就會收到站內通知（鈴鐺）。至少填一個條件；標籤要全部符合，Headless／Korblox 依刊登時公開資料判斷，道具欄未公開可能漏通知。',
+ sub_keyword:'關鍵字（標題或帳號包含）',sub_keyword_ph:'例：Headless、2015、Dark Blade',
+ sub_max:'價格上限 NT$（可留空）',sub_min_est:'最低本站估價 NT$（可留空）',
+ sub_add:'新增訂閱',sub_empty:'還沒有訂閱。設定條件後，符合的新刊登會通知你。',
+ sub_not_ready:'訂閱功能尚未啟用，請站長在 Supabase 執行 supabase-v5.2.sql 後再試；其他功能不受影響。',
+ sub_on:'通知中',sub_off:'已暫停',sub_pause:'暫停',sub_resume:'恢復',sub_delete:'刪除訂閱',sub_added:'訂閱已新增，符合的新刊登會通知你。',
+ sub_tag_headless:'有 Headless',sub_tag_korblox:'有 Korblox',sub_tag_auction:'拍賣',sub_tag_sale:'一般出售',
+ sub_cond_keyword:'關鍵字「{v}」',sub_cond_max:'售價 ≤ {v}',sub_cond_min:'估價 ≥ {v}',
+ daily_title:'行情日報',daily_howto:'只用站內真實紀錄整理當天（台北時間）的新刊登、成交回報、出價與估價搜尋；沒有資料就顯示「—」，不推估。刊登價是賣家開價，不是成交價。',
+ daily_date:'日期',daily_load:'看這天',daily_new_listings:'新刊登',daily_active:'目前上架中',
+ daily_median_price:'新刊登售價中位',daily_median_est:'新刊登估價中位',
+ daily_trades:'成交回報',daily_median_trade:'回報成交價中位',daily_avg_rating:'平均評價',
+ daily_offers:'出價',daily_accepted:'已接受出價',daily_searches:'估價搜尋',daily_search_median:'搜尋估價中位',
+ daily_hot:'熱門搜尋帳號',daily_newest:'當天最新刊登',daily_items:'行情快照',daily_movers:'快照漲跌',
+ daily_no_data:'這天尚無足夠紀錄，以下顯示「—」的項目代表沒有資料，不是 0。',
+ daily_snapshot_date:'快照日期 {d}',daily_count:'{n} 筆'});
+Object.assign(I18N.en,{
+ flow_title:'Trade progress',flow_howto:'After an offer: seller confirms, then trade report, then rating. This list is derived from site records. The site never handles payments; confirm email changeability and never pay a stranger first.',
+ flow_offer:'Offer',flow_confirm:'Seller confirms',flow_trade:'Trade report',flow_rating:'Rating',
+ flow_empty:'No trade progress yet. Make an offer in the marketplace, or report a completed trade.',
+ flow_role_seller:'You are the seller',flow_role_bidder:'You are the buyer',flow_role_reporter:'Reported by you',flow_role_counterparty:'Reported by them',
+ flow_next_respond_offer:'Next: accept, reject or counter this offer below.',
+ flow_next_wait_seller:'Next: wait for the seller to accept, reject or counter. You can message them meanwhile.',
+ flow_next_countered_bidder:'The seller countered. Next: message them to confirm, or make a new offer.',
+ flow_next_countered_seller:'You countered. Next: wait for the buyer, or message them.',
+ flow_next_report_trade:'Price agreed. After the trade completes, report it and rate the other side.',
+ flow_next_rate:'Trade reported. Next: add a rating to help others judge reputation.',
+ flow_next_done:'This trade is complete. Thanks for reporting.',flow_next_rejected:'The seller declined this offer. Try other listings.',
+ flow_report_btn:'Report trade',flow_unknown:'Off-site',
+ sub_title:'New listing alerts',sub_howto:'Get a site notification when a new listing matches. Set at least one condition; all tags must match. Headless/Korblox use public data at posting time, so private inventories may be missed.',
+ sub_keyword:'Keyword (in title or account)',sub_keyword_ph:'e.g. Headless, 2015, Dark Blade',
+ sub_max:'Max price NT$ (optional)',sub_min_est:'Min site estimate NT$ (optional)',
+ sub_add:'Add alert',sub_empty:'No alerts yet. Matching new listings will notify you.',
+ sub_not_ready:'Alerts are not enabled yet; the owner needs to run supabase-v5.2.sql in Supabase. Other features are unaffected.',
+ sub_on:'On',sub_off:'Paused',sub_pause:'Pause',sub_resume:'Resume',sub_delete:'Delete alert',sub_added:'Alert added. Matching new listings will notify you.',
+ sub_tag_headless:'Has Headless',sub_tag_korblox:'Has Korblox',sub_tag_auction:'Auction',sub_tag_sale:'Fixed price',
+ sub_cond_keyword:'keyword "{v}"',sub_cond_max:'price ≤ {v}',sub_cond_min:'estimate ≥ {v}',
+ daily_title:'Daily market report',daily_howto:'Built only from real site records for the day (Taipei time): new listings, trade reports, offers and valuation searches. Missing data shows "—", never estimated. Listing prices are asking prices, not sold prices.',
+ daily_date:'Date',daily_load:'View day',daily_new_listings:'New listings',daily_active:'Currently listed',
+ daily_median_price:'Median asking price',daily_median_est:'Median estimate',
+ daily_trades:'Trade reports',daily_median_trade:'Median reported price',daily_avg_rating:'Average rating',
+ daily_offers:'Offers',daily_accepted:'Accepted offers',daily_searches:'Valuation searches',daily_search_median:'Median searched estimate',
+ daily_hot:'Hot searched accounts',daily_newest:'Newest listings that day',daily_items:'Price snapshots',daily_movers:'Snapshot movers',
+ daily_no_data:'Not enough records that day; "—" means no data, not zero.',
+ daily_snapshot_date:'Snapshot date {d}',daily_count:'{n}'});
 let rvLang=['en','zh-CN','ja'].includes(ls.getItem('rv_lang'))?ls.getItem('rv_lang'):'zh';
 const t=k=>(I18N[rvLang]&&I18N[rvLang][k])||I18N.zh[k]||'';
 const tf=(k,vars)=>{let s=t(k);for(const [a,b] of Object.entries(vars||{}))s=s.split('{'+a+'}').join(String(b));return s;};
@@ -295,19 +354,23 @@ function applyI18n(){
 /* ---- fetch helpers: 5-minute cache for market/listings ---- */
 const rvCache=new Map();
 async function fetchJson(url,opts){
-  const r=await fetch(url,{...(opts||{}),signal:(opts&&opts.signal)||timeoutSignal(45000)});
+  // 網路失敗/逾時不拋錯：回 ok:false 讓呼叫端走既有降級/重試路徑
+  let r;
+  try{r=await fetch(url,{...(opts||{}),signal:(opts&&opts.signal)||timeoutSignal(45000)});}
+  catch(e){return{status:0,ok:false,json:{error:e&&e.name==='AbortError'?'查詢逾時，請檢查網路後再試。':'連不上伺服器，請檢查網路後再試。'}};}
   const j=await r.json().catch(()=>({}));
   return{status:r.status,ok:r.ok,json:(j&&typeof j==='object')?j:{}};
 }
 const rvInflight=new Map();
 async function cachedGet(url,ttlMs){
   const hit=rvCache.get(url);
-  if(hit&&Date.now()-hit.at<(ttlMs||300000))return hit.res;
+  if(hit&&Date.now()-hit.at<(hit.ttl||ttlMs||300000))return hit.res;
   if(rvInflight.has(url))return rvInflight.get(url);
   const job=(async()=>{
     const res=await fetchJson(url);
     if(res.ok||res.json?.configured===false){
-      rvCache.set(url,{at:Date.now(),res});
+      // configured:false 只快取 30 秒：站長建好表後不用等 5 分鐘
+      rvCache.set(url,{at:Date.now(),res,ttl:res.json?.configured===false?30000:undefined});
       while(rvCache.size>200)rvCache.delete(rvCache.keys().next().value);
     }
     return res;
@@ -329,6 +392,7 @@ const v4={
   points:null,notifications:null,localNotifs:null,tickets:null,pinSet:null,
   settings:{},extrasLoadedFor:null,marketExtra:null,siteSettings:null,rankings:null,
   recordPricesSent:false,highlightListing:null,msgPeer:null,configured:{},
+  tradeFlows:null,tradeFlowNote:'',subscriptions:null,subsConfigured:true,
 };
 const arrOf=(j,keys)=>{const clean=a=>a.filter(x=>x&&typeof x==='object');if(Array.isArray(j))return clean(j);for(const k of keys||[])if(Array.isArray(j?.[k]))return clean(j[k]);return[];};
 function needLogin(){if(authUser)return false;toast(t('need_login_action'),'err');return true;}
@@ -660,6 +724,7 @@ function renderMarket(){
   const collRows=(m.collectibleIndex?.topRap||[]).map(g=>`<tr><td>${esc(g.name)}</td><td class="num">${fmt(g.rap)}</td><td class="num">${g.value?fmt(g.value):'—'}</td></tr>`);
   el.innerHTML=`<div class="card pagehead"><h2>${esc(t('market_title'))}</h2><p class="muted pagelead">${esc(t('market_sub'))}</p><p class="small muted stepnote">${esc(t('market_howto'))}</p>
    <p class="small muted">${esc(tf('src_date',{src,date}))}</p>${indexCards(m)}<details class="guide"><summary>${esc(t('market_guide_t'))}</summary><div class="small"><p>${esc(t('market_guide'))}</p></div></details></div>
+  ${dailyReportHtml()}
   <div class="grid g2">
    <div class="card"><h3>${esc(t('market_age_chart'))}</h3>${(m.ageSeries||[]).length?'<div class="chartwrap"><canvas class="pchart" id="ageChart"></canvas></div>':`<p class="muted">${esc(t('no_data'))}</p>`}
     <p class="srcnote">${esc(tf('src_date',{src,date}))}・${esc(t('listing_not_sale'))}</p></div>
@@ -674,6 +739,7 @@ function renderMarket(){
   </div>
   <div class="card"><h3>${esc(t('market_coll'))}</h3>${collRows.length?table([t('col_name'),t('col_rap'),t('col_value')],collRows):`<p class="muted">${esc(t('no_data'))}</p>`}
    <p class="srcnote">${esc(tf('src_date',{src,date}))}</p></div>${marketExtraHtml()}`;
+  bindDailyReport();
   requestAnimationFrame(()=>{
     drawHistoryCharts();
     drawChart($('#ageChart'),[...(m.ageSeries||[])].sort((a,b)=>a.year-b.year).map(p=>({x:p.year,y:p.valueR})),v=>fmt(v));
@@ -687,6 +753,7 @@ async function loadMarket(){
     const res=await cachedGet('/api/admin-records?action=market');
     if(!res.ok)throw new Error(res.json?.error||('HTTP '+res.status));
     marketData=res.json;marketLoaded=true;renderMarket();loadMarketExtra();
+    if(!dailyReport)loadDailyReport();
   }catch(e){const el=$('#marketRoot');if(el){el.innerHTML=`<div class="card"><h2>${esc(t('market_title'))}</h2>${errorHtml(t('load_fail')+' '+t('err_next'))}</div>`;const r=el.querySelector('[data-retry]');if(r)r.onclick=()=>{marketLoaded=false;loadMarket();};}}
   finally{marketLoading=false;}
 }
@@ -800,6 +867,188 @@ async function loadMarketExtra(){
       :{configured:false};
   }catch{v4.marketExtra={configured:false};}
   if(marketLoaded)renderMarket();
+}
+/* ---- v5.2 交易進度 / 刊登訂閱 / 行情日報 ---- */
+function flowStepsHtml(flow){
+  const labels={offer:t('flow_offer'),confirm:t('flow_confirm'),
+    trade:t('flow_trade'),rating:t('flow_rating')};
+  return`<ol class="flowsteps">${(flow.steps||[]).map(s=>`<li class="flowstep ${esc(s.state||'todo')}">
+    <span class="flowdot" aria-hidden="true">${s.state==='done'?'✓':s.state==='ended'?'×':''}</span>
+    <span class="flowlabel">${esc(labels[s.key]||s.key)}</span>
+    <span class="small muted">${s.state==='unknown'?esc(t('flow_unknown')):s.at?esc(dateOnly(s.at)):''}</span>
+   </li>`).join('')}</ol>`;
+}
+function tradeFlowsHtml(){
+  const flows=v4.tradeFlows;
+  if(flows==null)return'';
+  if(v4.configured['trade-flows']===false)
+    return`<div class="card"><h3 style="margin-top:0">${esc(t('flow_title'))}</h3><p class="muted">${esc(t('not_configured'))}</p></div>`;
+  const body=flows.length?flows.slice(0,20).map(f=>`<div class="flowrow">
+     <div class="flowhead"><b>${esc(f.listing_title||f.account_username||f.counterparty||'—')}</b>
+      <span class="badge">${esc(t('flow_role_'+f.role)||f.role||'')}</span>
+      ${f.amount!=null?`<b>${nt(f.amount)}</b>`:''}
+      <span class="small muted">${esc(f.counterparty||'')}・${esc(relTime(f.updated_at))}</span></div>
+     ${flowStepsHtml(f)}
+     <p class="small muted" style="margin:6px 0 0">${esc(t('flow_next_'+f.next_key)||'')}
+      ${f.rating_value?` <span class="stars">${'★'.repeat(Math.max(0,Math.min(5,Math.round(f.rating_value))))}</span>`:''}</p>
+     ${f.next_key==='report_trade'?`<div class="controls"><button class="btn small" type="button" data-flow-report="${esc(f.counterparty||'')}" data-flow-amount="${esc(f.amount||'')}">${esc(t('flow_report_btn'))}</button></div>`:''}
+    </div>`).join('')
+    :`<div class="emptybox"><p>${esc(t('flow_empty'))}</p></div>`;
+  return`<div class="card"><h3 style="margin-top:0">${esc(t('flow_title'))}</h3>
+   <p class="small muted stepnote">${esc(t('flow_howto'))}</p>${body}
+   ${v4.tradeFlowNote?`<p class="srcnote">${esc(v4.tradeFlowNote)}</p>`:''}</div>`;
+}
+function subCondText(s){
+  const parts=[];
+  if(s.keyword)parts.push(tf('sub_cond_keyword',{v:s.keyword}));
+  if(s.max_price_twd!=null)parts.push(tf('sub_cond_max',{v:nt(s.max_price_twd)}));
+  if(s.min_estimate_twd!=null)parts.push(tf('sub_cond_min',{v:nt(s.min_estimate_twd)}));
+  for(const tag of s.tags||[])parts.push(t('sub_tag_'+tag)||tag);
+  return parts.join('・')||'—';
+}
+function subscriptionsHtml(){
+  if(!authUser)return`<div class="card"><h3 style="margin-top:0">${esc(t('sub_title'))}</h3>
+   <p class="small muted stepnote">${esc(t('sub_howto'))}</p>${loginHintHtml()}</div>`;
+  const list=v4.subscriptions;
+  const listHtml=!v4.subsConfigured?`<p class="muted">${esc(t('sub_not_ready'))}</p>`
+    :list==null?skeletonHtml(1)
+    :list.length?list.map(s=>`<div class="offerrow subrow">
+       <span><b>${esc(subCondText(s))}</b>
+        <span class="badge ${s.enabled?'good':''}">${esc(s.enabled?t('sub_on'):t('sub_off'))}</span>
+        <span class="small muted">${esc(relTime(s.created_at))}</span></span>
+       <span class="controls" style="margin:0">
+        <button class="btn ghost small" type="button" data-sub-toggle="${esc(s.id)}" data-sub-enabled="${s.enabled?'0':'1'}">${esc(s.enabled?t('sub_pause'):t('sub_resume'))}</button>
+        <button class="btn ghost small" type="button" data-sub-del="${esc(s.id)}">${esc(t('sub_delete'))}</button>
+       </span></div>`).join('')
+    :`<p class="muted">${esc(t('sub_empty'))}</p>`;
+  return`<div class="card"><h3 style="margin-top:0">${esc(t('sub_title'))}</h3>
+   <p class="small muted stepnote">${esc(t('sub_howto'))}</p>
+   <div class="formgrid">
+    <div><label class="f" for="subKeyword">${esc(t('sub_keyword'))}</label>
+     <input type="text" id="subKeyword" maxlength="40" placeholder="${esc(t('sub_keyword_ph'))}"></div>
+    <div><label class="f" for="subMax">${esc(t('sub_max'))}</label>
+     <input type="number" id="subMax" min="1" inputmode="numeric"></div>
+    <div><label class="f" for="subMinEst">${esc(t('sub_min_est'))}</label>
+     <input type="number" id="subMinEst" min="1" inputmode="numeric"></div>
+    <div class="checkrow">
+     ${['headless','korblox','auction','sale'].map(tag=>
+       `<label class="checkitem"><input type="checkbox" data-sub-tag="${tag}"> ${esc(t('sub_tag_'+tag))}</label>`).join('')}
+    </div>
+   </div>
+   <div class="controls"><button class="btn small" type="button" id="subAdd">${esc(t('sub_add'))}</button></div>
+   ${listHtml}</div>`;
+}
+async function loadSubscriptions(force){
+  if(!authUser){v4.subscriptions=null;return;}
+  if(v4.subscriptions!=null&&!force)return;
+  try{
+    const res=await fetchJson('/api/user-data?action=subscriptions');
+    if(res.json?.configured===false){v4.subsConfigured=false;v4.subscriptions=[];}
+    else if(res.ok){v4.subsConfigured=true;v4.subscriptions=arrOf(res.json,['subscriptions']);}
+    else v4.subscriptions=v4.subscriptions||[];
+  }catch{v4.subscriptions=v4.subscriptions||[];}
+  if(mp.loaded&&!$('#tab-marketplace')?.hidden)renderMarketplace(true);
+}
+function bindSubscriptions(){
+  const root=$('#marketplaceRoot');if(!root)return;
+  const add=$('#subAdd');
+  if(add)add.onclick=async()=>{
+    if(needLogin())return;
+    const body={
+      keyword:$('#subKeyword')?.value.trim()||'',
+      max_price_twd:$('#subMax')?.value?Number($('#subMax').value):null,
+      min_estimate_twd:$('#subMinEst')?.value?Number($('#subMinEst').value):null,
+      tags:$$('#marketplaceRoot [data-sub-tag]').filter(c=>c.checked).map(c=>c.dataset.subTag),
+    };
+    if(!body.keyword&&body.max_price_twd==null&&body.min_estimate_twd==null&&!body.tags.length){
+      toast(t('sub_howto'),'err');$('#subKeyword')?.focus();return;
+    }
+    add.disabled=true;
+    try{
+      const j=await userApi('subscription',body);
+      if(j.subscription)v4.subscriptions=[j.subscription,...(v4.subscriptions||[])];
+      v4.subsConfigured=true;toast(t('sub_added'));renderMarketplace(false);
+    }catch(e){
+      if(e.configured===false){v4.subsConfigured=false;v4.subscriptions=[];toast(t('sub_not_ready'),'err');renderMarketplace(true);}
+      else toast(e.message,'err');
+    }finally{if(document.contains(add))add.disabled=false;}
+  };
+  $$('#marketplaceRoot [data-sub-toggle]').forEach(b=>b.onclick=async()=>{
+    b.disabled=true;
+    try{
+      const j=await userApi('subscription-toggle',
+        {id:b.dataset.subToggle,enabled:b.dataset.subEnabled==='1'});
+      v4.subscriptions=(v4.subscriptions||[]).map(s=>
+        s.id===b.dataset.subToggle?(j.subscription||{...s,enabled:b.dataset.subEnabled==='1'}):s);
+      renderMarketplace(true);
+    }catch(e){toast(e.configured===false?t('sub_not_ready'):e.message,'err');b.disabled=false;}
+  });
+  $$('#marketplaceRoot [data-sub-del]').forEach(b=>b.onclick=async()=>{
+    b.disabled=true;
+    try{
+      const res=await fetchJson('/api/user-data?action=subscription&id='+
+        encodeURIComponent(b.dataset.subDel),{method:'DELETE'});
+      if(!res.ok)throw new Error(res.json?.configured===false?t('sub_not_ready'):(res.json?.error||('HTTP '+res.status)));
+      v4.subscriptions=(v4.subscriptions||[]).filter(s=>s.id!==b.dataset.subDel);
+      renderMarketplace(true);
+    }catch(e){toast(e.message,'err');b.disabled=false;}
+  });
+}
+let dailyReport=null,dailyDate='',dailyLoading=false;
+const taipeiToday=()=>new Date(Date.now()+8*3600e3).toISOString().slice(0,10);
+function dailyStat(label,value,sub){
+  return`<div class="idxcard"><div class="ilabel">${esc(label)}</div>
+   <div class="ivalue">${esc(value)}</div>${sub?`<div class="isub">${esc(sub)}</div>`:''}</div>`;
+}
+function dailyReportHtml(){
+  const d=dailyReport;
+  const head=`<div class="card"><h3 style="margin-top:0">${esc(t('daily_title'))}${d?.date?'・'+esc(d.date):''}</h3>
+   <p class="small muted stepnote">${esc(t('daily_howto'))}</p>
+   <div class="controls"><label class="f" for="dailyDate" style="margin:0">${esc(t('daily_date'))}</label>
+    <input type="date" id="dailyDate" value="${esc(dailyDate||taipeiToday())}" max="${esc(taipeiToday())}">
+    <button class="btn ghost small" type="button" id="dailyLoad">${esc(t('daily_load'))}</button></div>`;
+  if(dailyLoading||!d)return head+skeletonHtml(2)+'</div>';
+  if(d.configured===false)
+    return head+`<p class="muted">${esc(t('daily_no_data'))}</p></div>`;
+  const L=d.listings,T=d.trades,O=d.offers,S=d.searches,P=d.priceItems;
+  const num=v=>v==null?'—':fmt(v);
+  const money=v=>v==null?'—':nt(v);
+  const stats=`<div class="statgrid">
+   ${dailyStat(t('daily_new_listings'),num(L?.newCount),L?.activeCount!=null?t('daily_active')+' '+fmt(L.activeCount):'')}
+   ${dailyStat(t('daily_median_price'),money(L?.medianPriceTwd),t('daily_median_est')+' '+money(L?.medianEstimateTwd))}
+   ${dailyStat(t('daily_trades'),num(T?.count),t('daily_median_trade')+' '+money(T?.medianPriceTwd))}
+   ${dailyStat(t('daily_offers'),num(O?.count),t('daily_accepted')+' '+num(O?.acceptedCount))}
+   ${dailyStat(t('daily_searches'),num(S?.count),t('daily_search_median')+' '+money(S?.medianEstimateTwd))}
+   ${dailyStat(t('daily_avg_rating'),T?.avgRating!=null?Number(T.avgRating).toFixed(1)+' ★':'—','')}
+  </div>`;
+  const hot=S?.hot?.length?`<h4>${esc(t('daily_hot'))}</h4><p class="small">${S.hot.map(h=>
+    `${esc(h.username)}（${esc(tf('daily_count',{n:h.count}))}）`).join('・')}</p>`:'';
+  const newest=L?.newest?.length?`<h4>${esc(t('daily_newest'))}</h4>`+
+    table([t('col_name'),t('col_account'),t('f_price'),t('mp_estimate')],
+      L.newest.map(x=>`<tr><td>${esc(x.title||'—')}</td><td>${esc(x.account_username||'—')}</td><td class="num">${nt(x.price_twd)}</td><td class="num">${x.estimate_twd!=null?nt(x.estimate_twd):'—'}</td></tr>`)):'';
+  const items=P?.items?.length?`<h4>${esc(t('daily_items'))} <span class="small muted">${esc(tf('daily_snapshot_date',{d:P.date||'—'}))}</span></h4>`+
+    table([t('col_name'),t('f_price'),'+/−',t('col_source')],
+      P.items.slice(0,15).map(x=>`<tr><td>${esc(x.name)}</td><td class="num">${esc((x.unit&&String(x.unit).startsWith('USD')?'US$':'')+fmt(x.value)+(x.unit&&!String(x.unit).startsWith('USD')?' '+x.unit:''))}</td><td class="num ${x.changePct>0?'err':x.changePct<0?'ok':''}">${x.changePct==null?'—':(x.changePct>0?'+':'')+x.changePct+'%'}</td><td class="small">${esc(x.source||'—')}</td></tr>`)):'';
+  const empty=!L?.newCount&&!T?.count&&!O?.count&&!S?.count&&!P?.items?.length;
+  return head+stats+(empty?`<p class="muted">${esc(t('daily_no_data'))}</p>`:'')+hot+newest+items+
+    (d.notes||[]).map(n=>`<p class="srcnote">${esc(n)}</p>`).join('')+'</div>';
+}
+async function loadDailyReport(date){
+  if(dailyLoading)return;
+  dailyLoading=true;dailyDate=date||dailyDate||taipeiToday();
+  if(marketLoaded)renderMarket();
+  try{
+    const res=await cachedGet('/api/admin-records?action=daily-report&date='+
+      encodeURIComponent(dailyDate),120000);
+    dailyReport=res.ok?res.json:{configured:false};
+    if(res.json?.date)dailyDate=res.json.date;
+  }catch{dailyReport={configured:false};}
+  finally{dailyLoading=false;if(marketLoaded)renderMarket();}
+}
+function bindDailyReport(){
+  const btn=$('#dailyLoad'),input=$('#dailyDate');
+  if(btn)btn.onclick=()=>{const v=input?.value;if(v)loadDailyReport(v);};
+  if(input)input.onchange=()=>{if(input.value)loadDailyReport(input.value);};
 }
 /* ---- marketplace ---- */
 const mp={loaded:false,listings:null,wants:null,configured:true,q:'',minPrice:'',maxPrice:'',sort:'new',type:'',sellerPanel:null,msg:'',
@@ -1202,7 +1451,7 @@ function renderMarketplace(keepForm,syncFilters){
    ${mp.msg?`<p class="ok">${esc(mp.msg)}</p>`:''}
    ${subTabsHtml('mp',[['listings',t('sub_listings')],['wants',t('sub_wants')],['post',t('sub_post')],['inbox',t('sub_inbox'),'data-msg-count'],['discuss',t('sub_discuss')]],v4.mpSub)}
   </div>
-  ${mpPanel('listings',listingsPanel)}
+  ${mpPanel('listings',subscriptionsHtml()+listingsPanel)}
   ${mpPanel('wants',wantsPanel)}
   ${mpPanel('post',postPanel)}
   ${mpPanel('inbox',`<div id="inboxRoot">${inboxHtml()}</div>`)}
@@ -1216,6 +1465,7 @@ function renderMarketplace(keepForm,syncFilters){
   }
   if(authUser){const acc=$('#lfAccount');if(acc)acc.value=authUser.username;}
   bindMarketplace();
+  bindSubscriptions();
   syncNotifBadge();
   if(v4.mpSub==='inbox')loadInbox();
   if(v4.mpSub==='discuss')loadDiscussions();
@@ -1325,6 +1575,7 @@ function inboxHtml(){
       </aside>
       <section class="chatpane">${chatHtml}</section>
     </div></div>
+   ${tradeFlowsHtml()}
    <div class="card"><h3 style="margin-top:0">${esc(t('offers_received'))}</h3>
     ${received.length?received.map(o=>offerRow(o,true)).join(''):`<p class="muted">${esc(t('offers_empty'))}</p>`}
     <h3>${esc(t('offers_mine'))}</h3>
@@ -1333,6 +1584,13 @@ function inboxHtml(){
 function scrollChatBottom(){const b=$('#chatBody');if(b)b.scrollTop=b.scrollHeight;}
 function bindChat(){
   const root=$('#inboxRoot');if(!root)return;
+  $$('#inboxRoot [data-flow-report]').forEach(b=>b.onclick=()=>{
+    switchSubTab('mp','post');
+    const cp=$('#tfCounterparty'),pr=$('#tfPrice');
+    if(cp)cp.value=b.dataset.flowReport||'';
+    if(pr&&b.dataset.flowAmount)pr.value=b.dataset.flowAmount;
+    cp?.focus();cp?.scrollIntoView({behavior:'smooth',block:'center'});
+  });
   fillEstimates(root);
   scrollChatBottom();
   const search=$('#chatSearch');
@@ -1391,12 +1649,15 @@ async function loadInbox(force){
   if(!authUser)return;
   if(mp.inboxLoaded&&!force){const r=$('#inboxRoot');if(r)r.innerHTML=inboxHtml();return;}
   try{
-    const[m,o]=await Promise.allSettled([userApi('messages'),userApi('offers')]);
+    const[m,o,f]=await Promise.allSettled([userApi('messages'),userApi('offers'),userApi('trade-flows')]);
     if(m.status==='fulfilled')v4.messages=arrOf(m.value,['messages','items']);
     else if(v4.messages==null)v4.messages=[];
     if(o.status==='fulfilled'){v4.offers=arrOf(o.value,['offers','items']);
       v4.offersReceived=arrOf(o.value,['received']);v4.offersSent=arrOf(o.value,['sent']);}
     else if(v4.offers==null)v4.offers=[];
+    if(f.status==='fulfilled'){v4.tradeFlows=arrOf(f.value,['flows']);
+      v4.tradeFlowNote=f.value.note||'';}
+    else if(v4.tradeFlows==null)v4.tradeFlows=[];
     v4.inboxError=(m.status==='rejected'&&o.status==='rejected')?t('load_fail')+' '+t('err_next'):null;
   }catch{v4.messages=v4.messages||[];v4.offers=v4.offers||[];}
   mp.inboxLoaded=true;
@@ -1488,7 +1749,7 @@ async function loadListings(){
 }
 let mpLoading=false;
 async function loadMarketplace(force,syncFilters){
-  if(mp.loaded&&!force){renderMarketplace(true,syncFilters);return;}
+  if(mp.loaded&&!force){renderMarketplace(true,syncFilters);loadSubscriptions();return;}
   if(mpLoading&&!force)return;mpLoading=true;
   renderMarketplace(false);
   try{
@@ -1502,7 +1763,7 @@ async function loadMarketplace(force,syncFilters){
       const r=el.querySelector('[data-retry]');if(r)r.onclick=()=>{mp.loaded=false;clearCache('listings');clearCache('wants');loadMarketplace(true);};}
     return;
   }finally{mpLoading=false;}
-  mp.loaded=true;renderMarketplace(true,syncFilters);
+  mp.loaded=true;renderMarketplace(true,syncFilters);loadSubscriptions();
 }
 async function postUserData(action,body,method){
   const res=await fetchJson('/api/user-data?action='+encodeURIComponent(action),{
