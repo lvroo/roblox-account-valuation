@@ -36,10 +36,10 @@ zh:{
  mp_disclaimer:'帳號買賣違反 Roblox 服務條款，帳號可能被找回或封禁。本站僅提供資訊媒合，不經手任何金流、不保證交易安全，也無法驗證賣家身分與帳號所有權。請自行評估風險，交易前務必確認信箱可換綁、道具欄公開核對資產。',
  mp_soon:'市集即將開放，站長設定中。',mp_listings:'帳號刊登',mp_wants:'買家需求牆',
  mp_search_ph:'搜尋標題或帳號',mp_max_ph:'最高價 NT$',mp_sort_new:'最新優先',mp_sort_asc:'價格低到高',mp_sort_desc:'價格高到低',
- mp_filter:'篩選',mp_seller:'賣家',mp_account:'帳號',mp_estimate:'本站估價',mp_contact:'聯絡方式',mp_posted:'發布於',
+ mp_filter:'篩選',mp_seller:'賣家',mp_account:'帳號',mp_estimate:'實時估價',mp_est_loading:'實時估價計算中…',mp_est_fail:'無法估價',mp_est_auto:'系統自動計算，賣家不能改',mp_est_updated:'{time} 更新',mp_above:'高於估價 +{pct}%',mp_below:'低於估價 {pct}%',mp_fair:'接近估價 {pct}%',mp_inv_private:'道具欄未公開，可能低估',mp_est_notfound:'查無此帳號',mp_est_hint:'輸入帳號後自動實時估價',mp_contact:'聯絡方式',mp_posted:'發布於',
  mp_no_listings:'目前沒有符合的刊登。',mp_no_wants:'目前沒有買家需求。',mp_budget:'預算',mp_buyer:'買家',
  mp_post_listing:'發布刊登',mp_post_want:'發布需求',mp_trade:'成交回報＋給賣家評分',
- f_account:'帳號 username',f_title:'標題',f_price:'售價 NT$',f_estimate:'本站估價 NT$（選填）',f_desc:'說明',f_contact:'聯絡方式（僅顯示文字）',
+ f_account:'帳號 username',f_title:'標題',f_price:'售價 NT$',f_desc:'說明',f_contact:'聯絡方式（僅顯示文字）',
  f_budget:'預算 NT$',f_counterparty:'賣家 username',f_trade_price:'成交價 NT$',f_rating:'評分（1–5 星）',f_comment:'評語（選填）',
  mp_fill_current:'帶入目前估價帳號',mp_submit_listing:'發布刊登',mp_submit_want:'發布需求',mp_submit_trade:'送出成交回報',
  mp_need_login:'發布與回報需要先驗證你的 Roblox 帳號（不用密碼）。',mp_verify:'驗證我的帳號',
@@ -105,10 +105,10 @@ en:{
  mp_disclaimer:'Buying or selling accounts violates the Roblox Terms of Service; accounts may be recovered or banned. This site only lists information: it never handles payments, does not guarantee transaction safety, and cannot verify seller identity or ownership. Assess the risk yourself; before trading, confirm the email can be changed and the inventory is public so assets can be checked.',
  mp_soon:'Marketplace opening soon — the owner is still setting it up.',mp_listings:'Account listings',mp_wants:'Buyer requests',
  mp_search_ph:'Search title or account',mp_max_ph:'Max price NT$',mp_sort_new:'Newest first',mp_sort_asc:'Price low to high',mp_sort_desc:'Price high to low',
- mp_filter:'Filter',mp_seller:'Seller',mp_account:'Account',mp_estimate:'Site estimate',mp_contact:'Contact',mp_posted:'Posted',
+ mp_filter:'Filter',mp_seller:'Seller',mp_account:'Account',mp_estimate:'Live estimate',mp_est_loading:'Calculating live estimate…',mp_est_fail:'Cannot value',mp_est_auto:'Calculated by the system; sellers cannot edit it',mp_est_updated:'updated {time}',mp_above:'{pct}% above estimate',mp_below:'{pct}% vs estimate',mp_fair:'Near estimate {pct}%',mp_inv_private:'Inventory private; may be undervalued',mp_est_notfound:'Account not found',mp_est_hint:'Live estimate appears after entering the account',mp_contact:'Contact',mp_posted:'Posted',
  mp_no_listings:'No matching listings.',mp_no_wants:'No buyer requests yet.',mp_budget:'Budget',mp_buyer:'Buyer',
  mp_post_listing:'Post a listing',mp_post_want:'Post a request',mp_trade:'Report a trade + rate seller',
- f_account:'Account username',f_title:'Title',f_price:'Price NT$',f_estimate:'Site estimate NT$ (optional)',f_desc:'Description',f_contact:'Contact (shown as plain text)',
+ f_account:'Account username',f_title:'Title',f_price:'Price NT$',f_desc:'Description',f_contact:'Contact (shown as plain text)',
  f_budget:'Budget NT$',f_counterparty:'Seller username',f_trade_price:'Sold price NT$',f_rating:'Rating (1–5 stars)',f_comment:'Comment (optional)',
  mp_fill_current:'Use current valuation',mp_submit_listing:'Post listing',mp_submit_want:'Post request',mp_submit_trade:'Submit trade report',
  mp_need_login:'Posting and reporting require verifying your Roblox account (no password).',mp_verify:'Verify my account',
@@ -219,9 +219,10 @@ function renderDashboard(){
   if(!dashListings||dashListings.configured===false){le.innerHTML='';return;}
   const items=(dashListings.listings||[]).slice(0,5);
   le.innerHTML=`<div class="card" style="max-width:920px;margin:18px auto 8px"><h3 style="margin-top:0">${esc(t('dash_latest'))}</h3>${
-    items.length?items.map(l=>`<div class="rankrow"><span><b>${esc(l.title||l.account_username||'')}</b> <span class="muted">${esc(l.account_username||'')}</span></span><span>${nt(l.price_twd)}</span></div>`).join('')
+    items.length?items.map(l=>`<div class="rankrow"><span><b>${esc(l.title||l.account_username||'')}</b> <span class="muted">${esc(l.account_username||'')}</span><br><span class="small">${estSlotHtml(l)}</span></span><span>${nt(l.price_twd)}</span></div>`).join('')
     :`<p class="small muted">${esc(t('dash_no_listing'))}</p>`}
     <div class="controls"><button class="btn ghost small" data-goto-tab="marketplace" type="button">${esc(t('dash_view_market'))}</button></div></div>`;
+  fillEstimates(le);
 }
 async function loadDashboard(){
   const [m,l]=await Promise.allSettled([
@@ -305,10 +306,58 @@ function loginHintHtml(){
   if(authUser)return'';
   return`<div class="loginnotice" style="margin:14px 0">${esc(t('mp_need_login'))} <button class="btn small" type="button" data-verify>${esc(t('mp_verify'))}</button></div>`;
 }
+/* v3.2 實時估價：本站估價一律即時重算（伺服器 8 分鐘短快取），
+   不顯示刊登存的舊值、賣家不能手填。列表先骨架，算好再填入。 */
+function estTimeText(iso){
+  if(!iso)return'';
+  const d=new Date(iso);if(isNaN(d))return'';
+  return tf('mp_est_updated',{time:String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')});
+}
+function estimateHtml(est,price){
+  if(!est||!est.ok||est.estimateTwd==null){
+    const why=est&&est.reason==='not_found'?'（'+esc(t('mp_est_notfound'))+'）':'';
+    return`<span class="badge warn">${esc(t('mp_est_fail'))}${why}</span>`;
+  }
+  let diff='';
+  if(price>0&&est.estimateTwd>0){
+    const pct=Math.round((price/est.estimateTwd-1)*100);
+    const signed=(pct>0?'+':'')+pct;
+    if(pct>10)diff=` <span class="badge bad">${esc(tf('mp_above',{pct}))}</span>`;
+    else if(pct<-10)diff=` <span class="badge good">${esc(tf('mp_below',{pct:signed}))}</span>`;
+    else diff=` <span class="badge warn">${esc(tf('mp_fair',{pct:signed}))}</span>`;
+  }
+  const priv=est.inventoryPublic===false?` <span class="badge warn">${esc(t('mp_inv_private'))}</span>`:'';
+  return`${esc(t('mp_estimate'))} <b>${nt(est.estimateTwd)}</b> <span class="muted">・${esc(estTimeText(est.estimatedAt))}</span>${diff}${priv}`;
+}
+function estSlotHtml(l){
+  if(l._est)return`<span class="estslot">${estimateHtml(l._est,Number(l.price_twd)||0)}</span>`;
+  if(!l.account_username)return'';
+  return`<span class="estslot" data-est-for="${esc(l.account_username)}" data-est-price="${Number(l.price_twd)||0}"><span class="estskel">${esc(t('mp_est_loading'))}</span></span>`;
+}
+async function fillEstimates(root){
+  const scope=root||document;
+  const slots=[...scope.querySelectorAll('[data-est-for]')];
+  if(!slots.length)return;
+  const names=[...new Set(slots.map(s=>s.dataset.estFor))];
+  for(let i=0;i<names.length;i+=8){
+    const chunk=names.slice(i,i+8);
+    let estimates={};
+    try{
+      const res=await fetchJson('/api/admin-records?action=estimates&usernames='+encodeURIComponent(chunk.join(',')));
+      estimates=res.json?.estimates||{};
+    }catch{}
+    for(const slot of slots){
+      if(!chunk.includes(slot.dataset.estFor)||!document.contains(slot))continue;
+      const est=estimates[slot.dataset.estFor.toLowerCase()]||null;
+      slot.innerHTML=estimateHtml(est,Number(slot.dataset.estPrice)||0);
+      slot.removeAttribute('data-est-for');
+    }
+  }
+}
 function listingCard(l){
   return`<div class="listing"><h4>${esc(l.title||l.account_username||'')}</h4>
    <div class="lprice">${nt(l.price_twd)}</div>
-   <div class="lmeta">${esc(t('mp_account'))}：${esc(l.account_username||'—')}${l.estimate_twd!=null?`・${esc(t('mp_estimate'))} ${nt(l.estimate_twd)}`:''}<br>
+   <div class="lmeta">${esc(t('mp_account'))}：${esc(l.account_username||'—')}<br>${estSlotHtml(l)}<br>
    ${esc(t('mp_seller'))}：<button class="sellerbtn" type="button" data-seller="${esc(l.seller_username||'')}">${esc(l.seller_username||'—')}</button>・${esc(t('mp_posted'))} ${esc(dateOnly(l.created_at))}<br>
    ${esc(t('mp_contact'))}：${esc(l.contact||'—')}</div>
    ${l.description?`<p class="ldesc">${esc(l.description)}</p>`:''}</div>`;
@@ -357,9 +406,10 @@ function renderMarketplace(keepForm){
     <div class="formgrid">
      ${field('lfAccount',t('f_account'))}${field('lfTitle',t('f_title'))}
      ${field('lfPrice',t('f_price'),'number')}${field('lfContact',t('f_contact'),'text')}
+     <div class="full"><label class="f">${esc(t('mp_estimate'))} <span class="muted">（${esc(t('mp_est_auto'))}）</span></label>
+      <div class="estbox" id="lfEstimateBox"><span class="muted">${esc(t('mp_est_hint'))}</span></div></div>
     </div>
     <details class="guide"><summary>${esc(t('mp_optional'))}</summary><div class="formgrid">
-     ${field('lfEstimate',t('f_estimate'),'number')}
      ${textareaField('lfDesc',t('f_desc'),1000)}
     </div></details>
     <div id="lfSuggest"></div><div id="lfPreview"></div><p class="small muted" id="lfDraftNote"></p>
@@ -418,8 +468,37 @@ function markInvalid(ids){
   if(first)first.focus();
   toast(t('mp_required'),'err');
 }
+let lfEst=null,lfEstTimer=null,lfEstSeq=0;
+function currentLfEst(){
+  const acc=$('#lfAccount')?.value.trim()||'';
+  return (lfEst&&acc&&lfEst.username.toLowerCase()===acc.toLowerCase()&&lfEst.ok)?lfEst.estimateTwd:0;
+}
+function scheduleLfEstimate(){
+  const acc=$('#lfAccount')?.value.trim()||'',box=$('#lfEstimateBox');
+  clearTimeout(lfEstTimer);
+  if(!box)return;
+  if(!/^[A-Za-z0-9_]{3,20}$/.test(acc)){
+    lfEst=null;box.innerHTML=`<span class="muted">${esc(t('mp_est_hint'))}</span>`;updateListingAssist();return;
+  }
+  if(lfEst&&lfEst.username.toLowerCase()===acc.toLowerCase()){box.innerHTML=estimateHtml(lfEst,Number($('#lfPrice')?.value)||0);return;}
+  box.innerHTML=`<span class="estskel">${esc(t('mp_est_loading'))}</span>`;
+  const seq=++lfEstSeq;
+  lfEstTimer=setTimeout(async()=>{
+    let est=null;
+    try{
+      const res=await fetchJson('/api/admin-records?action=estimates&usernames='+encodeURIComponent(acc));
+      est=res.json?.estimates?.[acc.toLowerCase()]||null;
+    }catch{}
+    if(seq!==lfEstSeq||!document.contains(box))return;
+    lfEst=est?{...est,username:est.username||acc}:null;
+    box.innerHTML=estimateHtml(lfEst,Number($('#lfPrice')?.value)||0);
+    updateListingAssist();
+  },600);
+}
 function updateListingAssist(){
-  const est=Number($('#lfEstimate')?.value)||0,sug=$('#lfSuggest'),prev=$('#lfPreview');
+  const est=currentLfEst(),sug=$('#lfSuggest'),prev=$('#lfPreview');
+  const box=$('#lfEstimateBox');
+  if(box&&lfEst&&currentLfEst())box.innerHTML=estimateHtml(lfEst,Number($('#lfPrice')?.value)||0);
   if(sug){
     if(est>0){const lo=Math.round(est*0.68),mid=Math.round(est*1.0),hi=Math.round(est*1.12);
       sug.innerHTML=`<div class="suggestbox"><b>${esc(t('mp_suggest'))}</b><p class="small muted">${esc(tf('mp_suggest_p',{lo:nt(lo),mid:nt(mid),hi:nt(hi)}))}</p><div class="controls">${[lo,mid,hi].map(v=>`<button class="btn ghost small" type="button" data-suggest="${v}">${nt(v)}</button>`).join('')}</div></div>`;
@@ -428,10 +507,10 @@ function updateListingAssist(){
   }
   if(prev){
     const title=$('#lfTitle')?.value.trim(),acc=$('#lfAccount')?.value.trim(),price=Number($('#lfPrice')?.value)||0;
-    prev.innerHTML=(title||acc||price)?`<p class="small muted" style="margin:14px 0 6px"><b>${esc(t('mp_preview'))}</b>・${esc(t('mp_preview_p'))}</p>`+listingCard({title:title||acc,account_username:acc,price_twd:price,estimate_twd:est||null,seller_username:authUser?authUser.username:'—',contact:$('#lfContact')?.value.trim(),description:$('#lfDesc')?.value.trim(),created_at:new Date().toISOString()}):'';
+    prev.innerHTML=(title||acc||price)?`<p class="small muted" style="margin:14px 0 6px"><b>${esc(t('mp_preview'))}</b>・${esc(t('mp_preview_p'))}</p>`+listingCard({title:title||acc,account_username:acc,price_twd:price,_est:(lfEst&&acc&&lfEst.username.toLowerCase()===acc.toLowerCase())?lfEst:null,seller_username:authUser?authUser.username:'—',contact:$('#lfContact')?.value.trim(),description:$('#lfDesc')?.value.trim(),created_at:new Date().toISOString()}):'';
   }
 }
-const MP_DRAFT_IDS=['lfAccount','lfTitle','lfPrice','lfEstimate','lfDesc','lfContact','wfTitle','wfBudget','wfDesc','wfContact'];
+const MP_DRAFT_IDS=['lfAccount','lfTitle','lfPrice','lfDesc','lfContact','wfTitle','wfBudget','wfDesc','wfContact'];
 function saveMpDraft(){
   const vals={};for(const id of MP_DRAFT_IDS){const e=$('#'+id);if(e)vals[id]=e.value;}
   try{localStorage.setItem('rv_mp_draft',JSON.stringify(vals));}catch{}
@@ -461,24 +540,26 @@ function bindMarketplace(){
       const c=document.querySelector(`[data-count-for="${el.id}"]`);
       if(c&&el.maxLength>0)c.textContent=el.value.length+'/'+el.maxLength;
       if(MP_DRAFT_IDS.includes(el.id))saveMpDraft();
-      if(['lfAccount','lfTitle','lfPrice','lfEstimate','lfDesc','lfContact'].includes(el.id))updateListingAssist();
+      if(el.id==='lfAccount')scheduleLfEstimate();
+      if(['lfAccount','lfTitle','lfPrice','lfDesc','lfContact'].includes(el.id))updateListingAssist();
     });
     const c=document.querySelector(`[data-count-for="${el.id}"]`);
     if(c&&el.maxLength>0)c.textContent=el.value.length+'/'+el.maxLength;
   });
   updateListingAssist();
+  scheduleLfEstimate();
+  fillEstimates($('#marketplaceRoot'));
   $$('#marketplaceRoot [data-seller]').forEach(b=>b.onclick=()=>showSeller(b.dataset.seller));
   on('#lfFill',()=>{
     if(!current){toast(t('mp_fill_none'));return;}
     $('#lfAccount').value=current.profile.user.name;
-    $('#lfEstimate').value=Math.round(compute(current).prices['合理市場價']);
     if(!$('#lfTitle').value)$('#lfTitle').value=current.profile.user.name;
-    if(!$('#lfPrice').value)$('#lfPrice').value=$('#lfEstimate').value;
-    const _od=$('#lfEstimate')?.closest('details');if(_od)_od.open=true;updateListingAssist();saveMpDraft();toast(t('mp_fill_current')+' ✓');
+    if(!$('#lfPrice').value)$('#lfPrice').value=Math.round(compute(current).prices['合理市場價']);
+    scheduleLfEstimate();updateListingAssist();saveMpDraft();toast(t('mp_fill_current')+' ✓');
   });
   on('#lfSubmit',async()=>{const _btn=$('#lfSubmit');if(_btn){_btn.disabled=true;_btn.textContent=t('working');}try{
     const body={account_username:$('#lfAccount').value.trim(),title:$('#lfTitle').value.trim(),
-      price_twd:Number($('#lfPrice').value),estimate_twd:$('#lfEstimate').value?Number($('#lfEstimate').value):null,
+      price_twd:Number($('#lfPrice').value),
       description:$('#lfDesc').value.trim(),contact:$('#lfContact').value.trim()};
     const badL=[!body.account_username&&'lfAccount',!body.title&&'lfTitle',!(body.price_twd>0)&&'lfPrice',!body.contact&&'lfContact'].filter(Boolean);if(badL.length)return markInvalid(badL);
     try{await postUserData('listing',body);mp.msg=t('mp_posted_ok');toast(t('mp_posted_ok'));try{localStorage.removeItem('rv_mp_draft');}catch{}clearCache('listings');await loadListings();renderMarketplace(false);}
@@ -581,6 +662,7 @@ function renderProfile(){
   };
   $$('#profileRoot [data-del-listing]').forEach(b=>b.onclick=()=>del('listing',b.dataset.delListing));
   $$('#profileRoot [data-del-want]').forEach(b=>b.onclick=()=>del('want',b.dataset.delWant));
+  fillEstimates(el);
 }
 async function loadProfile(){
   renderProfile();

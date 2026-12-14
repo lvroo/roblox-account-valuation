@@ -110,3 +110,8 @@ input.invalid,textarea.invalid{border-color:var(--bad);box-shadow:0 0 0 3px colo
 
 details.plainfold{border:0;background:transparent;padding:0;margin:0}
 details.plainfold>summary{font-size:17px;font-weight:750;cursor:pointer;padding:6px 0;min-height:44px;display:flex;align-items:center}
+/* v3.2 實時估價 */
+.estslot{display:inline-block;min-height:1.4em}
+.estskel{color:var(--muted);animation:estpulse 1.2s ease-in-out infinite}
+@keyframes estpulse{0%,100%{opacity:.45}50%{opacity:1}}
+.estbox{border:1px solid var(--border);border-radius:10px;padding:10px 12px;background:var(--surface2);font-size:14px;min-height:42px;display:flex;align-items:center;flex-wrap:wrap;gap:4px}
