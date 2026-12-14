@@ -8,7 +8,7 @@
 import { sessionUser } from './_auth.js';
 import { sendJson, rateHit, supabase, supabaseConfigured } from './_records.js';
 
-const KINDS = new Set(['snapshots', 'params', 'supplement']);
+const KINDS = new Set(['snapshots', 'params', 'supplement', 'watchlist']);
 const MAX_PAYLOAD_BYTES = 200 * 1024;
 
 async function readJsonLarge(req) {
@@ -42,6 +42,12 @@ function validPayload(kind, payload) {
     return v && typeof v === 'object' && !Array.isArray(v) &&
       Object.keys(v).length <= 20 &&
       Object.values(v).every(x => Number.isFinite(Number(x)));
+  }
+  if (kind === 'watchlist') {
+    if (!Array.isArray(payload.items) || payload.items.length > 50) return false;
+    return payload.items.every(w => w && typeof w === 'object' &&
+      typeof w.username === 'string' && w.username.length <= 20 &&
+      Number.isFinite(Number(w.lastNT ?? 0)));
   }
   if (kind === 'supplement') {
     const v = payload.values;

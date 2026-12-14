@@ -18,6 +18,26 @@ function taipeiTodayStartUtc() {
 
 export default async function handler(req, res) {
   const q = req.query || {};
+  if (q.action === 'public-stats') {
+    // Public leaderboard: aggregate only (username, count, max estimate).
+    if (!supabaseConfigured()) return sendJson(res, 200, { hot: [], top: [] });
+    if (rateHit('public-stats:' + ipHash(req), 60, 60000)) return sendJson(res, 429, { error: 'too many requests' });
+    try {
+      const r = await supabase('/rest/v1/search_logs?select=username,estimate_twd,created_at&success=eq.true&order=created_at.desc&limit=10000');
+      if (!r.ok) return sendJson(res, 200, { hot: [], top: [] });
+      const weekAgo = Date.now() - 7 * 86400e3;
+      const counts = new Map(), best = new Map();
+      for (const x of r.body || []) {
+        if (!x.username) continue;
+        if (new Date(x.created_at).getTime() >= weekAgo) counts.set(x.username, (counts.get(x.username) || 0) + 1);
+        if (x.estimate_twd > 0) best.set(x.username, Math.max(best.get(x.username) || 0, x.estimate_twd));
+      }
+      const hot = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([username, count]) => ({ username, count }));
+      const top = [...best.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([username, estimate_twd]) => ({ username, estimate_twd }));
+      res.setHeader('cache-control', 'public, max-age=300');
+      return sendJson(res, 200, { hot, top });
+    } catch { return sendJson(res, 200, { hot: [], top: [] }); }
+  }
   if (q.action === 'status') {
     return sendJson(res, 200, {
       configured: supabaseConfigured() && adminConfigured(),
