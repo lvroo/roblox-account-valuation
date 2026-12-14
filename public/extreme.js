@@ -1,4 +1,4 @@
-/* extreme.js — v5.0 全站翻新增強層
+/* extreme.js — v5.3 全功能整理增強層
    defer 載入於 app.js、platform.js 之後；只做前端行為與 DOM 注入，不改估價邏輯。
    原則：資料取自既有 DOM／既有 API；查不到或推估的項目一律誠實標示，不編造。
    每個模組以 try/catch 包覆，任一模組失敗不影響主站。 */
@@ -22,10 +22,14 @@ const debounce=(fn,ms)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>f
 const clampN=(v,a,b)=>Math.max(a,Math.min(b,v));
 const hashStr=s=>{let h=0;const str=String(s||'');for(let i=0;i<str.length;i++)h=((h<<5)-h+str.charCodeAt(i))|0;return 'h'+(h>>>0).toString(36);};
 function run(name,fn){try{fn();}catch(e){try{console.warn('[extreme]',name,e);}catch(_){}}}
-const TABS=['single','batch','snapshots','params','tools','market','marketplace','profile','help'];
+/* v5.3 主導航順序：主要 單一估價/市集/市場行情/更多工具/個人頁/幫助中心，次要 批次/快照/參數（鍵盤 1–9 依此順序） */
+const TABS=['single','marketplace','market','tools','profile','help','batch','snapshots','params'];
 function currentTab(){const b=q('#mainTabs button.on');return b?b.dataset.tab:'single';}
 function gotoTab(name){if(!TABS.includes(name))return;const b=q('#mainTabs button[data-tab="'+name+'"]');
-  if(b&&!b.classList.contains('on'))b.click();}
+  if(!b)return;
+  if(!b.classList.contains('on'))b.click();
+  /* 次要分頁在窄螢幕可能被擠出可視區：捲入可見，不跳動頁面本身 */
+  try{b.scrollIntoView({block:'nearest',inline:'center',behavior:prefs.motion==='reduce'?'auto':'smooth'});}catch(e){}}
 function relTimeX(iso){const d=new Date(iso);if(isNaN(d))return'';
   const m=Math.floor((Date.now()-d)/60000);
   if(m<1)return'剛剛';if(m<60)return m+' 分鐘前';if(m<1440)return Math.floor(m/60)+' 小時前';
@@ -75,7 +79,7 @@ function buildSettings(){
   const head=q('.headright');if(!head||q('[data-ext-gear]'))return;
   const gear=document.createElement('button');
   gear.type='button';gear.className='authbtn';gear.dataset.extGear='1';
-  gear.setAttribute('aria-label','設定');
+  gear.setAttribute('aria-label','設定');gear.setAttribute('aria-haspopup','dialog');gear.setAttribute('aria-expanded','false');gear.title='設定（明暗、字體、動畫）';
   gear.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.24.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"/></svg>';
   head.appendChild(gear);
   const panel=document.createElement('div');
@@ -88,30 +92,34 @@ function buildSettings(){
   panel.innerHTML=
     '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px">'+
     '<h3>設定</h3><button type="button" class="btn ghost small" data-ext-settings-close>關閉</button></div>'+
-    '<p class="small muted">這裡改的是「看起來、用起來」的感覺，不會影響估價結果。設定只存在這台裝置的瀏覽器，不會上傳，換裝置要重新設定。</p>'+
+    '<p class="small muted">這裡改的是「看起來、用起來」的感覺，不會影響估價結果。設定只存在這台裝置的瀏覽器，不會上傳，換裝置要重新設定。</p>'+'<h4 class="setgroup">外觀</h4>'+
     '<div class="setrow"><div><b>畫面明暗（主題）</b><p>淺色像白天、深色像夜間模式，晚上看比較不刺眼。「跟隨系統」會跟著手機／電腦的設定走；「定時深色」是每天 19:00 到隔天 07:00 自動變深色。</p></div>'+
       '<select data-ext-set="theme" style="max-width:190px">'+
       '<option value="follow">跟隨系統</option><option value="light">淺色</option>'+
       '<option value="dark">深色</option><option value="scheduled">定時深色</option></select></div>'+
     '<div class="setrow" style="flex-direction:column;align-items:stretch"><div><b>強調色（按鈕和重點文字的顏色）</b><p>選一個你看得舒服的顏色，點了馬上生效。只是換顏色，不影響任何功能或價格。</p></div>'+
       '<div class="controls" style="flex-wrap:wrap">'+swatches+'</div></div>'+
-    '<div class="setrow"><div><b>字體大小</b><p>選「放大」後，全站的字和行距都會變大一級，看起來比較不吃力；手機上版面會自動調整，不會擠成一團。</p></div>'+
+    '<h4 class="setgroup">閱讀與動畫</h4>'+'<div class="setrow"><div><b>字體大小</b><p>選「放大」後，全站的字和行距都會變大一級，看起來比較不吃力；手機上版面會自動調整，不會擠成一團。</p></div>'+
       '<select data-ext-set="font" style="max-width:150px">'+
       '<option value="standard">標準</option><option value="large">放大</option></select></div>'+
     '<div class="setrow"><div><b>動畫效果</b><p>選「減少動畫」後，畫面切換幾乎不再滑動、放大或閃爍，眼睛比較不累，也比較省電。</p></div>'+
       '<select data-ext-set="motion" style="max-width:150px">'+
       '<option value="follow">跟隨系統</option><option value="reduce">減少動畫</option></select></div>'+
-    '<div class="setrow"><div><b>震動回饋（手機）</b><p>打開時，收藏、送出、切換分頁等操作會輕輕震一下，讓你知道有按到。不喜歡就關掉，電腦上沒有作用。</p></div>'+
+    '<h4 class="setgroup">提醒與回饋</h4>'+'<div class="setrow"><div><b>震動回饋（手機）</b><p>打開時，收藏、送出、切換分頁等操作會輕輕震一下，讓你知道有按到。不喜歡就關掉，電腦上沒有作用。</p></div>'+
       '<input type="checkbox" data-ext-set="vibrate" aria-label="震動回饋"></div>'+
     '<div class="setrow"><div><b>通知紅點</b><p>打開時，右上角鈴鐺會顯示未讀通知的數字。關掉只是不顯示數字，通知本身還在，點鈴鐺一樣看得到。</p></div>'+
       '<input type="checkbox" data-ext-set="notif" aria-label="通知紅點"></div>'+
     '<p class="small muted" style="margin-top:14px">電腦鍵盤快捷鍵（打字時不會觸發）：按 / 直接跳到搜尋框、按 1–9 切換分頁、按 ? 看說明、按 Esc 關閉彈窗。</p>';
   document.body.appendChild(panel);
   const setSettingsOpen=open=>{
-    if(open){panel.hidden=false;void panel.offsetWidth;panel.classList.add('open');}
-    else{panel.classList.remove('open');
-      setTimeout(()=>{if(!panel.classList.contains('open'))panel.hidden=true;},380);}
+    if(open){panel.hidden=false;void panel.offsetWidth;panel.classList.add('open');
+      document.body.classList.add('ext-settings-open');
+      const c=q('[data-ext-settings-close]',panel);if(c)c.focus({preventScroll:true});}
+    else{panel.classList.remove('open');document.body.classList.remove('ext-settings-open');
+      setTimeout(()=>{if(!panel.classList.contains('open'))panel.hidden=true;},380);
+      if(panel.contains(document.activeElement))gear.focus({preventScroll:true});}
     gear.setAttribute('aria-expanded',String(open));};
+  panel.__extClose=()=>setSettingsOpen(false);
   gear.addEventListener('click',()=>{
     setSettingsOpen(!panel.classList.contains('open'));applyPrefs();});
   panel.addEventListener('click',e=>{
@@ -153,11 +161,8 @@ function buildChrome(){
     d.querySelector('[data-ext-offline-reload]').addEventListener('click',()=>location.reload());
     document.body.appendChild(d);}
   if(!q('[data-ext-sync-wrap]')){const wrap=document.createElement('div');
-    wrap.dataset.extSyncWrap='1';
-    wrap.style.cssText='position:fixed;left:14px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:1050;'+
-      'display:flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;'+
-      'background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow);'+
-      'font-size:12.5px;color:var(--muted);pointer-events:none';
+    wrap.dataset.extSyncWrap='1';wrap.className='ext-syncpill';
+    /* 位置由 extreme.css 統一管理（與比較托盤/離線/回頂錯開） */
     wrap.title='本機儲存指示：偏好與草稿存在這台裝置，不代表雲端同步';
     wrap.style.opacity='0';wrap.style.transition='opacity .35s ease';
     wrap.innerHTML='<span class="syncdot" data-ext-sync="1"></span>'+
@@ -182,10 +187,10 @@ function setOfflineBar(){
   const txt=q('[data-ext-offline-text]',bar);
   if(!navigator.onLine){
     if(txt)txt.textContent='目前沒有網路：你看到的是先前已載入的內容。估價、市集和私訊都需要連線，下一步：檢查 Wi-Fi／行動數據，恢復後按「重新整理」。';
-    bar.classList.add('show');
+    bar.classList.add('show');document.body.classList.add('ext-offline-open');
   }else if(bar.classList.contains('show')){
     if(txt)txt.textContent='已恢復連線，可以繼續估價和看市集了。';
-    setTimeout(()=>{if(navigator.onLine)bar.classList.remove('show');},2400);
+    setTimeout(()=>{if(navigator.onLine){bar.classList.remove('show');document.body.classList.remove('ext-offline-open');}},2400);
   }
 }
 /* (32) 同步指示：監聽 localStorage 寫入（本機儲存，非雲端） */
@@ -236,15 +241,15 @@ function initTabDeepLink(){
 /* ---------- (37) 新手導覽（四步，可跳過，記住已看） ---------- */
 const TOUR_STEPS=[
   {tab:'single',title:'第 1 步：輸入名字估價',body:'在搜尋框輸入 Roblox 的 username（登入用的英文名字，不是顯示名稱），按「開始估價」就會逐項算給你看。重要：估價前先照首頁橘色框的教學把道具欄設為公開，不然很多物品查不到、價格會偏低。'},
-  {tab:'marketplace',title:'第 2 步：逛市集看刊登',body:'市集是別人刊登要賣的帳號。可以打關鍵字、拉價格區間篩選，按愛心收藏，按「加入比較」把最多 4 筆並排看。手機上把卡片右滑是收藏、左滑是私訊賣家。'},
-  {tab:'marketplace',title:'第 3 步：私訊與出價',body:'點「私訊賣家」就能聊天和出價。提醒：本站只是讓買賣雙方聯絡，不經手金錢、也不保證交易安全，付款前請自己查證對方帳號，太便宜的刊登要特別小心。'},
-  {tab:null,title:'第 4 步：調整成你舒服的樣子',body:'右上角齒輪是設定：可以換深色／淺色、放大字體、減少動畫，每個選項旁邊都有白話說明。設定只存在這台裝置，不會影響估價。'}];
+  {tab:'marketplace',title:'第 2 步：逛市集看刊登',body:'市集是別人刊登要賣的帳號。可以打關鍵字、拉價格區間篩選，按愛心收藏，按「加入比較」把最多 4 筆並排看。點「私訊賣家」就能聊天和出價；本站不經手金錢，付款前請自己查證對方帳號。'},
+  {tab:null,title:'第 3 步：行情、工具與次要功能',body:'上方主要分頁依序是：單一估價、市集、市場行情、更多工具、個人頁、幫助中心。比較少用的批次估價、快照紀錄、估價參數排在最後三個，需要時再點，不用先學。'},
+  {tab:null,title:'第 4 步：調整成你舒服的樣子',body:'右上角齒輪是設定：可以換深色／淺色、放大字體、減少動畫，每個選項旁邊都有白話說明。不懂的地方先看「幫助中心」。設定只存在這台裝置，不會影響估價。'}];
 let tourIdx=0;
 function showTour(){
   if(localStorage.getItem('rv_tour_done'))return;
   const _sp=new URLSearchParams(location.search);
   if(_sp.get('listing')||(_sp.get('tab')&&_sp.get('tab')!=='single'))return;
-  if(currentTab()!=='single'||q('.modal.open'))return;
+  if(currentTab()!=='single'||q('.modal.open')||q('.settings-panel.open'))return;
   const _u=q('#username');if(_u&&_u.value.trim())return;
   let el=q('.tour[data-ext-tour]');
   if(!el){el=document.createElement('div');el.className='tour';el.dataset.extTour='1';
@@ -252,7 +257,7 @@ function showTour(){
     document.body.appendChild(el);}
   const step=TOUR_STEPS[tourIdx];
   if(step.tab)gotoTab(step.tab);
-  el.hidden=false;
+  el.hidden=false;document.body.classList.add('ext-tour-open');
   el.innerHTML='<div class="tourcard"><div class="toursteps">'+
     TOUR_STEPS.map((_,i)=>'<i class="'+(i<=tourIdx?'on':'')+'"></i>').join('')+'</div>'+
     '<p class="small muted" style="margin:0 0 4px">快速認識本站（'+(tourIdx+1)+' / '+TOUR_STEPS.length+'）</p>'+
@@ -266,9 +271,10 @@ function showTour(){
   const prev=el.querySelector('[data-ext-tour-prev]');
   if(prev)prev.onclick=()=>{tourIdx=Math.max(0,tourIdx-1);showTour();};
   el.querySelector('[data-ext-tour-skip]').onclick=()=>endTour(el);
+  const nx=el.querySelector('[data-ext-tour-next]');if(nx)nx.focus({preventScroll:true});
 }
 function endTour(el){try{localStorage.setItem('rv_tour_done','1');}catch(e){}
-  if(el)el.hidden=true;gotoTab('single');}
+  if(el)el.hidden=true;document.body.classList.remove('ext-tour-open');gotoTab('single');}
 
 /* ---------- (19) 鍵盤快捷鍵 ---------- */
 function isTyping(el){return el&&(el.tagName==='INPUT'||el.tagName==='TEXTAREA'||
@@ -277,7 +283,10 @@ document.addEventListener('keydown',e=>{
   run('keyboard',()=>{
     if(e.key==='Escape'){
       closeViewer();closeQuickMenu();hideHover();
-      const panel=q('.settings-panel[data-ext-settings]');if(panel){panel.classList.remove('open');panel.hidden=true;}
+      const panel=q('.settings-panel[data-ext-settings]');
+      if(panel&&panel.classList.contains('open')&&panel.__extClose)panel.__extClose();
+      const tourEl=q('.tour[data-ext-tour]');
+      if(tourEl&&!tourEl.hidden)endTour(tourEl);
       const drop=q('#notifDrop');if(drop&&!drop.hidden){drop.hidden=true;
         q('#bellBtn')?.setAttribute('aria-expanded','false');}
       qa('.searchhist').forEach(h=>h.style.display='none');
@@ -296,7 +305,7 @@ document.addEventListener('keydown',e=>{
     if(e.key==='/'){e.preventDefault();gotoTab('single');
       const u=q('#username');if(u){u.focus();u.select&&u.select();}}
     else if(e.key==='?'){e.preventDefault();
-      askX({title:'鍵盤快捷鍵',desc:'／：聚焦搜尋框\n1–9：切換分頁（單一估價／批次／快照／參數／更多工具／行情／市集／個人頁／幫助中心）\n？：顯示這份說明\nEsc：關閉彈窗、選單與圖片檢視器\n圖片檢視器中：← → 切換圖片、滾輪縮放、雙擊放大',
+      askX({title:'鍵盤快捷鍵',desc:'／：聚焦搜尋框\n1–9：切換分頁（1 單一估價／2 市集／3 市場行情／4 更多工具／5 個人頁／6 幫助中心／7 批次估價／8 快照紀錄／9 估價參數）\n？：顯示這份說明\nEsc：關閉彈窗、選單與圖片檢視器\n圖片檢視器中：← → 切換圖片、滾輪縮放、雙擊放大',
         confirmText:'知道了',cancelText:'關閉'});}
     else if(/^[1-9]$/.test(e.key)){gotoTab(TABS[Number(e.key)-1]);vib(8);}
   });
@@ -339,8 +348,8 @@ let recentSig='';
 function renderRecent(){
   const dash=q('#dashboard');if(!dash)return;
   let box=q('[data-ext-recent]');
-  if(!box){box=document.createElement('section');box.className='card recentrow-wrap';
-    box.dataset.extRecent='1';box.style.cssText='max-width:920px;margin:18px auto 8px';
+  if(!box){box=document.createElement('section');box.className='card recentrow-wrap ext-homebox';
+    box.dataset.extRecent='1';
     dash.parentNode.insertBefore(box,dash);}
   const recent=recentList();
   const dashCards=qa('#dashListings [data-listing-card]').map(cardData).filter(Boolean);
@@ -357,21 +366,24 @@ function renderRecent(){
   if(sig===recentSig&&box.innerHTML)return;
   recentSig=sig;
   const chips=recent.length?recent.slice(0,8).map(x=>
-    '<button type="button" class="btn ghost small" style="white-space:normal;text-align:left;height:auto" data-ext-recent-item="'+
+    '<button type="button" class="btn ghost small ext-chip" data-ext-recent-item="'+
     escX(x.type)+':'+escX(x.id||x.acc)+'" data-ext-recent-acc="'+escX(x.acc||'')+'">'+
     escX(x.type==='account'?'帳號 '+x.acc:(x.title||x.acc||'刊登'))+
     (x.priceText?'・'+escX(x.priceText):'')+'</button>').join('')
-    :'<span class="small muted">尚無紀錄：看過的刊登與估價帳號會出現在這裡（存在本機）。</span>';
+    :'';
   const recHtml=recs.length?recs.map(c=>
-    '<button type="button" class="btn ghost small" style="white-space:normal;text-align:left;height:auto" data-ext-recent-item="listing:'+escX(c.id)+
+    '<button type="button" class="btn ghost small ext-chip" data-ext-recent-item="listing:'+escX(c.id)+
     '" data-ext-recent-acc="'+escX(c.acc)+'">'+escX(c.title)+'・'+escX(c.priceText)+'</button>').join('')
-    :'<span class="small muted">'+(prices.length?
-      '目前首頁刊登中沒有落在你最近看過價格區間內的項目。':
-      '先看幾筆刊登，這裡會依你看過的價格區間推薦首頁刊登。')+'</span>';
-  box.innerHTML='<h3 style="margin-top:0">最近看過</h3><div class="recentrow">'+chips+'</div>'+
-    (recent.length?'<div class="controls" style="margin-top:8px"><button type="button" class="btn ghost small" data-ext-recent-clear>清除紀錄</button></div>':'')+
-    '<h4 style="margin:16px 0 6px">依你看過的價格區間推薦</h4><div class="recentrow">'+recHtml+'</div>'+
-    '<p class="small muted" style="margin:8px 0 0">推薦只用首頁現有刊登與你本機的瀏覽紀錄計算，沒有額外追蹤。</p>';
+    :'';
+  /* 沒紀錄也沒推薦時整卡隱藏，不在首頁佔一個空區塊；有內容才出現 */
+  box.hidden=!recent.length&&!recs.length;
+  if(box.hidden){box.innerHTML='';return;}
+  box.innerHTML=(recent.length?
+    '<div class="ext-boxhead"><h3>最近看過</h3>'+
+    '<button type="button" class="btn ghost small" data-ext-recent-clear>清除紀錄</button></div>'+
+    '<div class="recentrow">'+chips+'</div>':'')+
+    (recs.length?'<h4 class="ext-subhead">依你看過的價格區間推薦</h4><div class="recentrow">'+recHtml+'</div>'+
+    '<p class="small muted ext-boxnote">推薦只用首頁現有刊登與你本機的瀏覽紀錄計算，沒有額外追蹤。</p>':'');
 }
 
 /* ---------- (14) 搜尋歷史／熱門關鍵字 ---------- */
@@ -439,7 +451,7 @@ async function loadActivity(){
     const items=((j.listings||j.data?.listings||[])||[]).filter(l=>l&&typeof l==='object').slice(0,6);
     if(!items.length){box.hidden=true;return;}
     box.hidden=false;
-    box.innerHTML='<h3 style="margin-top:0">即時動態・最新刊登</h3>'+
+    box.innerHTML='<div class="ext-boxhead"><h3>即時動態・最新刊登</h3></div>'+
       '<div class="activitywall">'+items.map(l=>
         '<div class="actrow" role="button" tabindex="0" style="cursor:pointer" data-ext-activity-item="'+escX(l.id??'')+
         '" data-ext-recent-acc="'+escX(l.account_username||'')+'">'+
@@ -454,8 +466,7 @@ async function loadActivity(){
 function buildActivity(){
   const dash=q('#dashboard');if(!dash||q('[data-ext-activity]'))return;
   const box=document.createElement('section');
-  box.className='card';box.dataset.extActivity='1';box.hidden=true;
-  box.style.cssText='max-width:920px;margin:18px auto 8px';
+  box.className='card ext-homebox';box.dataset.extActivity='1';box.hidden=true;
   dash.parentNode.insertBefore(box,dash);
   loadActivity();
   if(!activityTimer)activityTimer=setInterval(()=>{
@@ -470,12 +481,14 @@ function renderCompare(){
   let tray=q('#compareTray');
   if(!tray){tray=document.createElement('div');tray.id='compareTray';
     document.body.appendChild(tray);}
-  if(!compareItems.length){tray.classList.remove('show');tray.innerHTML='';return;}
-  tray.classList.add('show');
+  if(!compareItems.length){tray.classList.remove('show');tray.innerHTML='';
+    document.body.classList.remove('ext-compare-open');return;}
+  tray.classList.add('show');document.body.classList.add('ext-compare-open');
+  tray.setAttribute('role','region');tray.setAttribute('aria-label','比較托盤');
   const chips=compareItems.map((c,i)=>
-    '<span style="display:inline-flex;gap:6px;align-items:center;padding:6px 11px;border:1px solid var(--border);border-radius:999px;background:var(--surface2);font-size:13.5px">'+escX(c.title)+'・'+escX(c.priceText||'')+
-    ' <button type="button" class="linkbtn" data-ext-compare-remove="'+i+'" aria-label="移除">×</button></span>').join('');
-  const table=compareOpen?'<div style="overflow-x:auto;flex-basis:100%"><table class="cmp-table"><thead><tr><th>項目</th>'+
+    '<span class="ext-cmpchip">'+escX(c.title)+'・'+escX(c.priceText||'')+
+    ' <button type="button" class="ext-cmpx" data-ext-compare-remove="'+i+'" aria-label="從比較移除 '+escX(c.title)+'">×</button></span>').join('');
+  const table=compareOpen?'<div class="ext-cmptable tblwrap"><table class="cmp-table"><thead><tr><th>項目</th>'+
     compareItems.map(c=>'<th>'+escX(c.title)+'</th>').join('')+'</tr></thead><tbody>'+
     '<tr><td>售價</td>'+compareItems.map(c=>'<td class="num">'+escX(c.priceText||'—')+'</td>').join('')+'</tr>'+
     '<tr><td>帳號</td>'+compareItems.map(c=>'<td>'+escX(c.acc||'—')+'</td>').join('')+'</tr>'+
@@ -1920,12 +1933,12 @@ const HELP_FAQ=[
  {cat:'marketplace',q:'本站估價可以自己改嗎？售價可以自己定嗎？',kw:'本站估價 手填 改價 售價 建議售價',
   a:['本站估價不能改：它是系統依公開資料即時計算的，賣家手填的數字不會被採用，這樣買家才信得過。','售價可以自己定。發布時會顯示建議售價區間（快速成交／合理刊登／樂觀），點金額就能帶入；定太高沒人問、定太低自己吃虧，可以參考區間再決定。'],
   act:['去發布刊登看建議價','marketplace:post']},
- {cat:'marketplace',q:'需求牆、討論區是什麼？',kw:'需求牆 買家需求 討論區 發文 求助',
-  a:['需求牆是買家發布「想買什麼、預算多少」的地方；你是賣家的話可以去看看有沒有人找你的帳號類型。發布需求在「市集 → 發布」右邊表單。','討論區可以問估價、交易經驗和求助，分一般／交易／求助／曬帳號。不要在討論區貼密碼或個人資料；看到詐騙刊登請用檢舉，不要在留言吵。'],
-  act:['去需求牆看看','marketplace:wants']},
+ {cat:'marketplace',q:'求購牆、討論區是什麼？',kw:'求購牆 買家求購 討論區 發文 求助',
+  a:['求購牆是買家發布「想買什麼、預算多少」的地方；你是賣家的話可以去看看有沒有人找你的帳號類型。發布求購在「市集 → 發布」右邊表單。','討論區可以問估價、交易經驗和求助，分一般／交易／求助／曬帳號。不要在討論區貼密碼或個人資料；看到詐騙刊登請用檢舉，不要在留言吵。'],
+  act:['去求購牆看看','marketplace:wants']},
  {cat:'marketplace',q:'刊登後怎麼管理？可以刪除、續刊、置頂嗎？',kw:'我的刊登 刪除 續刊 置頂 批次 pin',
-  a:['到「個人頁 → 我的刊登」管理：可以續刊、置頂推廣（用點數）、刪除，也可以勾選多筆批次操作。刪除後買家就看不到，無法復原，按下去前會再確認一次。','如果你有設定交易 PIN，刪除等重要操作會要求輸入 PIN（4–8 位數字），請記好；忘記 PIN 會無法刪除刊登，需要聯絡站方處理。'],
-  act:['去我的刊登','profile:mine']},
+  a:['到「個人頁 → 我的」管理：可以續刊、置頂推廣（用點數）、刪除，也可以勾選多筆批次操作。刪除後買家就看不到，無法復原，按下去前會再確認一次。','如果你有設定交易 PIN，刪除等重要操作會要求輸入 PIN（4–8 位數字），請記好；忘記 PIN 會無法刪除刊登，需要聯絡站方處理。'],
+  act:['去我的刊登管理','profile:mine']},
  {cat:'marketplace',q:'成交後要做什麼？',kw:'成交回報 評分 賣家信譽 星',
   a:['到「市集 → 發布」下方的「成交回報＋給賣家評分」：填對方 username、成交價、給幾顆星和一句評語送出。','回報會累積成賣家信譽，幫助下一個買家判斷；也請只回報真的有成交的交易，不要灌水或報復性低分。'],
   act:['去成交回報','marketplace:post']},
@@ -1976,7 +1989,7 @@ const HELP_FAQ=[
   a:['不要先匯款給陌生人；確認信箱可以換綁；要求賣家公開道具欄，核對宣稱的資產真的在；價格異常便宜要提高警覺；保留對話與交易紀錄。','本站只是資訊媒合，不經手金錢、無法驗證所有權，也不能保證交易安全。另外提醒：帳號買賣違反 Roblox 條款，帳號可能被找回或封禁，交易前請自行評估風險。'],
   act:['用交易安全檢查','tools']},
  {cat:'safety',q:'看到疑似詐騙或冒名刊登怎麼辦？',kw:'檢舉 冒名 假刊登 黑名單 回報',
-  a:['在刊登卡或對話裡按「檢舉」，選原因（疑似詐騙／假刊登・冒名／價格異常／不當內容／其他）並補充說明送出，站方會審核處理。','檢舉前先截圖保留證據，不要先付款再檢舉；也不要在討論區公開對方個資。你的檢舉進度可在「個人頁 → 我的刊登」下方看到。'],
+  a:['在刊登卡或對話裡按「檢舉」，選原因（疑似詐騙／假刊登・冒名／價格異常／不當內容／其他）並補充說明送出，站方會審核處理。','檢舉前先截圖保留證據，不要先付款再檢舉；也不要在討論區公開對方個資。你的檢舉進度可在「個人頁 → 我的」下方看到。'],
   act:['去市集找刊登檢舉','marketplace:listings']},
  {cat:'safety',q:'有人要我給密碼或驗證碼，正常嗎？',kw:'密碼 驗證碼 盜號 不要給',
   a:['不正常。本站永遠不會跟你要密碼，驗證帳號只用 outfit 名稱驗證碼；任何人（包括自稱站方或賣家）要你的密碼、登入驗證碼，都不要給。','如果已經給了，立刻到 Roblox 改密碼並登出所有裝置，再檢查信箱綁定有沒有被改。'],
@@ -2000,7 +2013,7 @@ const HELP_GUIDES=[
  {t:'教學 3：刊登賣帳號',go:'marketplace:post',btn:'去發布刊登',
   steps:['先驗證帳號（只能刊登自己的帳號），道具欄公開讓本站估價算得準。',
          '市集 → 發布：填標題、售價（參考本站估價建議區間）、聯絡方式（不要填密碼）。',
-         '看預覽確認後按「發布刊登」；之後在個人頁 → 我的刊登管理、續刊或置頂。']},
+         '看預覽確認後按「發布刊登」；之後在個人頁 → 我的管理、續刊或置頂。']},
 ];
 let helpCat='all',helpQuery='';
 function helpTokens(){return helpQuery.trim().toLowerCase().split(/\s+/).filter(Boolean);}
@@ -2117,7 +2130,7 @@ function helpGo(dest){
   }
   if(dest==='inventory'){
     gotoTab('single');
-    setTimeout(()=>{const g=q('#inventoryGuide');
+    setTimeout(()=>{try{window.openInventoryGuide&&window.openInventoryGuide();}catch(e){}const g=q('#inventoryGuide');
       if(g){g.scrollIntoView({behavior:prefs.motion==='reduce'?'auto':'smooth',block:'start'});
         g.classList.add('help-flash');setTimeout(()=>g.classList.remove('help-flash'),1600);}},60);
     return;
@@ -2216,7 +2229,7 @@ function init(){
   }),30000);
   setTimeout(()=>run('tour',showTour),900);
 }
-window.Extreme={version:'5.0',prefs,openViewer,qrMatrix,drawQrCanvas,gotoTab,openHelp};
+window.Extreme={version:'5.3',prefs,openViewer,qrMatrix,drawQrCanvas,gotoTab,openHelp};
 if(document.readyState==='loading')
   document.addEventListener('DOMContentLoaded',init);
 else init();

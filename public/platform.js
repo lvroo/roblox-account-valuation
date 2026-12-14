@@ -25,7 +25,7 @@ zh:{
  dash_title:'市場儀表板',dash_robux:'Robux 行情',dash_coll:'收藏品中位 value',dash_gp:'熱門 Game Pass',dash_age:'老帳號價',
  dash_latest:'最新刊登',dash_no_listing:'市集尚無刊登，去市集看看或發布第一筆。',dash_view_market:'看全部刊登',
  src_date:'來源 {src}・查核 {date}',listing_not_sale:'刊登價非成交價，實際成交依市場而定。',
- market_title:'市場行情',market_sub:'第三方市場刊登價彙整，逐項標來源與查核日期。刊登價普遍高於成交價，僅供參考。',
+ market_title:'市場行情',market_sub:'第三方市場刊登價彙整，只作參考，不要直接當成交價。',
  market_age_chart:'老帳號價值曲線（依建立年份，R$ 等值）',market_activity:'站內估價活躍走勢（每日平均估價）',
  market_activity_src:'本站估價紀錄',market_activity_none:'站內估價紀錄累積中，尚無足夠資料繪製走勢，不編造數字。',
  market_gp:'熱門 Game Pass 價格',market_toy:'toy code／禮品卡高價飾品',market_coll:'收藏品 Top RAP',
@@ -34,20 +34,20 @@ zh:{
  loading:'載入中…',load_fail:'資料載入失敗，請稍後再試。',no_data:'尚無資料',
  mp_title:'市集',mp_disclaimer_t:'重要提醒：',
  mp_disclaimer:'帳號買賣違反 Roblox 服務條款，帳號可能被找回或封禁。本站僅提供資訊媒合，不經手任何金流、不保證交易安全，也無法驗證賣家身分與帳號所有權。請自行評估風險，交易前務必確認信箱可換綁、道具欄公開核對資產。',
- mp_soon:'市集即將開放，站長設定中。',mp_listings:'帳號刊登',mp_wants:'買家需求牆',
+ mp_soon:'市集即將開放，站長設定中。',mp_listings:'帳號刊登',mp_wants:'買家求購',
  mp_search_ph:'搜尋標題或帳號',mp_max_ph:'最高價 NT$',mp_sort_new:'最新優先',mp_sort_asc:'價格低到高',mp_sort_desc:'價格高到低',
- mp_filter:'篩選',mp_seller:'賣家',mp_account:'帳號',mp_estimate:'實時估價',mp_est_loading:'實時估價計算中…',mp_est_fail:'無法估價',mp_est_auto:'系統自動計算，賣家不能改',mp_est_updated:'{time} 更新',mp_above:'高於估價 +{pct}%',mp_below:'低於估價 {pct}%',mp_fair:'接近估價 {pct}%',mp_inv_private:'道具欄未公開，可能低估',mp_est_notfound:'查無此帳號',mp_est_hint:'輸入帳號後自動實時估價',mp_est_partial:'部分資料逾時，估價可能偏低',mp_contact:'聯絡方式',mp_posted:'發布於',
- mp_no_listings:'目前沒有符合的刊登。',mp_no_wants:'目前沒有買家需求。',mp_budget:'預算',mp_buyer:'買家',
- mp_post_listing:'發布刊登',mp_post_want:'發布需求',mp_trade:'成交回報＋給賣家評分',
+ mp_filter:'篩選',mp_seller:'賣家',mp_account:'帳號',mp_estimate:'本站估價',mp_est_loading:'本站估價計算中…',mp_est_fail:'無法估價',mp_est_auto:'系統自動計算，賣家不能改',mp_est_updated:'{time} 更新',mp_above:'高於估價 +{pct}%',mp_below:'低於估價 {pct}%',mp_fair:'接近估價 {pct}%',mp_inv_private:'道具欄未公開，可能低估',mp_est_notfound:'查無此帳號',mp_est_hint:'輸入帳號後自動算本站估價',mp_est_partial:'部分資料逾時，估價可能偏低',mp_contact:'聯絡方式',mp_posted:'發布於',
+ mp_no_listings:'目前沒有符合的刊登。',mp_no_wants:'目前沒有買家求購。',mp_budget:'預算',mp_buyer:'買家',
+ mp_post_listing:'發布刊登',mp_post_want:'發布求購',mp_trade:'成交回報＋給賣家評分',
  f_account:'帳號 username',f_title:'標題',f_price:'售價 NT$',f_desc:'說明',f_contact:'聯絡方式（僅顯示文字）',
  f_budget:'預算 NT$',f_counterparty:'賣家 username',f_trade_price:'成交價 NT$',f_rating:'評分（1–5 星）',f_comment:'評語（選填）',
- mp_fill_current:'帶入目前估價帳號',mp_submit_listing:'發布刊登',mp_submit_want:'發布需求',mp_submit_trade:'送出成交回報',
+ mp_fill_current:'帶入目前估價帳號',mp_submit_listing:'發布刊登',mp_submit_want:'發布求購',mp_submit_trade:'送出成交回報',
  mp_need_login:'發布與回報需要先驗證你的 Roblox 帳號（不用密碼）。',mp_verify:'驗證我的帳號',
  mp_posted_ok:'已發布。',mp_trade_ok:'成交回報已送出，謝謝。',mp_fill_none:'先在「單一估價」估一個帳號，再帶入。',
  mp_required:'請填必填欄位，價格需大於 0。',mp_rep:'賣家信譽',mp_rep_none:'這位賣家尚無成交評分。',
  mp_rep_summary:'{count} 筆成交回報，平均 {avg} 星',mp_close:'關閉',
- prof_title:'個人頁',prof_need_login:'驗證你的 Roblox 帳號後，這裡會顯示你的刊登、需求、成交回報、追蹤清單與估價歷史（不用密碼）。',
- prof_my_listings:'我的刊登',prof_my_wants:'我的需求',prof_my_trades:'我的成交回報',prof_watch:'追蹤清單',prof_history:'估價歷史',
+ prof_title:'個人頁',prof_need_login:'驗證你的 Roblox 帳號後，這裡會顯示你的刊登、求購、成交回報、追蹤清單與估價歷史（不用密碼）。',
+ prof_my_listings:'我的刊登',prof_my_wants:'我的求購',prof_my_trades:'我的成交回報',prof_watch:'追蹤清單',prof_history:'估價歷史',
  prof_snapshots:'快照',prof_verified:'已驗證',prof_delete:'刪除',prof_del_confirm:'確定刪除這一筆？',
  prof_mine_soon:'市集資料庫設定中，刊登／需求／成交暫時無法讀取；追蹤、歷史與快照仍可看。',
  prof_no_history:'尚無估價歷史。',prof_last_price:'上次估價',col_time:'時間',col_account:'帳號',col_price:'合理市場價',
@@ -65,18 +65,18 @@ zh:{
  acq_risks:'風險提醒',acq_script:'議價話術（一鍵複製）',acq_copy:'複製話術',acq_copied:'已複製',
  acq_no_user:'解析不到 username，改依刊登關鍵字粗估；建議跟賣家要 username 完整估價再出價。',
  discord_copied:'Discord 分享文已複製',copy_fail:'自動複製失敗，請手動複製：',modal_cancel:'取消',modal_ok:'確定',modal_delete:'刪除',modal_send:'送出',modal_copy:'複製',modal_copied:'已複製',modal_copy_hint:'已全選，請按複製',msg_ph:'輸入想跟賣家說的話…',chat_today:'今天',chat_yesterday:'昨天',chat_you:'你',chat_start:'開始對話',chat_empty:'還沒有訊息，打聲招呼開始吧。',chat_pick:'從左邊選一個對話，或到刊登卡私訊賣家。',chat_search:'搜尋對話',chat_no_result:'找不到符合的對話。',chat_back:'返回對話列表',chat_read:'已讀',chat_sent:'已送出',chat_failed:'送出失敗',chat_retry:'重試',chat_new:'有新訊息',chat_warn:'防詐提醒：不要先匯款給陌生人，確認信箱可換綁與道具欄資產再交易。',chat_q1:'還在嗎？',chat_q2:'可以議價嗎？',chat_q3:'超商繳費可以嗎？',chat_q4:'什麼時候方便交易？',chat_report_desc:'檢舉這位賣家的刊登？站方會審核處理。',chat_report_nolisting:'此對話沒有關聯刊登，無法檢舉。',pin_title2:'交易 PIN',
- ld_detail:'查看詳情',ld_full:'完整估價',ld_copy:'複製刊登文',ld_share:'分享',ld_copied:'刊登文已複製',ld_age:'帳齡',ld_created:'建立於',ld_years:'{y} 年',ld_followers:'追蹤者',ld_friends:'好友',ld_verified:'已驗證徽章',ld_breakdown:'實時估價組成',ld_highlights:'主要資產亮點',ld_top_coll:'Top 收藏品',ld_total_rap:'收藏品總 RAP',ld_coll_count:'收藏品 {types} 種・{qty} 件',ld_notable_gp:'知名 Game Pass',ld_gp_count:'共 {n} 個計價 Game Pass',ld_bundles:'角色禮包',ld_bundle_count:'共 {n} 個禮包',ld_inv_public:'道具欄公開',ld_inv_private2:'道具欄未公開',ld_suggest:'建議售價區間',ld_quick:'快速成交',ld_fair2:'合理刊登',ld_opt:'樂觀',ld_rep_none2:'賣家尚無評價',ld_rep2:'賣家評價 {count} 筆・平均 {avg} 星',ld_prev_names:'曾用名 {n} 個',ld_risk:'風險調整 {pct}%',ld_loading_detail:'帳號資料載入中…',ld_ago_min:'{n} 分鐘前',ld_ago_hr:'{n} 小時前',ld_ago_day:'{n} 天前',ld_just:'剛剛',ld_official_count:'官方飾品 {n} 件',ld_ugc_count:'UGC 飾品 {n} 件',
+ ld_detail:'查看詳情',ld_full:'完整估價',ld_copy:'複製刊登文',ld_share:'分享',ld_copied:'刊登文已複製',ld_age:'帳齡',ld_created:'建立於',ld_years:'{y} 年',ld_followers:'追蹤者',ld_friends:'好友',ld_verified:'已驗證徽章',ld_breakdown:'本站估價組成',ld_highlights:'主要資產亮點',ld_top_coll:'Top 收藏品',ld_total_rap:'收藏品總 RAP',ld_coll_count:'收藏品 {types} 種・{qty} 件',ld_notable_gp:'知名 Game Pass',ld_gp_count:'共 {n} 個計價 Game Pass',ld_bundles:'角色禮包',ld_bundle_count:'共 {n} 個禮包',ld_inv_public:'道具欄公開',ld_inv_private2:'道具欄未公開',ld_suggest:'建議售價區間',ld_quick:'快速成交',ld_fair2:'合理刊登',ld_opt:'樂觀',ld_rep_none2:'賣家尚無評價',ld_rep2:'賣家評價 {count} 筆・平均 {avg} 星',ld_prev_names:'曾用名 {n} 個',ld_risk:'風險調整 {pct}%',ld_loading_detail:'帳號資料載入中…',ld_ago_min:'{n} 分鐘前',ld_ago_hr:'{n} 小時前',ld_ago_day:'{n} 天前',ld_just:'剛剛',ld_official_count:'官方飾品 {n} 件',ld_ugc_count:'UGC 飾品 {n} 件',
  mp_count:'共 {n} 筆刊登',mp_wants_count:'共 {n} 筆需求',mp_clear:'清除篩選',mp_retry:'重試',
  mp_empty_t:'目前沒有符合的刊登',mp_empty_p:'換個關鍵字或放寬最高價試試；也可以發布第一筆刊登，讓買家找到你。',
- mp_want_empty_t:'目前沒有買家需求',mp_want_empty_p:'發布你的需求，寫清楚想要的帳號條件與預算，賣家會主動聯繫。',
+ mp_want_empty_t:'目前沒有買家求購',mp_want_empty_p:'發布你的求購，寫清楚想要的帳號條件與預算，賣家會主動聯繫。',
  mp_post_first:'發布刊登',mp_optional:'選填（可不填）',mp_more_actions:'發布需求／成交回報',mp_suggest:'建議售價區間',mp_suggest_p:'依本站估價：快速成交約 {lo}、合理刊登約 {mid}、樂觀約 {hi}。點金額直接帶入售價。',
  mp_preview:'刊登預覽',mp_preview_p:'買家在市集會看到的樣子，發布前先確認。',mp_draft:'草稿已自動儲存',
  f_required:'必填',copy_result:'複製結果',hist_recent:'最近查詢',hist_clear:'清除',
- prof_empty_listings:'你還沒有刊登。去市集發布第一筆，買家就能搜尋到你。',prof_empty_wants:'你還沒有發布需求。',
+ prof_empty_listings:'你還沒有刊登。去市集發布第一筆，買家就能搜尋到你。',prof_empty_wants:'你還沒有發布求購。去市集「發布」寫下想要的帳號和預算，賣家會主動聯繫。',
  prof_empty_watch:'追蹤清單是空的。到更多工具加入帳號，就能比對價格漲跌。',prof_goto_market:'去市集',prof_goto_tools:'去更多工具',
  market_guide_t:'價格怎麼看？來源說明',market_guide:'本頁價格來自第三方交易平台公開刊登（Eldorado、G2G、PlayerAuctions、U7BUY、ZeusX 等），逐項標來源與查核日期。刊登價普遍高於成交價，異常灌水與盜號低價已用中位數過濾；老帳號曲線依建立年份的空帳號市場行情，2014 年後為推估。站內活躍走勢只用本站真實估價紀錄，資料不足時不繪製、不編造。',
  mp_guide_t:'市集怎麼用？交易前必讀',mp_guide:'步驟：驗證帳號 → 發布刊登（可一鍵帶入目前估價與建議售價）→ 買家用你留的聯絡方式找你 → 成交後回報並給賣家評分。買家可先查賣家信譽、再用交易安全檢查核對帳號。注意：本站不經手金流、無法驗證所有權；不要先匯款給陌生人，確認信箱可換綁、道具欄公開核對資產再交易。',
- prof_guide_t:'個人頁說明',prof_guide:'這裡集中你的刊登、需求、成交回報、追蹤清單、估價歷史與快照。刊登與需求可隨時刪除；追蹤與快照驗證後同步雲端，換裝置也看得到。',
+ prof_guide_t:'個人頁說明',prof_guide:'這裡集中你的刊登、求購、成交回報、追蹤清單、估價歷史與快照。刊登與求購可隨時刪除；追蹤與快照驗證後同步雲端，換裝置也看得到。',
  working:'處理中…',error_prefix:'錯誤：',
 },
 en:{
@@ -95,7 +95,7 @@ en:{
  dash_title:'Market dashboard',dash_robux:'Robux rate',dash_coll:'Collectible median value',dash_gp:'Popular Game Pass',dash_age:'Old account price',
  dash_latest:'Latest listings',dash_no_listing:'No marketplace listings yet.',dash_view_market:'View all listings',
  src_date:'Source {src} · checked {date}',listing_not_sale:'Listing prices, not sold prices.',
- market_title:'Market',market_sub:'Third-party listing prices with sources and check dates. Listing prices are usually above sold prices.',
+ market_title:'Market',market_sub:'Third-party listing prices for reference only — not sold prices.',
  market_age_chart:'Old-account value by creation year (R$ equivalent)',market_activity:'Site valuation activity (daily average estimate)',
  market_activity_src:'this site\'s valuation records',market_activity_none:'Not enough site valuation history yet to draw a trend; no numbers are invented.',
  market_gp:'Popular Game Pass prices',market_toy:'Top toy code / gift-card items',market_coll:'Collectibles by RAP',
@@ -106,7 +106,7 @@ en:{
  mp_disclaimer:'Buying or selling accounts violates the Roblox Terms of Service; accounts may be recovered or banned. This site only lists information: it never handles payments, does not guarantee transaction safety, and cannot verify seller identity or ownership. Assess the risk yourself; before trading, confirm the email can be changed and the inventory is public so assets can be checked.',
  mp_soon:'Marketplace opening soon — the owner is still setting it up.',mp_listings:'Account listings',mp_wants:'Buyer requests',
  mp_search_ph:'Search title or account',mp_max_ph:'Max price NT$',mp_sort_new:'Newest first',mp_sort_asc:'Price low to high',mp_sort_desc:'Price high to low',
- mp_filter:'Filter',mp_seller:'Seller',mp_account:'Account',mp_estimate:'Live estimate',mp_est_loading:'Calculating live estimate…',mp_est_fail:'Cannot value',mp_est_auto:'Calculated by the system; sellers cannot edit it',mp_est_updated:'updated {time}',mp_above:'{pct}% above estimate',mp_below:'{pct}% vs estimate',mp_fair:'Near estimate {pct}%',mp_inv_private:'Inventory private; may be undervalued',mp_est_notfound:'Account not found',mp_est_hint:'Live estimate appears after entering the account',mp_est_partial:'Some data timed out; estimate may be low',mp_contact:'Contact',mp_posted:'Posted',
+ mp_filter:'Filter',mp_seller:'Seller',mp_account:'Account',mp_estimate:'Site estimate',mp_est_loading:'Calculating site estimate…',mp_est_fail:'Cannot value',mp_est_auto:'Calculated by the system; sellers cannot edit it',mp_est_updated:'updated {time}',mp_above:'{pct}% above estimate',mp_below:'{pct}% vs estimate',mp_fair:'Near estimate {pct}%',mp_inv_private:'Inventory private; may be undervalued',mp_est_notfound:'Account not found',mp_est_hint:'Site estimate appears after entering the account',mp_est_partial:'Some data timed out; estimate may be low',mp_contact:'Contact',mp_posted:'Posted',
  mp_no_listings:'No matching listings.',mp_no_wants:'No buyer requests yet.',mp_budget:'Budget',mp_buyer:'Buyer',
  mp_post_listing:'Post a listing',mp_post_want:'Post a request',mp_trade:'Report a trade + rate seller',
  f_account:'Account username',f_title:'Title',f_price:'Price NT$',f_desc:'Description',f_contact:'Contact (shown as plain text)',
@@ -135,7 +135,7 @@ en:{
  acq_risks:'Risk reminders',acq_script:'Negotiation script (one-click copy)',acq_copy:'Copy script',acq_copied:'Copied',
  acq_no_user:'No username parsed; rough estimate from listing keywords. Ask the seller for the username and run a full valuation before offering.',
  discord_copied:'Discord share text copied',copy_fail:'Auto-copy failed; copy manually:',modal_cancel:'Cancel',modal_ok:'OK',modal_delete:'Delete',modal_send:'Send',modal_copy:'Copy',modal_copied:'Copied',modal_copy_hint:'Selected — press copy',msg_ph:'Type your message to the seller…',chat_today:'Today',chat_yesterday:'Yesterday',chat_you:'You',chat_start:'Start chatting',chat_empty:'No messages yet. Say hello to start.',chat_pick:'Pick a conversation, or message a seller from a listing.',chat_search:'Search conversations',chat_no_result:'No matching conversations.',chat_back:'Back to conversations',chat_read:'Read',chat_sent:'Sent',chat_failed:'Failed',chat_retry:'Retry',chat_new:'New message',chat_warn:'Safety: never pay a stranger first; verify email transfer and inventory before trading.',chat_q1:'Is this still available?',chat_q2:'Is the price negotiable?',chat_q3:'Can I pay at a convenience store?',chat_q4:'When can we trade?',chat_report_desc:'Report this seller listing for review?',chat_report_nolisting:'No listing linked to this chat.',pin_title2:'Trade PIN',
- ld_detail:'Details',ld_full:'Full valuation',ld_copy:'Copy listing',ld_share:'Share',ld_copied:'Listing copied',ld_age:'Account age',ld_created:'Created',ld_years:'{y} years',ld_followers:'Followers',ld_friends:'Friends',ld_verified:'Verified badge',ld_breakdown:'Live estimate breakdown',ld_highlights:'Key assets',ld_top_coll:'Top collectibles',ld_total_rap:'Total collectible RAP',ld_coll_count:'{types} collectible types · {qty} items',ld_notable_gp:'Notable Game Passes',ld_gp_count:'{n} priced Game Passes',ld_bundles:'Bundles',ld_bundle_count:'{n} bundles',ld_inv_public:'Inventory public',ld_inv_private2:'Inventory private',ld_suggest:'Suggested price range',ld_quick:'Quick sale',ld_fair2:'Fair listing',ld_opt:'Optimistic',ld_rep_none2:'No seller ratings yet',ld_rep2:'Seller: {count} ratings · avg {avg} stars',ld_prev_names:'{n} previous names',ld_risk:'Risk adjustment {pct}%',ld_loading_detail:'Loading account data…',ld_ago_min:'{n} min ago',ld_ago_hr:'{n} hr ago',ld_ago_day:'{n} days ago',ld_just:'Just now',ld_official_count:'{n} official accessories',ld_ugc_count:'{n} UGC accessories',
+ ld_detail:'Details',ld_full:'Full valuation',ld_copy:'Copy listing',ld_share:'Share',ld_copied:'Listing copied',ld_age:'Account age',ld_created:'Created',ld_years:'{y} years',ld_followers:'Followers',ld_friends:'Friends',ld_verified:'Verified badge',ld_breakdown:'Site estimate breakdown',ld_highlights:'Key assets',ld_top_coll:'Top collectibles',ld_total_rap:'Total collectible RAP',ld_coll_count:'{types} collectible types · {qty} items',ld_notable_gp:'Notable Game Passes',ld_gp_count:'{n} priced Game Passes',ld_bundles:'Bundles',ld_bundle_count:'{n} bundles',ld_inv_public:'Inventory public',ld_inv_private2:'Inventory private',ld_suggest:'Suggested price range',ld_quick:'Quick sale',ld_fair2:'Fair listing',ld_opt:'Optimistic',ld_rep_none2:'No seller ratings yet',ld_rep2:'Seller: {count} ratings · avg {avg} stars',ld_prev_names:'{n} previous names',ld_risk:'Risk adjustment {pct}%',ld_loading_detail:'Loading account data…',ld_ago_min:'{n} min ago',ld_ago_hr:'{n} hr ago',ld_ago_day:'{n} days ago',ld_just:'Just now',ld_official_count:'{n} official accessories',ld_ugc_count:'{n} UGC accessories',
  mp_count:'{n} listings',mp_wants_count:'{n} requests',mp_clear:'Clear filters',mp_retry:'Retry',
  mp_empty_t:'No matching listings',mp_empty_p:'Try another keyword or raise the max price — or post the first listing.',
  mp_want_empty_t:'No buyer requests yet',mp_want_empty_p:'Post what you want and your budget so sellers can contact you.',
@@ -152,8 +152,8 @@ en:{
 /* v4.0 i18n additions: zh/en complete; zh-CN/ja cover main strings,
    missing keys fall back to zh via t(). */
 Object.assign(I18N.zh,{
- sub_listings:'刊登',sub_wants:'需求',sub_post:'發布',sub_inbox:'私訊・出價',sub_discuss:'討論',
- sub_overview:'總覽',sub_mine:'我的刊登',sub_favorites:'收藏',sub_settings:'設定',
+ sub_listings:'刊登',sub_wants:'求購',sub_post:'發布',sub_inbox:'私訊・出價',sub_discuss:'討論',
+ sub_overview:'總覽',sub_mine:'我的',sub_favorites:'收藏',sub_settings:'設定',
  not_configured:'此功能資料庫尚未設定，站長設定中，暫時無法使用。',retryable_error:'操作失敗，請稍後再試。',need_login_action:'請先驗證你的 Roblox 帳號再操作（不用密碼）。',
  own_verified:'所有權已驗證',own_unverified:'所有權未驗證',promoted:'置頂',auction:'拍賣',sale:'出售',all_types:'全部類型',
  auction_ends:'拍賣截止',auction_ended:'拍賣已結束',highest_bid:'目前最高出價',no_bids:'尚無出價',expires:'到期',expired:'已到期',
@@ -194,8 +194,8 @@ Object.assign(I18N.zh,{
  days_left:'剩 {n} 天',hours_left:'剩 {n} 小時',mins_left:'剩 {n} 分鐘',
 });
 Object.assign(I18N.en,{
- sub_listings:'Listings',sub_wants:'Requests',sub_post:'Post',sub_inbox:'Messages & offers',sub_discuss:'Discussion',
- sub_overview:'Overview',sub_mine:'My listings',sub_favorites:'Favorites',sub_settings:'Settings',
+ sub_listings:'Listings',sub_wants:'Wanted',sub_post:'Post',sub_inbox:'Messages & offers',sub_discuss:'Discussion',
+ sub_overview:'Overview',sub_mine:'Mine',sub_favorites:'Favorites',sub_settings:'Settings',
  not_configured:'This feature\'s database is not set up yet; unavailable for now.',retryable_error:'Something went wrong. Please try again later.',need_login_action:'Verify your Roblox account first (no password).',
  own_verified:'Ownership verified',own_unverified:'Ownership unverified',promoted:'Promoted',auction:'Auction',sale:'For sale',all_types:'All types',
  auction_ends:'Auction ends',auction_ended:'Auction ended',highest_bid:'Highest bid',no_bids:'No bids yet',expires:'Expires',expired:'Expired',
@@ -244,8 +244,8 @@ Object.assign(I18N.zh,{disc_account:'帳號問題',disc_bug:'網站問題',disc_
  term_rap:'RAP＝Roblox 官方近期平均成交價，不是保證成交價',
  mp_howto:'怎麼用：先看售價和「本站估價」差多少，點「查看詳情」核對資產，再私訊賣家。交易前確認信箱可換綁，不要先匯款給陌生人。',
  mp_post_howto:'發布步驟：1 選帳號（自動帶入你的帳號）→ 2 填標題和售價（可參考本站估價建議）→ 3 填聯絡方式 → 4 看預覽後按發布。',
- prof_howto:'這裡管理你的刊登、收藏、點數和通知。先完成每日簽到領點數，再到「我的刊登」管理出售中的帳號。',
- market_howto:'怎麼看：這裡是第三方市場刊登價彙整，刊登價通常比成交價高，只作參考，不要直接當成交價。',
+ prof_howto:'怎麼用：先在總覽簽到領點數、看通知；出售中的帳號到「我的」管理；喜歡的刊登在「收藏」。',
+ market_howto:'怎麼看：先看上方四個指數，再看行情日報與圖表，最後查下方價格表；每項都標來源與查核日期，刊登價通常比成交價高。',
  inbox_howto:'左邊選對話，右邊聊天。出價在下方「收到的出價」接受或拒絕；不要在私訊裡給密碼或先匯款。',
  offer_hint:'出價後賣家會收到通知，接受與否由賣家決定；這不是付款。',
  field_title_hint:'例：2015 老帳號＋Headless，信箱可換綁',
@@ -266,8 +266,8 @@ Object.assign(I18N.en,{disc_account:'Account issue',disc_bug:'Site issue',disc_o
  term_rap:'RAP = Roblox recent average price, not a guaranteed sale price',
  mp_howto:'How to use: compare the price with the site estimate, open details to verify assets, then message the seller. Confirm the email can be changed before trading; never pay a stranger first.',
  mp_post_howto:'Steps: 1 account (auto-filled) → 2 title and price (see the estimate suggestion) → 3 contact → 4 preview and post.',
- prof_howto:'Manage your listings, favorites, points and notifications here. Check in daily for points, then manage listings under My listings.',
- market_howto:'How to read: third-party listing prices; listings are usually above sale prices, so use as reference only.',
+ prof_howto:'How to use: check in and read notifications in Overview, manage selling accounts under Mine, and saved listings under Favorites.',
+ market_howto:'How to read: start with the four index cards, then the daily report and charts, then the price tables. Every item shows its source and check date; listings are usually above sale prices.',
  inbox_howto:'Pick a conversation on the left and chat on the right. Accept or reject offers below; never share your password or pay first in chat.',
  offer_hint:'The seller gets notified and decides; this is not a payment.',
  field_title_hint:'e.g. 2015 account + Headless, email changeable',
@@ -284,7 +284,7 @@ Object.assign(I18N.en,{disc_account:'Account issue',disc_bug:'Site issue',disc_o
  pin_howto:'Your PIN confirms sensitive actions like deleting listings (4-8 digits). Keep it safe; without it you cannot delete listings.'});
 /* v5.2 交易進度 / 刊登訂閱 / 行情日報文案 */
 Object.assign(I18N.zh,{
- flow_title:'交易進度',flow_howto:'出價後依序是：賣家確認 → 成交回報 → 評價。這裡依站內紀錄自動整理下一步要做什麼；本站不經手付款，交易前確認信箱可換綁、不要先匯款給陌生人。',
+ flow_title:'交易進度',flow_howto:'出價後依序是：賣家確認 → 成交回報 → 評價，每筆都寫下一步。本站不經手付款，交易前確認信箱可換綁、不要先匯款。',
  flow_offer:'出價',flow_confirm:'賣家確認',flow_trade:'成交回報',flow_rating:'評價',
  flow_empty:'還沒有交易進度。去市集對喜歡的刊登出價，或成交後回報，就會出現在這裡。',
  flow_role_seller:'你是賣家',flow_role_bidder:'你是買家',flow_role_reporter:'你回報的成交',flow_role_counterparty:'對方回報的成交',
@@ -296,7 +296,7 @@ Object.assign(I18N.zh,{
  flow_next_rate:'已回報成交。下一步：補上評價，幫助其他人判斷信譽。',
  flow_next_done:'這筆交易已完成，謝謝回報。',flow_next_rejected:'賣家婉拒了這筆出價，可以看看其他刊登。',
  flow_report_btn:'去回報成交',flow_unknown:'站外進行',
- sub_title:'新刊登通知訂閱',sub_howto:'設定條件後，有符合的新刊登上架就會收到站內通知（鈴鐺）。至少填一個條件；標籤要全部符合，Headless／Korblox 依刊登時公開資料判斷，道具欄未公開可能漏通知。',
+ sub_title:'新刊登通知訂閱',sub_howto:'設定條件後，符合的新刊登上架就會收到站內通知。至少填一個條件；標籤要全部符合，道具欄未公開的帳號可能漏通知。',
  sub_keyword:'關鍵字（標題或帳號包含）',sub_keyword_ph:'例：Headless、2015、Dark Blade',
  sub_max:'價格上限 NT$（可留空）',sub_min_est:'最低本站估價 NT$（可留空）',
  sub_add:'新增訂閱',sub_empty:'還沒有訂閱。設定條件後，符合的新刊登會通知你。',
@@ -304,7 +304,7 @@ Object.assign(I18N.zh,{
  sub_on:'通知中',sub_off:'已暫停',sub_pause:'暫停',sub_resume:'恢復',sub_delete:'刪除訂閱',sub_added:'訂閱已新增，符合的新刊登會通知你。',
  sub_tag_headless:'有 Headless',sub_tag_korblox:'有 Korblox',sub_tag_auction:'拍賣',sub_tag_sale:'一般出售',
  sub_cond_keyword:'關鍵字「{v}」',sub_cond_max:'售價 ≤ {v}',sub_cond_min:'估價 ≥ {v}',
- daily_title:'行情日報',daily_howto:'只用站內真實紀錄整理當天（台北時間）的新刊登、成交回報、出價與估價搜尋；沒有資料就顯示「—」，不推估。刊登價是賣家開價，不是成交價。',
+ daily_title:'行情日報',daily_howto:'只用站內真實紀錄整理當天（台北時間）的新刊登、成交回報、出價與估價搜尋；沒有資料顯示「—」，不推估。',
  daily_date:'日期',daily_load:'看這天',daily_new_listings:'新刊登',daily_active:'目前上架中',
  daily_median_price:'新刊登售價中位',daily_median_est:'新刊登估價中位',
  daily_trades:'成交回報',daily_median_trade:'回報成交價中位',daily_avg_rating:'平均評價',
@@ -341,6 +341,65 @@ Object.assign(I18N.en,{
  daily_hot:'Hot searched accounts',daily_newest:'Newest listings that day',daily_items:'Price snapshots',daily_movers:'Snapshot movers',
  daily_no_data:'Not enough records that day; "—" means no data, not zero.',
  daily_snapshot_date:'Snapshot date {d}',daily_count:'{n}'});
+/* v5.3 全功能整理文案：頁首一句話、區段說明、狀態白話 */
+Object.assign(I18N.zh,{
+ dash_lead:'先看四個市場指數，再看最新刊登；價格都是第三方刊登價，只作參考。',
+ dash_latest_lead:'先看售價和本站估價差多少，點「查看詳情」核對資產，再私訊賣家。',
+ mp_lead:'買家看刊登、賣家發布帳號；本站估價由系統即時算，賣家不能改。',
+ prof_lead:'你的刊登、收藏、點數與通知都在這裡管理。',
+ wants_lead:'買家寫下想要的帳號和預算，賣家看到會主動聯繫；要發布求購到「發布」分頁。',
+ want_post_howto:'寫清楚想要的條件和預算上限，賣家比較容易判斷要不要聯繫你。',
+ trade_howto:'成交後回報價格並給賣家評分，幫助其他人判斷信譽；不要回報未成交的交易。',
+ offers_title:'出價管理',offers_lead:'收到的出價可以接受、拒絕或還價；接受不代表已付款，交易細節請私訊確認。',
+ fav_lead:'收藏的刊登降價時會通知你；點卡片上的愛心可以取消收藏。',
+ settings_title:'安全與通知',settings_lead:'交易 PIN 保護刪除刊登等重要操作；Discord 通知把價格提醒同步到你的頻道。',
+ ticket_lead:'網站或交易有問題在這裡送出，站方會依工單處理；不要在工單裡貼密碼。',
+ my_tickets:'我的工單',show_more:'展開其餘 {n} 筆',adv_active:'已套用 {n} 項',
+ group_account:'帳號與標題',group_price:'售價與類型',group_contact:'聯絡方式',
+ type_hint:'預設一般出售；選拍賣要填截止時間',auction_req:'拍賣時必填，要選未來的時間',
+ batch_hint:'勾選刊登後，可批次續刊、置頂或刪除。',
+ mine_lead:'管理你出售中的刊登、求購與成交回報；刪除前會再確認一次。',
+ ach_lead:'完成刊登、成交、簽到等里程碑自動解鎖，不用另外領取。',
+ market_history_lead:'依每日價格快照畫的走勢，資料不足時不繪製、不編造。',
+ market_index_lead:'依快照期間漲跌幅排序，預測只作參考。',
+ market_hot_lead:'近期最受關注的資產，依站內紀錄整理。',
+ offer_kind_offer:'出價',offer_kind_bid:'競標',
+ offer_st_pending:'待回覆',offer_st_accepted:'已接受',offer_st_rejected:'已拒絕',
+ offer_st_countered:'已還價',offer_st_expired:'已到期',offer_st_cancelled:'已取消',offer_st_completed:'已完成',
+ rep_st_pending:'待處理',rep_st_approved:'已處理',rep_st_rejected:'未成立',rep_st_dismissed:'已結案',rep_st_resolved:'已處理',
+ offer_respond_ok:'已回覆這筆出價。',
+ empty_next_offers:'下一步：去市集對喜歡的刊登出價，或發布刊登等買家出價。',
+ notif_next:'有價格提醒、刊登訂閱或交易消息時，會出現在這裡。',
+ hot_search:'熱門搜尋',sort_label:'排序方式'});
+Object.assign(I18N.en,{
+ dash_lead:'Four market indexes first, then the latest listings. All prices are third-party listings, for reference only.',
+ dash_latest_lead:'Compare the price with the site estimate, open details to verify assets, then message the seller.',
+ mp_lead:'Buyers browse listings, sellers post accounts. The site estimate is calculated live and cannot be edited by sellers.',
+ prof_lead:'Your listings, favorites, points and notifications, managed in one place.',
+ wants_lead:'Buyers describe the account they want and their budget; sellers reach out. Post yours under the Post tab.',
+ want_post_howto:'Describe what you want and your max budget so sellers can decide quickly.',
+ trade_howto:'Report the sold price and rate the seller after trading; never report a trade that did not happen.',
+ offers_title:'Offers',offers_lead:'Accept, reject or counter offers you received. Accepting is not payment — confirm details by message.',
+ fav_lead:'You get notified when a saved listing drops in price. Tap the heart on a card to unsave.',
+ settings_title:'Security & notifications',settings_lead:'Your trade PIN protects actions like deleting listings; Discord alerts mirror price notifications to your channel.',
+ ticket_lead:'Send site or trade issues here and the team will handle them. Never paste your password in a ticket.',
+ my_tickets:'My tickets',show_more:'Show {n} more',adv_active:'{n} applied',
+ group_account:'Account & title',group_price:'Price & type',group_contact:'Contact',
+ type_hint:'Fixed price by default; auctions need an end time',auction_req:'Required for auctions; pick a future time',
+ batch_hint:'Select listings to renew, promote or delete in batch.',
+ mine_lead:'Manage your listings, wanted posts and trade reports. Deleting asks for confirmation first.',
+ ach_lead:'Milestones like listing, trading and check-ins unlock automatically.',
+ market_history_lead:'Trends from daily price snapshots; nothing is drawn or invented when data is short.',
+ market_index_lead:'Sorted by change over the snapshot period. Forecasts are reference only.',
+ market_hot_lead:'Most-watched assets from site records.',
+ offer_kind_offer:'Offer',offer_kind_bid:'Bid',
+ offer_st_pending:'Pending',offer_st_accepted:'Accepted',offer_st_rejected:'Rejected',
+ offer_st_countered:'Countered',offer_st_expired:'Expired',offer_st_cancelled:'Cancelled',offer_st_completed:'Completed',
+ rep_st_pending:'Pending',rep_st_approved:'Handled',rep_st_rejected:'Not upheld',rep_st_dismissed:'Closed',rep_st_resolved:'Handled',
+ offer_respond_ok:'Offer response sent.',
+ empty_next_offers:'Next: make an offer in the marketplace, or post a listing and wait for buyers.',
+ notif_next:'Price alerts, listing subscriptions and trade updates will appear here.',
+ hot_search:'Popular',sort_label:'Sort order'});
 let rvLang=['en','zh-CN','ja'].includes(ls.getItem('rv_lang'))?ls.getItem('rv_lang'):'zh';
 const t=k=>(I18N[rvLang]&&I18N[rvLang][k])||I18N.zh[k]||'';
 const tf=(k,vars)=>{let s=t(k);for(const [a,b] of Object.entries(vars||{}))s=s.split('{'+a+'}').join(String(b));return s;};
@@ -600,6 +659,29 @@ function subTabsHtml(kind,items,active){
   return`<nav class="subtabs" role="tablist" aria-label="${esc(kind)}">${items.map(([id,label,badge])=>
     `<button type="button" role="tab" aria-selected="${active===id}" class="${active===id?'on':''}" data-subtab="${kind}:${id}">${esc(label)}${badge?` <span class="countbadge" ${badge} hidden></span>`:''}</button>`).join('')}</nav>`;
 }
+/* v5.3 統一呈現：頁首（標題＋一句話＋步驟）、空狀態、長清單摺疊、狀態白話 */
+function pageHeadHtml(title,lead,step,extra){
+  return`<div class="card pagehead"><h2>${esc(title)}</h2>${lead?`<p class="muted pagelead">${esc(lead)}</p>`:''}${step?`<p class="small muted stepnote">${esc(step)}</p>`:''}${extra||''}</div>`;
+}
+function emptyHtml(title,body,action){
+  return`<div class="emptybox">${title?`<b>${esc(title)}</b>`:''}${body?`<p>${esc(body)}</p>`:''}${action||''}</div>`;
+}
+function notConfiguredHtml(){return emptyHtml('',t('not_configured'));}
+function foldTable(headers,rows,limit){
+  limit=limit||8;
+  if(rows.length<=limit)return table(headers,rows);
+  return table(headers,rows.slice(0,limit))
+    +`<details class="guide"><summary>${esc(tf('show_more',{n:rows.length-limit}))}</summary>${table(headers,rows.slice(limit))}</details>`;
+}
+function foldList(items,limit){
+  limit=limit||5;
+  if(items.length<=limit)return items.join('');
+  return items.slice(0,limit).join('')
+    +`<details class="guide"><summary>${esc(tf('show_more',{n:items.length-limit}))}</summary>${items.slice(limit).join('')}</details>`;
+}
+function offerKindText(k){return t(k==='bid'?'offer_kind_bid':'offer_kind_offer');}
+function offerStatusText(s){return t('offer_st_'+String(s||'pending'))||String(s||'pending');}
+function reportStatusText(s){return t('rep_st_'+String(s||'pending'))||String(s||'pending');}
 function findListing(id){
   const pools=[mp?.listings,dashListings?.listings,mineData?.listings,
     [...v4.favorites.values()].map(f=>f.listing).filter(Boolean)];
@@ -662,20 +744,20 @@ function sellerRankHtml(){
   const r=v4.rankings||{};
   const sellers=arrOf(r.rankings||r,['sellers','sellerRankings','topSellers']);
   if(!sellers.length)return'';
-  return`<div class="card" style="max-width:920px;margin:18px auto 8px"><h3 style="margin-top:0">${esc(t('rank_sellers'))}</h3>${
+  return`<div class="card" style="max-width:920px;margin:18px auto 8px"><h3 style="margin-top:0">${esc(t('rank_sellers'))}</h3><p class="small muted stepnote">${esc(t('term_rep'))}</p>${
     sellers.slice(0,10).map((x,i)=>`<div class="rankrow"><span>${i+1}. <button type="button" data-seller="${esc(x.username||x.seller_username||'')}">${esc(x.username||x.seller_username||'—')}</button></span><span class="muted">${x.avg!=null?'★ '+Number(x.avg).toFixed(1):''}${x.tradeCount!=null?'・'+esc(tf('seller_trades',{n:x.tradeCount})):''}${x.positiveRate!=null?'・'+esc(tf('seller_positive',{n:Math.round(x.positiveRate)})):''}</span></div>`).join('')}</div>`;
 }
 function renderDashboard(){
   const el=$('#dashboard'),le=$('#dashListings');if(!el)return;
   const banner=siteBannerHtml();
-  if(dashMarket)el.innerHTML=`<div class="dashwrap pagehead"><h3>${esc(t('dash_title'))}</h3><p class="small muted pagelead">${esc(t('market_howto'))}</p>${banner}${indexCards(dashMarket)}</div>${sellerRankHtml()}`;
+  if(dashMarket)el.innerHTML=`<div class="dashwrap pagehead"><h3>${esc(t('dash_title'))}</h3><p class="small muted pagelead">${esc(t('dash_lead'))}</p>${banner}${indexCards(dashMarket)}</div>${sellerRankHtml()}`;
   else el.innerHTML=banner?`<div class="dashwrap">${banner}</div>${sellerRankHtml()}`:'';
   if(!le)return;
   if(!dashListings||dashListings.configured===false){le.innerHTML='';return;}
   const items=(dashListings.listings||[]).slice(0,5);
-  le.innerHTML=`<div class="card" style="max-width:920px;margin:18px auto 8px"><h3 style="margin-top:0">${esc(t('dash_latest'))}</h3>${
+  le.innerHTML=`<div class="card" style="max-width:920px;margin:18px auto 8px"><h3 style="margin-top:0">${esc(t('dash_latest'))}</h3><p class="small muted stepnote">${esc(t('dash_latest_lead'))}</p>${
     items.length?`<div class="listinggrid">${items.map(l=>listingCard(l)).join('')}</div>`
-    :`<p class="small muted">${esc(t('dash_no_listing'))}</p>`}
+    :emptyHtml('',t('dash_no_listing'))}
     <div class="controls"><button class="btn ghost small" data-goto-tab="marketplace" type="button">${esc(t('dash_view_market'))}</button></div></div>`;
   fillEstimates(le);
 }
@@ -717,27 +799,27 @@ function drawChart(cv,points,fmtY){
 }
 function renderMarket(){
   const el=$('#marketRoot');if(!el)return;
-  if(!marketData){el.innerHTML=`<div class="card"><h2>${esc(t('market_title'))}</h2>${skeletonHtml(4)}</div>`;return;}
+  if(!marketData){el.innerHTML=pageHeadHtml(t('market_title'),t('market_sub'),t('market_howto'),skeletonHtml(4));return;}
   const m=marketData,src=sourceText(m),date=dateOnly(m.checkedAt);
   const gpRows=(m.gamepasses||[]).map(g=>`<tr><td>${esc(g.game)}</td><td>${esc(g.name)}</td><td class="num">${usd(g.usd)}</td><td class="small">${esc(g.source||src)}</td></tr>`);
   const toyRows=(m.topToycode||[]).map(g=>`<tr><td>${esc(g.name)}</td><td class="num">${usd(g.usd)}</td><td class="small">${esc(g.source||src)}</td></tr>`);
   const collRows=(m.collectibleIndex?.topRap||[]).map(g=>`<tr><td>${esc(g.name)}</td><td class="num">${fmt(g.rap)}</td><td class="num">${g.value?fmt(g.value):'—'}</td></tr>`);
-  el.innerHTML=`<div class="card pagehead"><h2>${esc(t('market_title'))}</h2><p class="muted pagelead">${esc(t('market_sub'))}</p><p class="small muted stepnote">${esc(t('market_howto'))}</p>
-   <p class="small muted">${esc(tf('src_date',{src,date}))}</p>${indexCards(m)}<details class="guide"><summary>${esc(t('market_guide_t'))}</summary><div class="small"><p>${esc(t('market_guide'))}</p></div></details></div>
-  ${dailyReportHtml()}
+  el.innerHTML=pageHeadHtml(t('market_title'),t('market_sub'),t('market_howto'),
+   indexCards(m)+`<details class="guide"><summary>${esc(t('market_guide_t'))}</summary><div class="small"><p>${esc(t('market_guide'))}</p></div></details>`)
+  +`${dailyReportHtml()}
   <div class="grid g2">
-   <div class="card"><h3>${esc(t('market_age_chart'))}</h3>${(m.ageSeries||[]).length?'<div class="chartwrap"><canvas class="pchart" id="ageChart"></canvas></div>':`<p class="muted">${esc(t('no_data'))}</p>`}
-    <p class="srcnote">${esc(tf('src_date',{src,date}))}・${esc(t('listing_not_sale'))}</p></div>
-   <div class="card"><h3>${esc(t('market_activity'))}</h3>${(m.activitySeries||[]).length?'<div class="chartwrap"><canvas class="pchart" id="actChart"></canvas></div>':`<p class="muted">${esc(t('market_activity_none'))}</p>`}
+   <div class="card"><h3>${esc(t('market_age_chart'))}</h3>${(m.ageSeries||[]).length?'<div class="chartwrap"><canvas class="pchart" id="ageChart"></canvas></div>':emptyHtml('',t('no_data'))}
+    <p class="srcnote">${esc(tf('src_date',{src,date}))}</p></div>
+   <div class="card"><h3>${esc(t('market_activity'))}</h3>${(m.activitySeries||[]).length?'<div class="chartwrap"><canvas class="pchart" id="actChart"></canvas></div>':emptyHtml('',t('market_activity_none'))}
     <p class="srcnote">${esc(tf('src_date',{src:t('market_activity_src'),date}))}</p></div>
   </div>
   <div class="grid g2">
-   <div class="card"><h3>${esc(t('market_gp'))}</h3>${gpRows.length?table([t('col_game'),t('col_name'),t('col_price_usd'),t('col_source')],gpRows):`<p class="muted">${esc(t('no_data'))}</p>`}
-    <p class="srcnote">${esc(date)}・${esc(t('listing_not_sale'))}</p></div>
-   <div class="card"><h3>${esc(t('market_toy'))}</h3>${toyRows.length?table([t('col_name'),t('col_price_usd'),t('col_source')],toyRows):`<p class="muted">${esc(t('no_data'))}</p>`}
-    <p class="srcnote">${esc(date)}・${esc(t('listing_not_sale'))}</p></div>
+   <div class="card"><h3>${esc(t('market_gp'))}</h3>${gpRows.length?foldTable([t('col_game'),t('col_name'),t('col_price_usd'),t('col_source')],gpRows):emptyHtml('',t('no_data'))}
+    <p class="srcnote">${esc(tf('src_date',{src,date}))}</p></div>
+   <div class="card"><h3>${esc(t('market_toy'))}</h3>${toyRows.length?foldTable([t('col_name'),t('col_price_usd'),t('col_source')],toyRows):emptyHtml('',t('no_data'))}
+    <p class="srcnote">${esc(tf('src_date',{src,date}))}</p></div>
   </div>
-  <div class="card"><h3>${esc(t('market_coll'))}</h3>${collRows.length?table([t('col_name'),t('col_rap'),t('col_value')],collRows):`<p class="muted">${esc(t('no_data'))}</p>`}
+  <div class="card"><h3>${esc(t('market_coll'))}</h3><p class="small muted stepnote">${esc(t('term_rap'))}</p>${collRows.length?foldTable([t('col_name'),t('col_rap'),t('col_value')],collRows):emptyHtml('',t('no_data'))}
    <p class="srcnote">${esc(tf('src_date',{src,date}))}</p></div>${marketExtraHtml()}`;
   bindDailyReport();
   requestAnimationFrame(()=>{
@@ -754,7 +836,7 @@ async function loadMarket(){
     if(!res.ok)throw new Error(res.json?.error||('HTTP '+res.status));
     marketData=res.json;marketLoaded=true;renderMarket();loadMarketExtra();
     if(!dailyReport)loadDailyReport();
-  }catch(e){const el=$('#marketRoot');if(el){el.innerHTML=`<div class="card"><h2>${esc(t('market_title'))}</h2>${errorHtml(t('load_fail')+' '+t('err_next'))}</div>`;const r=el.querySelector('[data-retry]');if(r)r.onclick=()=>{marketLoaded=false;loadMarket();};}}
+  }catch(e){const el=$('#marketRoot');if(el){el.innerHTML=pageHeadHtml(t('market_title'),t('market_sub'),'',errorHtml(t('load_fail')+' '+t('err_next')));const r=el.querySelector('[data-retry]');if(r)r.onclick=()=>{marketLoaded=false;loadMarket();};}}
   finally{marketLoading=false;}
 }
 /* v4 market center: price history / index movers / hot assets / forecast.
@@ -807,8 +889,8 @@ function forecastOf(vals){
 }
 function marketExtraHtml(){
   const ex=v4.marketExtra;
-  if(!ex)return`<div class="card"><h3>${esc(t('market_history'))}</h3>${skeletonHtml(2)}</div>`;
-  if(ex.configured===false)return`<div class="card"><h3>${esc(t('market_history'))}</h3><p class="muted">${esc(t('not_configured'))}</p></div>`;
+  if(!ex)return`<div class="card"><h3>${esc(t('market_history'))}</h3><p class="small muted stepnote">${esc(t('market_history_lead'))}</p>${skeletonHtml(2)}</div>`;
+  if(ex.configured===false)return`<div class="card"><h3>${esc(t('market_history'))}</h3><p class="small muted stepnote">${esc(t('market_history_lead'))}</p>${notConfiguredHtml()}</div>`;
   const pts=historySeries(ex.history);
   const seriesDef=[['coll',t('dash_coll'),v=>fmt(v)+' R$'],['avg',t('market_activity'),v=>nt(v)],['robux',t('dash_robux'),v=>'US$'+Number(v).toFixed(4)],['value',t('market_index'),v=>fmt(v)]];
   const avail=seriesDef.filter(([k])=>pts.filter(p=>p[k]!=null).length>=2);
@@ -832,19 +914,19 @@ function marketExtraHtml(){
   }
   const hotRows=hot.slice(0,10).map(x=>`<tr><td>${esc(x.name||x.asset_name||x.username||'—')}</td><td class="num">${x.rap!=null?fmt(x.rap):x.value!=null?(x.unit&&String(x.unit).startsWith('USD')?'US$'+Number(x.value).toFixed(2):fmt(x.value)):x.count!=null?fmt(x.count):'—'}</td><td class="num">${x.changePct!=null||x.change!=null?((x.changePct??x.change)>=0?'+':'')+Number(x.changePct??x.change).toFixed(1)+'%':'—'}</td></tr>`);
   return`<div class="grid g2">
-   <div class="card"><h3>${esc(t('market_history'))}</h3>
+   <div class="card"><h3>${esc(t('market_history'))}</h3><p class="small muted stepnote">${esc(t('market_history_lead'))}</p>
     ${avail.length?avail.map(([k,label])=>`<p class="small muted" style="margin:10px 0 2px">${esc(label)}</p><div class="chartwrap"><canvas class="pchart" data-hist-chart="${k}"></canvas></div>`).join('')
-      :`<p class="muted">${esc(t('market_activity_none'))}</p>`}</div>
-   <div class="card"><h3>${esc(t('market_index'))}</h3>
-    ${movers.length?table([t('col_name'),t('col_price'),'+/−'],movers.map(m=>`<tr><td>${esc(m.label)}</td><td class="num">${esc(m.f(m.last))}</td><td class="num ${m.ch>=0?'ok':'err'}">${m.ch==null?'—':(m.ch>=0?'+':'')+m.ch.toFixed(1)+'%'}</td></tr>`))
-      :`<p class="muted">${esc(t('no_data'))}</p>`}
-    <h3>${esc(t('market_forecast'))}</h3>
-    ${movers.some(m=>m.fc!=null)?table([t('col_name'),t('forecast_next')],movers.filter(m=>m.fc!=null).map(m=>`<tr><td>${esc(m.label)}</td><td class="num">${esc(m.f(m.fc))}</td></tr>`))
-      :`<p class="muted">${esc(t('no_data'))}</p>`}
-    <p class="srcnote">${esc(t('forecast_note'))}</p></div>
+      :emptyHtml('',t('market_activity_none'))}</div>
+   <div class="card"><h3>${esc(t('market_index'))}</h3><p class="small muted stepnote">${esc(t('market_index_lead'))}</p>
+    ${movers.length?foldTable([t('col_name'),t('col_price'),'+/−'],movers.map(m=>`<tr><td>${esc(m.label)}</td><td class="num">${esc(m.f(m.last))}</td><td class="num ${m.ch>=0?'ok':'err'}">${m.ch==null?'—':(m.ch>=0?'+':'')+m.ch.toFixed(1)+'%'}</td></tr>`))
+      :emptyHtml('',t('no_data'))}
+    <details class="guide"><summary>${esc(t('market_forecast'))}</summary>
+    ${movers.some(m=>m.fc!=null)?foldTable([t('col_name'),t('forecast_next')],movers.filter(m=>m.fc!=null).map(m=>`<tr><td>${esc(m.label)}</td><td class="num">${esc(m.f(m.fc))}</td></tr>`))
+      :emptyHtml('',t('no_data'))}
+    <p class="srcnote">${esc(t('forecast_note'))}</p></details></div>
   </div>
-  <div class="card"><h3>${esc(t('market_hot'))}</h3>
-   ${hotRows.length?table([t('col_name'),'RAP / value','+/−'],hotRows):`<p class="muted">${esc(t('no_data'))}</p>`}</div>`;
+  <div class="card"><h3>${esc(t('market_hot'))}</h3><p class="small muted stepnote">${esc(t('market_hot_lead'))}</p>
+   ${hotRows.length?foldTable([t('col_name'),'RAP / value','+/−'],hotRows):emptyHtml('',t('no_data'))}</div>`;
 }
 function drawHistoryCharts(){
   const pts=historySeries(v4.marketExtra?.history);
@@ -882,8 +964,8 @@ function tradeFlowsHtml(){
   const flows=v4.tradeFlows;
   if(flows==null)return'';
   if(v4.configured['trade-flows']===false)
-    return`<div class="card"><h3 style="margin-top:0">${esc(t('flow_title'))}</h3><p class="muted">${esc(t('not_configured'))}</p></div>`;
-  const body=flows.length?flows.slice(0,20).map(f=>`<div class="flowrow">
+    return`<div class="card"><h3 style="margin-top:0">${esc(t('flow_title'))}</h3><p class="small muted stepnote">${esc(t('flow_howto'))}</p>${notConfiguredHtml()}</div>`;
+  const body=flows.length?foldList(flows.slice(0,20).map(f=>`<div class="flowrow">
      <div class="flowhead"><b>${esc(f.listing_title||f.account_username||f.counterparty||'—')}</b>
       <span class="badge">${esc(t('flow_role_'+f.role)||f.role||'')}</span>
       ${f.amount!=null?`<b>${nt(f.amount)}</b>`:''}
@@ -892,8 +974,8 @@ function tradeFlowsHtml(){
      <p class="small muted" style="margin:6px 0 0">${esc(t('flow_next_'+f.next_key)||'')}
       ${f.rating_value?` <span class="stars">${'★'.repeat(Math.max(0,Math.min(5,Math.round(f.rating_value))))}</span>`:''}</p>
      ${f.next_key==='report_trade'?`<div class="controls"><button class="btn small" type="button" data-flow-report="${esc(f.counterparty||'')}" data-flow-amount="${esc(f.amount||'')}">${esc(t('flow_report_btn'))}</button></div>`:''}
-    </div>`).join('')
-    :`<div class="emptybox"><p>${esc(t('flow_empty'))}</p></div>`;
+    </div>`))
+    :emptyHtml('',t('flow_empty'),`<button class="btn small" type="button" data-subtab-go="mp:listings">${esc(t('prof_goto_market'))}</button>`);
   return`<div class="card"><h3 style="margin-top:0">${esc(t('flow_title'))}</h3>
    <p class="small muted stepnote">${esc(t('flow_howto'))}</p>${body}
    ${v4.tradeFlowNote?`<p class="srcnote">${esc(v4.tradeFlowNote)}</p>`:''}</div>`;
@@ -910,17 +992,17 @@ function subscriptionsHtml(){
   if(!authUser)return`<div class="card"><h3 style="margin-top:0">${esc(t('sub_title'))}</h3>
    <p class="small muted stepnote">${esc(t('sub_howto'))}</p>${loginHintHtml()}</div>`;
   const list=v4.subscriptions;
-  const listHtml=!v4.subsConfigured?`<p class="muted">${esc(t('sub_not_ready'))}</p>`
+  const listHtml=!v4.subsConfigured?emptyHtml('',t('sub_not_ready'))
     :list==null?skeletonHtml(1)
-    :list.length?list.map(s=>`<div class="offerrow subrow">
+    :list.length?foldList(list.map(s=>`<div class="offerrow subrow">
        <span><b>${esc(subCondText(s))}</b>
         <span class="badge ${s.enabled?'good':''}">${esc(s.enabled?t('sub_on'):t('sub_off'))}</span>
         <span class="small muted">${esc(relTime(s.created_at))}</span></span>
        <span class="controls" style="margin:0">
         <button class="btn ghost small" type="button" data-sub-toggle="${esc(s.id)}" data-sub-enabled="${s.enabled?'0':'1'}">${esc(s.enabled?t('sub_pause'):t('sub_resume'))}</button>
         <button class="btn ghost small" type="button" data-sub-del="${esc(s.id)}">${esc(t('sub_delete'))}</button>
-       </span></div>`).join('')
-    :`<p class="muted">${esc(t('sub_empty'))}</p>`;
+       </span></div>`))
+    :emptyHtml('',t('sub_empty'));
   return`<div class="card"><h3 style="margin-top:0">${esc(t('sub_title'))}</h3>
    <p class="small muted stepnote">${esc(t('sub_howto'))}</p>
    <div class="formgrid">
@@ -1009,7 +1091,7 @@ function dailyReportHtml(){
     <button class="btn ghost small" type="button" id="dailyLoad">${esc(t('daily_load'))}</button></div>`;
   if(dailyLoading||!d)return head+skeletonHtml(2)+'</div>';
   if(d.configured===false)
-    return head+`<p class="muted">${esc(t('daily_no_data'))}</p></div>`;
+    return head+emptyHtml('',t('daily_no_data'))+'</div>';
   const L=d.listings,T=d.trades,O=d.offers,S=d.searches,P=d.priceItems;
   const num=v=>v==null?'—':fmt(v);
   const money=v=>v==null?'—':nt(v);
@@ -1024,13 +1106,13 @@ function dailyReportHtml(){
   const hot=S?.hot?.length?`<h4>${esc(t('daily_hot'))}</h4><p class="small">${S.hot.map(h=>
     `${esc(h.username)}（${esc(tf('daily_count',{n:h.count}))}）`).join('・')}</p>`:'';
   const newest=L?.newest?.length?`<h4>${esc(t('daily_newest'))}</h4>`+
-    table([t('col_name'),t('col_account'),t('f_price'),t('mp_estimate')],
+    foldTable([t('col_name'),t('col_account'),t('f_price'),t('mp_estimate')],
       L.newest.map(x=>`<tr><td>${esc(x.title||'—')}</td><td>${esc(x.account_username||'—')}</td><td class="num">${nt(x.price_twd)}</td><td class="num">${x.estimate_twd!=null?nt(x.estimate_twd):'—'}</td></tr>`)):'';
   const items=P?.items?.length?`<h4>${esc(t('daily_items'))} <span class="small muted">${esc(tf('daily_snapshot_date',{d:P.date||'—'}))}</span></h4>`+
-    table([t('col_name'),t('f_price'),'+/−',t('col_source')],
+    foldTable([t('col_name'),t('f_price'),'+/−',t('col_source')],
       P.items.slice(0,15).map(x=>`<tr><td>${esc(x.name)}</td><td class="num">${esc((x.unit&&String(x.unit).startsWith('USD')?'US$':'')+fmt(x.value)+(x.unit&&!String(x.unit).startsWith('USD')?' '+x.unit:''))}</td><td class="num ${x.changePct>0?'err':x.changePct<0?'ok':''}">${x.changePct==null?'—':(x.changePct>0?'+':'')+x.changePct+'%'}</td><td class="small">${esc(x.source||'—')}</td></tr>`)):'';
   const empty=!L?.newCount&&!T?.count&&!O?.count&&!S?.count&&!P?.items?.length;
-  return head+stats+(empty?`<p class="muted">${esc(t('daily_no_data'))}</p>`:'')+hot+newest+items+
+  return head+stats+(empty?emptyHtml('',t('daily_no_data')):'')+hot+newest+items+
     (d.notes||[]).map(n=>`<p class="srcnote">${esc(n)}</p>`).join('')+'</div>';
 }
 async function loadDailyReport(date){
@@ -1066,7 +1148,7 @@ function loginHintHtml(){
   if(authUser)return'';
   return`<div class="loginnotice" style="margin:14px 0">${esc(t('mp_need_login'))} <button class="btn small" type="button" data-verify>${esc(t('mp_verify'))}</button></div>`;
 }
-/* v3.2 實時估價：本站估價一律即時重算（伺服器 8 分鐘短快取），
+/* v3.2 本站估價：一律即時重算（伺服器 8 分鐘短快取），
    不顯示刊登存的舊值、賣家不能手填。列表先骨架，算好再填入。 */
 function estTimeText(iso){
   if(!iso)return'';
@@ -1125,8 +1207,10 @@ function listingDetailHtml(est,price,listing){
   if(!est||!est.ok)return`<p class="small muted">${esc(t('mp_est_fail'))}</p>`;
   const a=est.account||{},h=est.highlights||{};
   const total=(Array.isArray(est.breakdown)?est.breakdown:[]).reduce((sum,x)=>sum+Math.max(0,num(x?.nt)),0)||num(est.estimateTwd)||1;
-  const bd=(Array.isArray(est.breakdown)?est.breakdown:[]).filter(x=>x&&typeof x==='object').map(x=>{const v=Math.max(0,num(x.nt));return `<div class="bdrow"><span>${esc(x.label)}</span><span class="bdbar"><i style="width:${Math.min(100,Math.max(2,Math.round(v/total*100)))}%"></i></span><b>${nt(v)}</b><span class="muted">${Math.round(v/total*100)}%</span></div>`;}).join('');
-  const topColl=(h.topCollectibles||[]).map(x=>`<li>${esc(x.name)}${x.qty>1?' ×'+x.qty:''} <span class="muted">RAP ${fmt(x.rap)}${x.value?'・value '+fmt(x.value):''}</span></li>`).join('');
+  const bd=foldList((Array.isArray(est.breakdown)?est.breakdown:[]).filter(x=>x&&typeof x==='object').map(x=>{const v=Math.max(0,num(x.nt));return `<div class="bdrow"><span>${esc(x.label)}</span><span class="bdbar"><i style="width:${Math.min(100,Math.max(2,Math.round(v/total*100)))}%"></i></span><b>${nt(v)}</b><span class="muted">${Math.round(v/total*100)}%</span></div>`;}),8);
+  const topCollItems=(h.topCollectibles||[]).map(x=>`<li>${esc(x.name)}${x.qty>1?' ×'+x.qty:''} <span class="muted">RAP ${fmt(x.rap)}${x.value?'・value '+fmt(x.value):''}</span></li>`);
+  const topColl=topCollItems.length?`<ul class="ldlist">${topCollItems.slice(0,5).join('')}</ul>`
+    +(topCollItems.length>5?`<details class="guide"><summary>${esc(tf('show_more',{n:topCollItems.length-5}))}</summary><ul class="ldlist">${topCollItems.slice(5).join('')}</ul></details>`:''):'';
   const collImgs=(h.topCollectibles||[]).slice(0,12).map(x=>x.thumb
     ?`<figure class="collimg"><img src="${esc(x.thumb)}" alt="${esc(x.name||'')}" loading="lazy"><figcaption>${esc(x.name||'')}</figcaption></figure>`
     :`<figure class="collimg"><span class="thumbph">${esc(t('no_official_img'))}</span><figcaption>${esc(x.name||'')}</figcaption></figure>`).join('');
@@ -1147,7 +1231,7 @@ function listingDetailHtml(est,price,listing){
    <h5>${esc(t('ld_breakdown'))}</h5>${bd||`<p class="small muted">${esc(t('no_data'))}</p>`}
    <h5>${esc(t('ld_highlights'))}</h5>
    <p class="small" style="margin:4px 0">${esc(t('ld_total_rap'))} <b>${fmt(h.totalRap||0)}</b>・${esc(tf('ld_coll_count',{types:h.collectibleTypes||0,qty:h.collectibleQty||0}))}・${esc(tf('ld_official_count',{n:h.officialCount||0}))}・${esc(tf('ld_ugc_count',{n:h.ugcCount||0}))}</p>
-   ${topColl?`<p class="small muted" style="margin:8px 0 2px">${esc(t('ld_top_coll'))}</p><ul class="ldlist">${topColl}</ul>`:''}
+   ${topColl?`<p class="small muted" style="margin:8px 0 2px">${esc(t('ld_top_coll'))}</p>${topColl}`:''}
    ${gps?`<p class="small muted" style="margin:8px 0 4px">${esc(t('ld_notable_gp'))}（${esc(tf('ld_gp_count',{n:h.gamepassCount||0}))}）</p><div class="htagrow">${gps}</div>`:''}
    ${bundles?`<p class="small muted" style="margin:8px 0 4px">${esc(t('ld_bundles'))}（${esc(tf('ld_bundle_count',{n:h.bundleCount||0}))}）</p><div class="htagrow">${bundles}</div>`:''}
    ${collImgs?`<h5>${esc(t('top_coll_imgs'))}</h5><div class="collimgrow">${collImgs}</div>`:''}
@@ -1232,7 +1316,7 @@ function offerFormHtml(l){
   const auction=isAuction(l);
   return`<div class="offerbox"><label class="f" for="offer-${esc(l.id)}">${esc(auction?t('place_bid'):t('make_offer'))}</label>
    <div class="controls" style="margin:6px 0 0"><input type="number" min="1" inputmode="numeric" id="offer-${esc(l.id)}" placeholder="${esc(t('offer_amount'))}，例：2500" aria-label="${esc(t('offer_amount'))}">
-   <button class="btn small" type="button" data-offer-submit="${esc(l.id)}" data-offer-kind="${auction?'bid':'offer'}">${esc(auction?t('place_bid'):t('make_offer'))}</button></div>
+   <button class="btn ghost small" type="button" data-offer-submit="${esc(l.id)}" data-offer-kind="${auction?'bid':'offer'}">${esc(auction?t('place_bid'):t('make_offer'))}</button></div>
    <p class="small muted fieldhint">${esc(t('offer_hint'))}</p></div>`;
 }
 function listingBadgesHtml(l){
@@ -1256,10 +1340,11 @@ function listingActionsHtml(l){
   const fav=v4.favorites.has(String(l.id));
   const seller=l.seller_username||'';
   const following=seller&&v4.follows.has(seller.toLowerCase());
+  const heart=fav?'<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.7C6.4 16.9 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.3.9 4.4 2.4C13.1 5.9 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7-9 10.8Z"/></svg>':'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.7C6.4 16.9 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.3.9 4.4 2.4C13.1 5.9 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7-9 10.8Z"/></svg>';
   return`<div class="controls lactions lactions2">
-    <button class="btn ghost small favbtn${fav?' on':''}" type="button" data-fav="${esc(l.id)}" aria-pressed="${fav}" aria-label="${esc(fav?t('fav_remove'):t('fav_add'))}"><span class="heart" aria-hidden="true">${fav?'<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.7C6.4 16.9 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.3.9 4.4 2.4C13.1 5.9 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7-9 10.8Z"/></svg>':'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.7C6.4 16.9 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.3.9 4.4 2.4C13.1 5.9 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7-9 10.8Z"/></svg>'}</span> ${esc(fav?t('fav_remove'):t('fav_add'))}</button>
-    ${seller?`<button class="btn ghost small" type="button" data-msg-seller="${esc(seller)}" data-msg-listing="${esc(l.id)}">${esc(t('msg_seller'))}</button>
-    <button class="btn ghost small" type="button" data-follow="${esc(seller)}" aria-pressed="${!!following}">${esc(following?t('following'):t('follow_seller'))}</button>`:''}
+    ${seller?`<button class="btn small" type="button" data-msg-seller="${esc(seller)}" data-msg-listing="${esc(l.id)}">${esc(t('msg_seller'))}</button>`:''}
+    <button class="btn ghost small favbtn${fav?' on':''}" type="button" data-fav="${esc(l.id)}" aria-pressed="${fav}" aria-label="${esc(fav?t('fav_remove'):t('fav_add'))}"><span class="heart" aria-hidden="true">${heart}</span> ${esc(fav?t('fav_remove'):t('fav_add'))}</button>
+    ${seller?`<button class="btn ghost small" type="button" data-follow="${esc(seller)}" aria-pressed="${!!following}">${esc(following?t('following'):t('follow_seller'))}</button>`:''}
     <details class="reportfold"><summary>${esc(t('report'))}</summary>
      <div class="reportbox">
       <label class="f">${esc(t('report_reason'))}</label>
@@ -1296,10 +1381,10 @@ function listingCard(l){
    ${preview?'':`<details class="lddetails" ${l.id!=null?`data-detail-for="${esc(l.id)}"`:''}><summary>${esc(t('ld_detail'))}（點開看資產明細）</summary>
     <div ${acc&&!est?`data-est-detail-for="${esc(acc)}" data-est-price="${Number(l.price_twd)||0}" ${l.id!=null?`data-listing-id="${esc(l.id)}"`:''}`:''}>${est?listingDetailHtml(est,Number(l.price_twd)||0,l):`<p class="small muted"><span class="estskel">${esc(t('ld_loading_detail'))}</span></p>`}</div>
    </details>`}
-   ${preview?'':offerFormHtml(l)}
    ${preview?'':listingActionsHtml(l)}
+   ${preview?'':offerFormHtml(l)}
    ${preview?'':`<div class="controls lactions">
-    ${acc?`<button class="btn small" type="button" data-listing-full="${esc(acc)}">${esc(t('ld_full'))}</button>`:''}
+    ${acc?`<button class="btn ghost small" type="button" data-listing-full="${esc(acc)}">${esc(t('ld_full'))}</button>`:''}
     <button class="btn ghost small" type="button" data-listing-copy data-title="${esc(l.title||'')}" data-acc="${esc(acc)}" data-price="${Number(l.price_twd)||0}" data-seller="${esc(l.seller_username||'')}" data-contact="${esc(l.contact||'')}" data-desc="${esc(l.description||'')}" data-id="${esc(l.id??'')}">${esc(t('ld_copy'))}</button>
     <button class="btn ghost small" type="button" data-listing-share data-title="${esc(l.title||'')}" data-acc="${esc(acc)}" data-price="${Number(l.price_twd)||0}" data-seller="${esc(l.seller_username||'')}" data-contact="${esc(l.contact||'')}" data-desc="${esc(l.description||'')}" data-id="${esc(l.id??'')}" data-url="${esc(shareUrl)}">${esc(t('ld_share'))}</button>
    </div>`}</div>`;
@@ -1372,21 +1457,22 @@ function renderMarketplace(keepForm,syncFilters){
   const el=$('#marketplaceRoot');if(!el)return;
   const vals=keepForm?captureForm('#marketplaceRoot'):{};
   const disclaimer=`<div class="disclaimer"><b>${esc(t('mp_disclaimer_t'))}</b>${esc(t('mp_disclaimer'))}</div>`;
-  if(!mp.loaded){el.innerHTML=`<div class="card"><h2>${esc(t('mp_title'))}</h2>${disclaimer}${skeletonHtml(4)}</div>`;return;}
+  if(!mp.loaded){el.innerHTML=pageHeadHtml(t('mp_title'),t('mp_lead'),t('mp_howto'),disclaimer+skeletonHtml(4));return;}
   const notConfigured=!mp.configured;
   const listings=mp.listings||[],wants=mp.wants||[];
   const anyFilter=mp.q||mp.minPrice||mp.maxPrice||mp.type||mp.ageMin||mp.discount||mp.hasHeadless||mp.hasKorblox;
-  const listingsPanel=notConfigured?`<div class="card"><p class="muted" style="text-align:center;padding:28px 0">${esc(t('mp_soon'))}</p></div>`:`<div class="card">
-   <div class="hotkeys"><span class="small muted">熱門：</span><button class="btn ghost small" type="button" data-hotkey="Headless">Headless</button><button class="btn ghost small" type="button" data-hotkey="Korblox">Korblox</button><button class="btn ghost small" type="button" data-hotkey="Dark Blade">Dark Blade</button><button class="btn ghost small" type="button" data-hotkey="Fruit Notifier">Fruit Notifier</button><button class="btn ghost small" type="button" data-hotkey="2010">2010</button><button class="btn ghost small" type="button" data-hotkey="OG">OG</button></div><div class="controls filterbar"><input type="text" id="mpQ" list="mpSuggest" autocomplete="off" placeholder="${esc(t('mp_search_ph'))}" value="${esc(mp.q)}"><datalist id="mpSuggest"></datalist>
-    <input type="number" id="mpMin" placeholder="${esc(t('f_min_price'))}" value="${esc(mp.minPrice)}">
-    <input type="number" id="mpMax" placeholder="${esc(t('mp_max_ph'))}" value="${esc(mp.maxPrice)}">
-    <select id="mpSort" aria-label="sort"><option value="new" ${mp.sort==='new'?'selected':''}>${esc(t('mp_sort_new'))}</option>
+  const advCount=[mp.type,mp.ageMin,mp.discount,mp.hasHeadless,mp.hasKorblox].filter(Boolean).length;
+  const listingsPanel=notConfigured?`<div class="card">${emptyHtml('',t('mp_soon'))}</div>`:`<div class="card">
+   <div class="hotkeys"><span class="small muted">${esc(t('hot_search'))}：</span><button class="btn ghost small" type="button" data-hotkey="Headless">Headless</button><button class="btn ghost small" type="button" data-hotkey="Korblox">Korblox</button><button class="btn ghost small" type="button" data-hotkey="Dark Blade">Dark Blade</button><button class="btn ghost small" type="button" data-hotkey="Fruit Notifier">Fruit Notifier</button><button class="btn ghost small" type="button" data-hotkey="2010">2010</button><button class="btn ghost small" type="button" data-hotkey="OG">OG</button></div><div class="controls filterbar"><input type="text" id="mpQ" list="mpSuggest" autocomplete="off" placeholder="${esc(t('mp_search_ph'))}" aria-label="${esc(t('mp_search_ph'))}" value="${esc(mp.q)}"><datalist id="mpSuggest"></datalist>
+    <input type="number" id="mpMin" placeholder="${esc(t('f_min_price'))}" aria-label="${esc(t('f_min_price'))}" value="${esc(mp.minPrice)}">
+    <input type="number" id="mpMax" placeholder="${esc(t('mp_max_ph'))}" aria-label="${esc(t('mp_max_ph'))}" value="${esc(mp.maxPrice)}">
+    <select id="mpSort" aria-label="${esc(t('sort_label'))}"><option value="new" ${mp.sort==='new'?'selected':''}>${esc(t('mp_sort_new'))}</option>
      <option value="priceAsc" ${mp.sort==='priceAsc'?'selected':''}>${esc(t('mp_sort_asc'))}</option>
      <option value="priceDesc" ${mp.sort==='priceDesc'?'selected':''}>${esc(t('mp_sort_desc'))}</option>
      <option value="discount" ${mp.sort==='discount'?'selected':''}>${esc(t('sort_discount'))}</option>
      <option value="estimate" ${mp.sort==='estimate'?'selected':''}>${esc(t('sort_estimate'))}</option></select>
     <button class="btn" id="mpFilter" type="button">${esc(t('mp_filter'))}</button>${anyFilter?`<button class="btn ghost" id="mpClear" type="button">${esc(t('mp_clear'))}</button>`:''}</div>
-   <details class="guide advfilter" id="mpAdv" ${mp.advOpen?'open':''}><summary>${esc(t('adv_filter'))}</summary>
+   <details class="guide advfilter" id="mpAdv" ${mp.advOpen?'open':''}><summary>${esc(t('adv_filter'))}${advCount?'（'+esc(tf('adv_active',{n:advCount}))+'）':''}</summary>
     <div class="formgrid">
      <div><label class="f" for="mpType">${esc(t('f_type'))}</label>
       <select id="mpType"><option value="" ${!mp.type?'selected':''}>${esc(t('all_types'))}</option>
@@ -1405,40 +1491,44 @@ function renderMarketplace(keepForm,syncFilters){
    <div id="sellerPanel">${mp.sellerPanel||''}</div>
    ${listings.length?`<div class="listinggrid" id="mpListingGrid">${listings.map(listingCard).join('')}</div>`:`<div class="emptybox"><b>${esc(t('mp_empty_t'))}</b><p>${esc(t('mp_empty_p'))}</p><div class="controls" style="justify-content:center">${anyFilter?`<button class="btn ghost small" type="button" id="mpClear2">${esc(t('mp_clear'))}</button>`:''}<button class="btn small" type="button" id="mpGoPost">${esc(t('mp_post_first'))}</button></div></div>`}
   </div>`;
-  const wantsPanel=notConfigured?`<div class="card"><p class="muted" style="text-align:center;padding:28px 0">${esc(t('mp_soon'))}</p></div>`:`<div class="card"><h3 style="margin-top:0">${esc(t('mp_wants'))}</h3><p class="small muted">${esc(tf('mp_wants_count',{n:wants.length}))}</p>
+  const wantsPanel=notConfigured?`<div class="card">${emptyHtml('',t('mp_soon'))}</div>`:`<div class="card"><h3 style="margin-top:0">${esc(t('mp_wants'))}（${wants.length}）</h3><p class="small muted stepnote">${esc(t('wants_lead'))}</p>
    ${wants.length?`<div class="listinggrid">${wants.map(wantCard).join('')}</div>`:`<div class="emptybox"><b>${esc(t('mp_want_empty_t'))}</b><p>${esc(t('mp_want_empty_p'))}</p><button class="btn small" type="button" data-subtab-go="mp:post">${esc(t('mp_post_want'))}</button></div>`}</div>`;
   const locked=!!authUser;
   const postPanel=`<div class="grid g2">
    <div class="card"><h3 style="margin-top:0">${esc(t('mp_post_listing'))}</h3><ol class="poststeps"><li class="on">1 選帳號</li><li>2 定價</li><li>3 說明與聯絡方式</li><li>4 預覽後發布</li></ol><p class="small muted stepnote">${esc(t('mp_post_howto'))}</p>${loginHintHtml()}
     <div class="formgrid">
-     <div><label class="f" for="lfAccount">${esc(t('f_account'))} <span class="req">*</span></label>
+     <div class="full" style="background:none;border:0;padding:12px 2px 0"><h4 style="margin:0">${esc(t('group_account'))}</h4></div>
+     <div><label class="f" for="lfAccount">${esc(t('f_account'))} <span class="req">* ${esc(t('f_required'))}</span></label>
       <input type="text" id="lfAccount" maxlength="20" value="${esc(authUser?authUser.username:'')}" ${locked?'readonly aria-readonly="true"':''}>
       <p class="small muted" style="margin:4px 0 0">${esc(locked?t('account_locked'):t('account_lock_hint'))}</p></div>
      ${field('lfTitle',t('f_title'))}
-     ${field('lfPrice',t('f_price'),'number')}${field('lfContact',t('f_contact'),'text')}
-     <div><label class="f" for="lfType">${esc(t('f_type'))}</label>
+     <div class="full" style="background:none;border:0;padding:12px 2px 0"><h4 style="margin:0">${esc(t('group_price'))}</h4></div>
+     ${field('lfPrice',t('f_price'),'number')}
+     <div><label class="f" for="lfType">${esc(t('f_type'))} <span class="muted">（${esc(t('type_hint'))}）</span></label>
       <select id="lfType"><option value="sale">${esc(t('sale'))}</option><option value="auction">${esc(t('auction'))}</option></select></div>
-     <div id="lfAuctionWrap" hidden><label class="f" for="lfAuctionEnd">${esc(t('f_auction_end'))}</label>
+     <div id="lfAuctionWrap" hidden><label class="f" for="lfAuctionEnd">${esc(t('f_auction_end'))} <span class="req">* ${esc(t('auction_req'))}</span></label>
       <input type="datetime-local" id="lfAuctionEnd"></div>
-     <div class="full"><label class="f" for="lfVideo">${esc(t('f_video'))}</label>
-      <input type="text" id="lfVideo" maxlength="300" placeholder="https://www.youtube.com/watch?v=…"></div>
      <div class="full"><label class="f">${esc(t('mp_estimate'))} <span class="muted">（${esc(t('mp_est_auto'))}）</span></label>
       <div class="estbox" id="lfEstimateBox"><span class="muted">${esc(t('mp_est_hint'))}</span></div></div>
+     <div class="full" style="background:none;border:0;padding:12px 2px 0"><h4 style="margin:0">${esc(t('group_contact'))}</h4></div>
+     ${field('lfContact',t('f_contact'),'text',true)}
     </div>
     <details class="guide"><summary>${esc(t('mp_optional'))}</summary><div class="formgrid">
      ${textareaField('lfDesc',t('f_desc'),1000)}
+     <div class="full"><label class="f" for="lfVideo">${esc(t('f_video'))}</label>
+      <input type="text" id="lfVideo" maxlength="300" placeholder="https://www.youtube.com/watch?v=…"></div>
     </div></details>
     <div id="lfSuggest"></div><div id="lfPreview"></div><p class="small muted" id="lfDraftNote"></p>
     <div class="controls"><button class="btn ghost" id="lfFill" type="button">${esc(t('mp_fill_current'))}</button>
      <button class="btn" id="lfSubmit" type="button">${esc(t('mp_submit_listing'))}</button></div></div>
-   <div class="card"><h3 style="margin-top:0">${esc(t('mp_post_want'))}</h3>${loginHintHtml()}
+   <div class="card"><h3 style="margin-top:0">${esc(t('mp_post_want'))}</h3><p class="small muted stepnote">${esc(t('want_post_howto'))}</p>${loginHintHtml()}
     <div class="formgrid">
      ${field('wfTitle',t('f_title'))}${field('wfBudget',t('f_budget'),'number')}
      ${field('wfContact',t('f_contact'),'text',true)}
     </div>
     <details class="guide"><summary>${esc(t('mp_optional'))}</summary><div class="formgrid">${textareaField('wfDesc',t('f_desc'),1000)}</div></details>
     <div class="controls"><button class="btn" id="wfSubmit" type="button">${esc(t('mp_submit_want'))}</button></div>
-    <h3>${esc(t('mp_trade'))}</h3>${antifraudHtml()}
+    <h3>${esc(t('mp_trade'))}</h3><p class="small muted stepnote">${esc(t('trade_howto'))}</p>${antifraudHtml()}
     <div class="formgrid">
      ${field('tfCounterparty',t('f_counterparty'))}${field('tfPrice',t('f_trade_price'),'number')}
      <div><label class="f" for="tfRating">${esc(t('f_rating'))}</label>
@@ -1447,11 +1537,12 @@ function renderMarketplace(keepForm,syncFilters){
     </div>
     <div class="controls"><button class="btn" id="tfSubmit" type="button">${esc(t('mp_submit_trade'))}</button></div></div>
   </div>`;
-  el.innerHTML=`<div class="card pagehead"><h2>${esc(t('mp_title'))}</h2><p class="small muted stepnote">${esc(t('mp_howto'))}</p>${disclaimer}<details class="guide"><summary>${esc(t('mp_guide_t'))}</summary><div class="small"><p>${esc(t('mp_guide'))}</p></div></details>
-   ${mp.msg?`<p class="ok">${esc(mp.msg)}</p>`:''}
-   ${subTabsHtml('mp',[['listings',t('sub_listings')],['wants',t('sub_wants')],['post',t('sub_post')],['inbox',t('sub_inbox'),'data-msg-count'],['discuss',t('sub_discuss')]],v4.mpSub)}
-  </div>
-  ${mpPanel('listings',subscriptionsHtml()+listingsPanel)}
+  el.innerHTML=pageHeadHtml(t('mp_title'),t('mp_lead'),t('mp_howto'),
+   disclaimer+`<details class="guide"><summary>${esc(t('mp_guide_t'))}</summary><div class="small"><p>${esc(t('mp_guide'))}</p></div></details>`
+   +(mp.msg?`<p class="ok" role="status">${esc(mp.msg)}</p>`:'')
+   +subTabsHtml('mp',[['listings',t('sub_listings')],['wants',t('sub_wants')],['post',t('sub_post')],['inbox',t('sub_inbox'),'data-msg-count'],['discuss',t('sub_discuss')]],v4.mpSub))
+  +`
+  ${mpPanel('listings',listingsPanel+subscriptionsHtml())}
   ${mpPanel('wants',wantsPanel)}
   ${mpPanel('post',postPanel)}
   ${mpPanel('inbox',`<div id="inboxRoot">${inboxHtml()}</div>`)}
@@ -1497,11 +1588,12 @@ function chatListingCard(){
     <b class="chatlisting-price">${nt(l.price_twd)}</b></button>`;
 }
 function inboxHtml(){
-  if(!authUser)return`<div class="card"><h3 style="margin-top:0">${esc(t('sub_inbox'))}</h3>${loginHintHtml()}</div>`;
+  const inboxHead=`<h3 style="margin-top:0">${esc(t('sub_inbox'))}</h3><p class="small muted stepnote">${esc(t('inbox_howto'))}</p>`;
+  if(!authUser)return`<div class="card">${inboxHead}${loginHintHtml()}</div>`;
   if(v4.configured.messages===false&&v4.configured.offers===false)
-    return`<div class="card"><h3 style="margin-top:0">${esc(t('sub_inbox'))}</h3><p class="muted">${esc(t('not_configured'))}</p></div>`;
-  if(v4.messages==null&&v4.offers==null)return`<div class="card"><h3 style="margin-top:0">${esc(t('sub_inbox'))}</h3>${skeletonHtml(3)}</div>`;
-  if(v4.inboxError&&!(v4.messages||[]).length&&!(v4.offers||[]).length)return`<div class="card"><h3 style="margin-top:0">${esc(t('sub_inbox'))}</h3>${errorHtml(v4.inboxError)}</div>`;
+    return`<div class="card">${inboxHead}${notConfiguredHtml()}</div>`;
+  if(v4.messages==null&&v4.offers==null)return`<div class="card">${inboxHead}${skeletonHtml(3)}</div>`;
+  if(v4.inboxError&&!(v4.messages||[]).length&&!(v4.offers||[]).length)return`<div class="card">${inboxHead}${errorHtml(v4.inboxError)}</div>`;
   const peers=convGroups();
   if(v4.msgPeer&&!peers.some(([p])=>p===v4.msgPeer))peers.unshift([v4.msgPeer,[]]);
   const q=(v4.msgSearch||'').toLowerCase();
@@ -1556,8 +1648,8 @@ function inboxHtml(){
   const offerRow=(o,canRespond)=>{
     const amt=o.amount_twd??o.amount??o.price_twd;
     const who=o.bidder_username||o.buyer_username||o.sender_username||o.seller_username||'';
-    return`<div class="offerrow"><div><b>${nt(amt)}</b> <span class="badge">${esc(o.kind||'offer')}</span>
-      <span class="muted small">${esc(t('offer_status'))}：${esc(o.status||'pending')}${who?'・'+esc(who):''}・${esc(relTime(o.created_at))}</span>
+    return`<div class="offerrow"><div><b>${nt(amt)}</b> <span class="badge">${esc(offerKindText(o.kind))}</span>
+      <span class="muted small">${esc(t('offer_status'))}：${esc(offerStatusText(o.status))}${who?'・'+esc(who):''}・${esc(relTime(o.created_at))}</span>
       ${o.counter_amount?`<div class="small muted">${esc(t('offer_counter'))}：${nt(o.counter_amount)}</div>`:''}
       ${o.listing?.title?`<div class="small muted">${esc(o.listing.title)}</div>`:''}</div>
      ${canRespond&&(!o.status||o.status==='pending')?`<div class="controls offeracts">
@@ -1576,10 +1668,11 @@ function inboxHtml(){
       <section class="chatpane">${chatHtml}</section>
     </div></div>
    ${tradeFlowsHtml()}
-   <div class="card"><h3 style="margin-top:0">${esc(t('offers_received'))}</h3>
-    ${received.length?received.map(o=>offerRow(o,true)).join(''):`<p class="muted">${esc(t('offers_empty'))}</p>`}
-    <h3>${esc(t('offers_mine'))}</h3>
-    ${mine.length?mine.map(o=>offerRow(o,false)).join(''):`<p class="muted">${esc(t('offers_empty'))}</p>`}</div>`;
+   <div class="card"><h3 style="margin-top:0">${esc(t('offers_title'))}</h3><p class="small muted stepnote">${esc(t('offers_lead'))}</p>
+    <h4>${esc(t('offers_received'))}（${received.length}）</h4>
+    ${received.length?foldList(received.map(o=>offerRow(o,true))):emptyHtml('',t('offers_empty'),`<p class="small muted">${esc(t('empty_next_offers'))}</p><button class="btn ghost small" type="button" data-subtab-go="mp:listings">${esc(t('prof_goto_market'))}</button>`)}
+    <h4>${esc(t('offers_mine'))}（${mine.length}）</h4>
+    ${mine.length?foldList(mine.map(o=>offerRow(o,false))):emptyHtml('',t('offers_empty'),`<p class="small muted">${esc(t('empty_next_offers'))}</p><button class="btn ghost small" type="button" data-subtab-go="mp:listings">${esc(t('prof_goto_market'))}</button>`)}</div>`;
 }
 function scrollChatBottom(){const b=$('#chatBody');if(b)b.scrollTop=b.scrollHeight;}
 function bindChat(){
@@ -1669,10 +1762,10 @@ const DISC_CATS=['general','trade','help','showcase'];
 function discussHtml(){
   const posts=(v4.discussions||[]).filter(p=>v4.discCat==='all'||(p.category||'general')===v4.discCat);
   const catBtns=[['all',t('disc_all')],...DISC_CATS.map(c=>[c,t('disc_'+c)])]
-    .map(([c,label])=>`<button type="button" class="btn ghost small${v4.discCat===c?' on':''}" data-disc-cat="${c}">${esc(label)}</button>`).join('');
+    .map(([c,label])=>`<button type="button" class="btn ghost small${v4.discCat===c?' on':''}" data-disc-cat="${c}" aria-pressed="${v4.discCat===c}">${esc(label)}</button>`).join('');
   const list=v4.discError&&!(v4.discussions||[]).length?errorHtml(v4.discError)
     :v4.discussions==null?skeletonHtml(3)
-    :v4.configured.discussions===false?`<p class="muted">${esc(t('not_configured'))}</p>`
+    :v4.configured.discussions===false?notConfiguredHtml()
     :posts.length?posts.map(p=>`<div class="discpost">
       <button class="convhead" type="button" data-disc-open="${esc(p.id)}" aria-expanded="${String(v4.discOpen)===String(p.id)}">
        <b>${esc(p.title||'')}</b><span class="badge">${esc(t('disc_'+(p.category||'general'))||t('disc_other'))}</span>
@@ -1683,10 +1776,9 @@ function discussHtml(){
         <button class="btn small" type="button" data-disc-reply="${esc(p.id)}">${esc(t('disc_reply'))}</button></div>`:loginHintHtml()}
       </div>`:''}
      </div>`).join('')
-    :`<div class="emptybox"><p>${esc(t('disc_empty'))}</p></div>`;
+    :emptyHtml('',t('disc_empty'));
   return`<div class="card pagehead"><h3 style="margin-top:0">${esc(t('disc_title'))}</h3><p class="small muted stepnote">${esc(t('disc_howto'))}</p>
    <div class="controls discfilter">${catBtns}</div>
-   ${list}
    <details class="guide"><summary>${esc(t('disc_new'))}</summary>
     ${authUser?`<div class="formgrid">
       ${field('discTitle',t('disc_post_title'))}
@@ -1695,7 +1787,8 @@ function discussHtml(){
       ${textareaField('discBody',t('disc_body'),2000)}
      </div><div class="controls"><button class="btn" id="discSubmit" type="button">${esc(t('disc_submit'))}</button></div>`
     :loginHintHtml()}
-   </details></div>`;
+   </details>
+   ${list}</div>`;
 }
 async function loadDiscussions(force){
   if(mp.discLoaded&&!force){const r=$('#discussRoot');if(r)r.innerHTML=discussHtml();bindDiscuss();return;}
@@ -1759,7 +1852,7 @@ async function loadMarketplace(force,syncFilters){
   }catch(e){
     mp.loaded=true;
     const el=$('#marketplaceRoot');
-    if(el){el.innerHTML=`<div class="card"><h2>${esc(t('mp_title'))}</h2>${errorHtml(e.message||t('load_fail'))}</div>`;
+    if(el){el.innerHTML=pageHeadHtml(t('mp_title'),t('mp_lead'),'',errorHtml(e.message||t('load_fail')));
       const r=el.querySelector('[data-retry]');if(r)r.onclick=()=>{mp.loaded=false;clearCache('listings');clearCache('wants');loadMarketplace(true);};}
     return;
   }finally{mpLoading=false;}
@@ -1959,16 +2052,16 @@ async function showSeller(username){
    <div class="lhead sellerhead"><span class="lavatar">${j.user?.avatar||j.avatar?`<img src="${esc(j.user?.avatar||j.avatar)}" alt="">`:''}</span>
     <div class="lheadmain"><h4>${esc(t('seller_page'))}：${esc(username)}</h4>
     <div class="sellerbadges" data-seller-info-for="${esc(username)}">${sellerBadgesHtml(info)}</div></div></div>
-   ${j.configured===false&&rj.configured===false?`<p class="muted">${esc(t('not_configured'))}</p>`:''}
+   ${j.configured===false&&rj.configured===false?notConfiguredHtml():''}
    <h5>${esc(t('seller_page_stats'))}</h5>
    <p class="small">${esc(tf('seller_listings',{n:stats.listingCount??info?.listingCount??listings.length}))}・${esc(tf('seller_trades',{n:stats.tradeCount??info?.tradeCount??sum.count??0}))}${(stats.avg??sum.avg)!=null?'・★ '+Number(stats.avg??sum.avg).toFixed(1):''}${(stats.positiveRate??info?.positiveRate)!=null?'・'+esc(tf('seller_positive',{n:Math.round(stats.positiveRate??info.positiveRate)})):''}</p>
    <h5>${esc(t('seller_page_ratings'))}</h5>
-   ${reviews.length?reviews.map(r=>`<p class="small"><span class="stars">${'★'.repeat(Math.max(0,Math.min(5,Math.round(r.rating||0))))}</span> ${esc(r.comment||'')} <span class="muted">${esc(dateOnly(r.created_at))}</span></p>`).join('')
-     :`<p class="muted">${esc(t('mp_rep_none'))}</p>`}
+   ${reviews.length?foldList(reviews.map(r=>`<p class="small"><span class="stars">${'★'.repeat(Math.max(0,Math.min(5,Math.round(r.rating||0))))}</span> ${esc(r.comment||'')} <span class="muted">${esc(dateOnly(r.created_at))}</span></p>`))
+     :emptyHtml('',t('mp_rep_none'))}
    <h5>${esc(t('seller_page_listings'))}</h5>
-   ${listings.length?`<div class="listinggrid">${listings.map(listingCard).join('')}</div>`:`<p class="muted">${esc(t('mp_no_listings'))}</p>`}
+   ${listings.length?`<div class="listinggrid">${listings.map(listingCard).join('')}</div>`:emptyHtml('',t('mp_no_listings'))}
    <div class="controls">
-    <button class="btn ghost small" type="button" data-msg-seller="${esc(username)}">${esc(t('msg_seller'))}</button>
+    <button class="btn small" type="button" data-msg-seller="${esc(username)}">${esc(t('msg_seller'))}</button>
     <button class="btn ghost small" type="button" data-follow="${esc(username)}" aria-pressed="${following}">${esc(following?t('following'):t('follow_seller'))}</button>
     <button class="btn ghost small" type="button" id="sellerClose">${esc(t('mp_close'))}</button></div></div>`;
   renderMarketplace(true);
@@ -2036,18 +2129,18 @@ function notificationsHtml(){
   const all=[...cloud,...localNotifs()].sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')));
   const unread=unreadCount();
   return`<div class="card"><h3 style="margin-top:0">${esc(t('notif_title'))}${unread?` <span class="countbadge">${unread}</span>`:''}</h3>
-   ${all.length?`<div class="notiflist">${all.slice(0,50).map(n=>{
+   ${all.length?`<div class="notiflist">${foldList(all.slice(0,50).map(n=>{
       const read=n.read_at||n.is_read||n.read;
       return`<div class="notif${read?'':' unread'}"><b>${esc(n.title||'')}</b><p>${esc(n.body||'')}</p>
        <span class="small muted">${esc(relTime(n.created_at))}</span>
-       ${n.link_tab?`<button class="btn ghost small" type="button" data-goto-tab="${esc(n.link_tab)}">${esc(t('ld_detail'))}</button>`:''}</div>`;}).join('')}</div>
+       ${n.link_tab?`<button class="btn ghost small" type="button" data-goto-tab="${esc(n.link_tab)}">${esc(t('ld_detail'))}</button>`:''}</div>`;}),10)}</div>
     <div class="controls"><button class="btn ghost small" type="button" id="notifReadAll">${esc(t('notif_read_all'))}</button></div>`
-   :`<p class="muted">${esc(t('notif_empty'))}</p>`}</div>`;
+   :emptyHtml(t('notif_empty'),t('notif_next'))}</div>`;
 }
 function pointsHtml(){
   const p=v4.points;
-  if(v4.configured.points===false)return`<div class="card"><h3 style="margin-top:0">${esc(t('points'))}</h3><p class="muted">${esc(t('not_configured'))}</p></div>`;
-  if(!p)return`<div class="card"><h3 style="margin-top:0">${esc(t('points'))}</h3>${skeletonHtml(2)}</div>`;
+  if(v4.configured.points===false)return`<div class="card"><h3 style="margin-top:0">${esc(t('points'))}</h3><p class="small muted stepnote">${esc(t('points_howto'))}</p>${notConfiguredHtml()}</div>`;
+  if(!p)return`<div class="card"><h3 style="margin-top:0">${esc(t('points'))}</h3><p class="small muted stepnote">${esc(t('points_howto'))}</p>${skeletonHtml(2)}</div>`;
   const balance=p.points??p.balance??0;
   const checked=!!(p.checked_in_today??p.checkedInToday??p.checkin_done);
   let streak=p.checkin_streak??p.streak??p.checkinStreak;
@@ -2066,7 +2159,7 @@ function pointsHtml(){
     :['valuation','share','listing'].map(id=>({task:id,title:taskLabels[id],reward:5,
       done:events.some(ev=>ev.dedupe_key==='task:'+id+':'+today)}));
   const invite=p.invite_code||p.inviteCode||'';
-  return`<div class="card"><h3 style="margin-top:0">${esc(t('points'))} <span class="badge good">${fmt(balance)}</span></h3><p class="small muted fieldhint">${esc(t('points_howto'))}</p>
+  return`<div class="card"><h3 style="margin-top:0">${esc(t('points'))} <span class="badge good">${fmt(balance)}</span></h3><p class="small muted stepnote">${esc(t('points_howto'))}</p>
    <div class="controls">
     <button class="btn small" type="button" id="checkinBtn" ${checked?'disabled':''}>${esc(checked?t('checkin_done'):t('checkin'))}</button>
     ${streak?`<span class="small muted">${esc(tf('checkin_streak',{n:streak}))}</span>`:''}
@@ -2085,7 +2178,7 @@ function pointsHtml(){
 function favoritesHtml(){
   const favs=[...v4.favorites.values()];
   if(!favs.length)return`<div class="card"><h3 style="margin-top:0">${esc(t('sub_favorites'))}</h3><div class="emptybox"><p>${esc(t('fav_empty'))}</p><button class="btn ghost small" type="button" data-goto-tab="marketplace">${esc(t('prof_goto_market'))}</button></div></div>`;
-  return`<div class="card"><h3 style="margin-top:0">${esc(t('sub_favorites'))}（${favs.length}）</h3>
+  return`<div class="card"><h3 style="margin-top:0">${esc(t('sub_favorites'))}（${favs.length}）</h3><p class="small muted stepnote">${esc(t('fav_lead'))}</p>
    <div class="listinggrid">${favs.map(f=>{
      const l=f.listing||{id:f.listing_id,title:f.title||('#'+f.listing_id),account_username:f.account_username,price_twd:f.price_twd,seller_username:f.seller_username,created_at:f.created_at};
      const now=Number(l.price_twd),was=Number(f.price_at_save);
@@ -2095,21 +2188,22 @@ function favoritesHtml(){
 function settingsHtml(){
   const wh=v4.settings.discord_webhook||'';
   return`<div class="grid g2">
-   <div class="card"><h3 style="margin-top:0">${esc(t('pin_title'))}</h3><p class="small muted fieldhint">${esc(t('pin_howto'))}</p>
+   <div class="card"><h3 style="margin-top:0">${esc(t('settings_title'))}</h3><p class="small muted stepnote">${esc(t('settings_lead'))}</p>
+    <h4>${esc(t('pin_title'))}</h4><p class="small muted fieldhint">${esc(t('pin_howto'))}</p>
     <p class="small muted">${esc(v4.pinSet==null?t('loading'):v4.pinSet?t('pin_status_set'):t('pin_status_none'))}</p>
     <div class="formgrid">
      <div><label class="f" for="pinCurrent">${esc(t('pin_current'))}</label><input type="password" id="pinCurrent" inputmode="numeric" maxlength="8" autocomplete="off"></div>
      <div><label class="f" for="pinNew">${esc(t('pin_new'))}</label><input type="password" id="pinNew" inputmode="numeric" maxlength="8" autocomplete="new-password"></div>
     </div>
     <div class="controls"><button class="btn small" type="button" id="pinSetBtn">${esc(t('pin_set'))}</button></div>
-    <h3>Discord</h3>
+    <h4>Discord</h4>
     <label class="f" for="discordWebhook">${esc(t('discord_wh'))}</label>
     <input type="text" id="discordWebhook" value="${esc(wh)}" placeholder="https://discord.com/api/webhooks/…" autocomplete="off">
     <p class="small muted">${esc(t('discord_wh_hint'))}</p>
     <div class="controls"><button class="btn small" type="button" id="discordSave">${esc(t('discord_save'))}</button>
      <button class="btn ghost small" type="button" id="discordTest">${esc(t('discord_test'))}</button></div>
    </div>
-   <div class="card"><h3 style="margin-top:0">${esc(t('ticket_title'))}</h3>
+   <div class="card"><h3 style="margin-top:0">${esc(t('ticket_title'))}</h3><p class="small muted stepnote">${esc(t('ticket_lead'))}</p>
     <div class="formgrid">
      ${field('ticketSubject',t('ticket_subject'))}
      <div><label class="f" for="ticketCategory">${esc(t('ticket_category'))}</label>
@@ -2117,10 +2211,11 @@ function settingsHtml(){
      ${textareaField('ticketBody',t('ticket_body'),2000)}
     </div>
     <div class="controls"><button class="btn small" type="button" id="ticketSubmit">${esc(t('ticket_submit'))}</button></div>
-    ${v4.tickets==null?skeletonHtml(1):v4.tickets.length?v4.tickets.map(x=>
-      `<div class="offerrow"><span><b>${esc(x.subject||'')}</b><div class="small muted">${esc(x.category||'')}・${esc(relTime(x.created_at))}</div></span>
-       <span class="badge">${esc(t('ticket_status'))}：${esc(x.status||'open')}</span></div>`).join('')
-      :`<p class="muted">${esc(t('ticket_empty'))}</p>`}
+    <h4>${esc(t('my_tickets'))}</h4>
+    ${v4.tickets==null?skeletonHtml(1):v4.tickets.length?foldList(v4.tickets.map(x=>
+      `<div class="offerrow"><span><b>${esc(x.subject||'')}</b><div class="small muted">${esc(t('disc_'+x.category)||x.category||'')}・${esc(relTime(x.created_at))}</div></span>
+       <span class="badge">${esc(t('ticket_status'))}：${esc(reportStatusText(x.status==='open'?'pending':x.status))}</span></div>`))
+      :emptyHtml('',t('ticket_empty'))}
    </div>
   </div>`;
 }
@@ -2130,9 +2225,9 @@ function profPanel(id,html){
 function renderProfile(){
   const el=$('#profileRoot');if(!el)return;
   if(!authUser){
-    el.innerHTML=`<div class="card"><h2>${esc(t('prof_title'))}</h2><p class="muted">${esc(t('prof_need_login'))}</p>
-     <div class="controls"><button class="btn" type="button" data-verify>${esc(t('mp_verify'))}</button></div></div>
-     ${localNotifs().length?notificationsHtml():''}`;
+    el.innerHTML=pageHeadHtml(t('prof_title'),t('prof_lead'),t('prof_need_login'),
+     `<div class="controls"><button class="btn" type="button" data-verify>${esc(t('mp_verify'))}</button></div>`)
+     +(localNotifs().length?notificationsHtml():'');
     bindProfile();return;
   }
   const watch=watchlist(),snaps=snapshots();
@@ -2141,7 +2236,7 @@ function renderProfile(){
   const head=`<div class="card"><div class="profilehead">
     ${authUser.avatar?`<img src="${esc(authUser.avatar)}" alt="">`:''}
     <div><h2 style="margin:0">${esc(authUser.username)} <span class="badge good">${esc(t('prof_verified'))}</span></h2>
-    <p class="muted" style="margin:4px 0 0">${esc(t('prof_title'))}</p></div></div>
+    <p class="muted" style="margin:4px 0 0">${esc(t('prof_title'))}・${esc(t('prof_lead'))}</p></div></div>
    <div class="statgrid">
     <div class="idxcard"><div class="ilabel">${esc(t('prof_my_listings'))}</div><div class="ivalue">${mineConfigured?(mine.listings||[]).length:'—'}</div></div>
     <div class="idxcard"><div class="ilabel">${esc(t('points'))}</div><div class="ivalue">${v4.points?fmt(v4.points.points??v4.points.balance??0):'—'}</div></div>
@@ -2153,24 +2248,24 @@ function renderProfile(){
    <p class="small muted stepnote">${esc(t('prof_howto'))}</p>
    <details class="guide"><summary>${esc(t('prof_guide_t'))}</summary><div class="small"><p>${esc(t('prof_guide'))}</p></div></details></div>`;
   const overview=`${pointsHtml()}
-   <div class="card"><h3 style="margin-top:0">${esc(t('achievements'))}</h3>${achievementsHtml(mine)}</div>
+   <div class="card"><h3 style="margin-top:0">${esc(t('achievements'))}</h3><p class="small muted stepnote">${esc(t('ach_lead'))}</p>${achievementsHtml(mine)}</div>
    ${notificationsHtml()}
    <div class="grid g2">
     <div class="card"><h3 style="margin-top:0">${esc(t('prof_watch'))}</h3>
-     ${watch.length?table([t('col_account'),t('prof_last_price'),t('col_time')],
+     ${watch.length?foldTable([t('col_account'),t('prof_last_price'),t('col_time')],
        watch.map(w=>`<tr><td>${esc(w.username)}</td><td class="num">${w.lastNT?nt(w.lastNT):'—'}</td><td>${esc(dateOnly(w.at))}</td></tr>`))
        :`<div class="emptybox"><p>${esc(t('prof_empty_watch'))}</p><button class="btn ghost small" type="button" data-goto-tab="tools">${esc(t('prof_goto_tools'))}</button></div>`}</div>
     <div class="card"><h3 style="margin-top:0">${esc(t('prof_history'))}</h3>
-     ${hist?table([t('col_time'),t('col_account'),t('col_price')],
-         hist.slice(0,30).map(h=>`<tr><td>${esc(String(h.created_at||'').slice(0,16).replace('T',' '))}</td><td>${esc(h.username)}</td><td class="num">${h.success===false?'—':nt(h.estimate_twd)}</td></tr>`))
-       :snaps.length?table([t('col_time'),t('col_account'),t('col_price')],
-         snaps.slice(0,30).map(s=>`<tr><td>${esc(String(s.at||'').slice(0,16).replace('T',' '))}</td><td>${esc(s.username)}</td><td class="num">${nt(s.marketNT)}</td></tr>`))
-       :`<p class="muted">${esc(t('prof_no_history'))}</p>`}
+     ${hist?foldTable([t('col_time'),t('col_account'),t('col_price')],
+         hist.slice(0,30).map(h=>`<tr><td>${esc(String(h.created_at||'').slice(0,16).replace('T',' '))}</td><td>${esc(h.username)}</td><td class="num">${h.success===false?'—':nt(h.estimate_twd)}</td></tr>`),10)
+       :snaps.length?foldTable([t('col_time'),t('col_account'),t('col_price')],
+         snaps.slice(0,30).map(s=>`<tr><td>${esc(String(s.at||'').slice(0,16).replace('T',' '))}</td><td>${esc(s.username)}</td><td class="num">${nt(s.marketNT)}</td></tr>`),10)
+       :emptyHtml('',t('prof_no_history'),`<button class="btn ghost small" type="button" data-goto-tab="single">${esc(t('tab_single'))}</button>`)}
      <p class="small muted">${esc(t('prof_snapshots'))}：${snaps.length}</p></div>
    </div>`;
   const myListings=(mine.listings||[]);
-  const minePanel=`<div class="card"><h3 style="margin-top:0">${esc(t('prof_my_listings'))}</h3>
-    ${myListings.length?`<div class="controls batchbar">
+  const minePanel=`<div class="card"><h3 style="margin-top:0">${esc(t('prof_my_listings'))}（${myListings.length}）</h3><p class="small muted stepnote">${esc(t('mine_lead'))}</p>
+    ${myListings.length?`<p class="small muted">${esc(t('batch_hint'))}</p><div class="controls batchbar">
       <label class="checkitem"><input type="checkbox" id="batchAll"> ${esc(t('select_all'))}</label>
       <button class="btn ghost small" type="button" data-batch="delete">${esc(t('batch_delete'))}</button>
       <button class="btn ghost small" type="button" data-batch="renew">${esc(t('batch_renew'))}</button>
@@ -2184,14 +2279,14 @@ function renderProfile(){
          <button class="btn ghost small" type="button" data-del-listing="${esc(l.id)}">${esc(t('prof_delete'))}</button>
         </div></div></div>`).join('')}</div>`
      :`<div class="emptybox"><p>${esc(t('prof_empty_listings'))}</p><button class="btn ghost small" type="button" data-goto-tab="marketplace">${esc(t('prof_goto_market'))}</button></div>`}
-    <h3>${esc(t('prof_my_wants'))}</h3>
+    <h3>${esc(t('prof_my_wants'))}（${(mine.wants||[]).length}）</h3>
     ${(mine.wants||[]).length?(mine.wants).map(w=>wantCard(w)+`<div class="controls"><button class="btn ghost small" type="button" data-del-want="${esc(w.id)}">${esc(t('prof_delete'))}</button></div>`).join(''):`<div class="emptybox"><p>${esc(t('prof_empty_wants'))}</p><button class="btn ghost small" type="button" data-goto-tab="marketplace">${esc(t('prof_goto_market'))}</button></div>`}
-    <h3>${esc(t('prof_my_trades'))}</h3>
-    ${(mine.trades||[]).length?table([t('col_time'),t('f_counterparty'),t('f_trade_price'),t('f_rating')],
-      mine.trades.map(tr=>`<tr><td>${esc(dateOnly(tr.created_at))}</td><td>${esc(tr.counterparty_username||'')}</td><td class="num">${nt(tr.price_twd)}</td><td><span class="stars">${'★'.repeat(Math.max(0,Math.min(5,Math.round(tr.rating||0))))}</span> ${esc(tr.comment||'')}</td></tr>`))
-      :`<p class="muted">${esc(t('no_data'))}</p>`}
-    ${(mine.myReports||[]).length?`<h3>${esc(t('my_reports'))}</h3>${table([t('col_time'),t('report_reason'),t('report_status')],
-      mine.myReports.map(r=>`<tr><td>${esc(dateOnly(r.created_at))}</td><td>${esc(r.reason||'')}</td><td>${esc(r.status||'pending')}</td></tr>`))}`:''}
+    <h3>${esc(t('prof_my_trades'))}（${(mine.trades||[]).length}）</h3>
+    ${(mine.trades||[]).length?foldTable([t('col_time'),t('f_counterparty'),t('f_trade_price'),t('f_rating')],
+      mine.trades.map(tr=>`<tr><td>${esc(dateOnly(tr.created_at))}</td><td>${esc(tr.counterparty_username||'')}</td><td class="num">${nt(tr.price_twd)}</td><td><span class="stars">${'★'.repeat(Math.max(0,Math.min(5,Math.round(tr.rating||0))))}</span> ${esc(tr.comment||'')}</td></tr>`),10)
+      :emptyHtml('',t('no_data'),`<button class="btn ghost small" type="button" data-subtab-go="mp:post">${esc(t('mp_trade'))}</button>`)}
+    ${(mine.myReports||[]).length?`<h3>${esc(t('my_reports'))}（${mine.myReports.length}）</h3>${foldTable([t('col_time'),t('report_reason'),t('report_status')],
+      mine.myReports.map(r=>`<tr><td>${esc(dateOnly(r.created_at))}</td><td>${esc(t('report_'+r.reason)||r.reason||'')}</td><td>${esc(reportStatusText(r.status))}</td></tr>`),10)}`:''}
    </div>`;
   el.innerHTML=head
     +profPanel('overview',overview)
@@ -2221,7 +2316,7 @@ function bindProfile(){
   const renewPromote=async(action,id)=>{
     try{
       await withPin(pin=>userApi(action,pin?{id,pin}:{id}));
-      clearCache('listings');mp.loaded=false;await loadMine();renderProfile();toast('✓');
+      clearCache('listings');mp.loaded=false;await loadMine();renderProfile();toast(t(action==='listing-renew'?'renew':'promote')+' ✓');
     }catch(e){toast(e.message,'err');}
   };
   $$('#profileRoot [data-renew]').forEach(b=>b.onclick=()=>renewPromote('listing-renew',b.dataset.renew));
@@ -2230,7 +2325,7 @@ function bindProfile(){
   if(batchAll)batchAll.onchange=()=>$$('#profileRoot [data-batch-id]').forEach(c=>{c.checked=batchAll.checked;});
   $$('#profileRoot [data-batch]').forEach(b=>b.onclick=async()=>{
     const ids=$$('#profileRoot [data-batch-id]').filter(c=>c.checked).map(c=>c.dataset.batchId);
-    if(!ids.length){toast(t('mp_required'),'err');return;}
+    if(!ids.length){toast(t('batch_hint'),'err');return;}
     if(b.dataset.batch==='delete'&&!await confirmModal(t('prof_delete'),{desc:t('prof_del_confirm'),confirmText:t('modal_delete'),cancelText:t('modal_cancel'),danger:true}))return;
     b.disabled=true;
     let ok=0;
@@ -2258,7 +2353,7 @@ function bindProfile(){
   });
   $$('#profileRoot [data-task]').forEach(b=>b.onclick=async()=>{
     if(b.disabled||!b.dataset.task)return;b.disabled=true;
-    try{await userApi('task',{task:b.dataset.task});toast('✓');v4.extrasLoadedFor=null;await loadProfileExtras(true);}
+    try{await userApi('task',{task:b.dataset.task});toast(t('task_done')+' ✓');v4.extrasLoadedFor=null;await loadProfileExtras(true);}
     catch(e){toast(e.message+' '+t('err_next'),'err');if(document.contains(b))b.disabled=false;}
   });
   on('#inviteCopy',()=>copyText($('#myInvite')?.value||''));
@@ -2534,7 +2629,11 @@ document.addEventListener('click',async e=>{
   const sub=e.target.closest('[data-subtab]');
   if(sub){const[kind,id]=sub.dataset.subtab.split(':');switchSubTab(kind,id);return;}
   const subGo=e.target.closest('[data-subtab-go]');
-  if(subGo){const[kind,id]=subGo.dataset.subtabGo.split(':');switchSubTab(kind,id);return;}
+  if(subGo){const[kind,id]=subGo.dataset.subtabGo.split(':');
+    /* 空狀態下一步可能在別的主分頁（如個人頁→市集發布）：先切主分頁再切子分頁 */
+    if(kind==='mp'&&$('#tab-marketplace')?.hidden)gotoTab('marketplace');
+    if(kind==='prof'&&$('#tab-profile')?.hidden)gotoTab('profile');
+    switchSubTab(kind,id);return;}
   const fav=e.target.closest('[data-fav]');
   if(fav){
     if(needLogin())return;
@@ -2544,7 +2643,7 @@ document.addEventListener('click',async e=>{
       if(on){await userApi('favorite',null,'DELETE','id='+encodeURIComponent(id));v4.favorites.delete(String(id));}
       else{const j=await userApi('favorite',{listing_id:id});
         v4.favorites.set(String(id),j.favorite||{listing_id:id,listing:findListing(id),price_at_save:findListing(id)?.price_twd});}
-      toast(on?t('fav_remove'):t('fav_add')+' ✓');
+      toast((on?t('fav_remove'):t('fav_add'))+' ✓');
       const sy=window.scrollY;
       if(mp.loaded&&!$('#tab-marketplace').hidden)renderMarketplace(true);
       if(!$('#tab-profile').hidden)renderProfile();
@@ -2578,7 +2677,7 @@ document.addEventListener('click',async e=>{
     try{
       if(on){await userApi('follow',null,'DELETE','seller='+encodeURIComponent(seller));v4.follows.delete(seller.toLowerCase());}
       else{await userApi('follow',{seller_username:seller});v4.follows.add(seller.toLowerCase());}
-      toast(on?t('unfollow'):t('following')+' ✓');
+      toast((on?t('unfollow'):t('following'))+' ✓');
       const sy=window.scrollY;
       if(mp.loaded&&!$('#tab-marketplace').hidden)renderMarketplace(true);
       if(!$('#tab-profile').hidden)renderProfile();
@@ -2609,7 +2708,7 @@ document.addEventListener('click',async e=>{
     respond.disabled=true;
     try{
       await userApi('offer-respond',{id,decision,counter_amount:counter||undefined});
-      toast('✓');mp.inboxLoaded=false;await loadInbox(true);
+      toast(t('offer_respond_ok'));mp.inboxLoaded=false;await loadInbox(true);
     }catch(err){toast(err.message,'err');respond.disabled=false;}
     return;
   }
@@ -2661,7 +2760,8 @@ document.addEventListener('click',async e=>{
   if(discReply){
     if(needLogin())return;
     const id=discReply.dataset.discReply;
-    const body=$('#discReply-'+cssEsc(id))?.value.trim();if(!body)return;
+    const body=$('#discReply-'+cssEsc(id))?.value.trim();
+    if(!body){toast(t('disc_reply_ph'),'err');$('#discReply-'+cssEsc(id))?.focus();return;}
     discReply.disabled=true;
     try{await userApi('discussion-reply',{post_id:id,body});toast(t('disc_reply_ok'));
       const post=(v4.discussions||[]).find(p=>String(p.id)===String(id));
@@ -2721,7 +2821,7 @@ document.addEventListener('click',e=>{
     const d=lc.dataset,est=d.acc?estStore.get(d.acc.toLowerCase()):null;
     const site=location.protocol.startsWith('http')?location.origin+'/':'https://roblox-account-value-tw.vercel.app/';
     const lines=[d.title||d.acc,'帳號：'+d.acc,'售價：'+nt(Number(d.price)||0)];
-    if(est?.ok)lines.push('本站實時估價：'+nt(est.estimateTwd));
+    if(est?.ok)lines.push('本站估價：'+nt(est.estimateTwd));
     if(est?.highlights?.headless)lines.push('含 Headless Horseman');
     if(est?.highlights?.korblox)lines.push('含 Korblox Deathspeaker');
     if(est?.highlights?.totalRap)lines.push('收藏品總 RAP：'+fmt(est.highlights.totalRap));
@@ -2748,7 +2848,7 @@ if(langSel&&!langSel.querySelector('option[value="zh-CN"]')){
 if(langSel)langSel.onchange=()=>{
   rvLang=['en','zh-CN','ja'].includes(langSel.value)?langSel.value:'zh';
   ls.setItem('rv_lang',rvLang);
-  applyI18n();renderDashboard();renderToolHist();
+  applyI18n();syncBottomNav();renderDashboard();renderToolHist();
   if(marketLoaded)renderMarket();
   if(mp.loaded)renderMarketplace(true);
   if(!$('#tab-profile').hidden)renderProfile();
@@ -2843,6 +2943,11 @@ window.Platform={
 
 /* ---- v4.2 header / bottom nav / notifications dropdown ---- */
 function syncBottomNav(){
+  const labels={single:t('tab_single'),marketplace:t('tab_marketplace'),post:t('sub_post'),inbox:t('sub_inbox'),profile:t('tab_profile')};
+  $$('.bottomnav [data-bottom]').forEach(b=>{
+    const span=[...b.querySelectorAll('span')].find(x=>!x.classList.contains('countbadge'));
+    if(span&&labels[b.dataset.bottom])span.textContent=labels[b.dataset.bottom];
+  });
   const cur=$$('#mainTabs button').find(b=>b.classList.contains('on'))?.dataset.tab||'single';
   $$('.bottomnav [data-bottom]').forEach(b=>{
     const map={single:'single',marketplace:'marketplace',post:'marketplace',inbox:'marketplace',profile:'profile'};

@@ -5,14 +5,6 @@
 <title>搜尋紀錄後台｜Roblox 帳號一鍵估價</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#173f5f">
-<div id="detailModal" class="modal-back" hidden><div class="modal" role="dialog" aria-modal="true" aria-label="紀錄詳情"><div id="detailBody"></div></div></div>
-<div id="cleanupModal" class="modal-back" hidden><div class="modal" role="dialog" aria-modal="true" aria-label="確認清理">
-<h3>確認清理舊紀錄</h3>
-<p id="cleanupConfirmText" class="muted"></p>
-<label class="small"><input type="checkbox" id="cleanupAck"> 我了解刪除後無法復原</label>
-<div class="controls"><button class="btn danger" id="cleanupConfirmBtn" disabled>確認刪除</button>
-<button class="btn ghost" data-close-modal>取消</button></div>
-</div></div>
 <script>try{var _t=localStorage.getItem('rv_theme')||'system';document.documentElement.dataset.theme=(_t==='dark'||(_t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))?'dark':'light';}catch(e){}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23173f5f'/%3E%3Ctext x='50' y='68' font-size='56' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3ER%3C/text%3E%3C/svg%3E">
 <style>
@@ -178,9 +170,128 @@ tbody tr.clickable{cursor:pointer}
 .hist-list table{min-width:0}
 .switch{display:inline-flex;align-items:center;gap:8px;font-weight:700;cursor:pointer;min-height:44px}
 @media(max-width:640px){.kv{grid-template-columns:96px 1fr}.modal{padding:20px 16px}}
+
+/* ============================================================
+   v5.3 後台整理：與主站同一套護眼色票與節奏
+   分區標題/錨點導航/次要摺疊/可見篩選標籤/手機單欄
+   ============================================================ */
+:root{--bg:#e9edf0;--surface:#fbfcfc;--surface2:#f1f4f6;--surface3:#e2e8ec;
+ --text:#26313c;--muted:#455768;--faint:#54687c;--border:#d6dde3;--border2:#bcc8d2;
+ --accent:#2b567a;--accent2:#38688c;--btn:#2b567a;--btn-text:#fbfcfc;
+ --good:#2e6b57;--bad:#9c4636;
+ --shadow:0 1px 2px rgba(38,49,60,.04),0 10px 28px -12px rgba(38,49,60,.14);--radius:18px}
+html[data-theme=dark]{--bg:#161d25;--surface:#1f2832;--surface2:#1a222c;--surface3:#28333f;
+ --text:#e7ecef;--muted:#b7c2cd;--faint:#a4b4c2;--border:#2e3a46;--border2:#425262;
+ --accent:#a8c8e2;--accent2:#bcd4e9;--btn:#a8c8e2;--btn-text:#16202a;
+ --good:#8fd0bd;--bad:#eda08c;
+ --shadow:0 1px 2px rgba(0,0,0,.28),0 14px 34px -16px rgba(0,0,0,.5)}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{font-size:15.5px;line-height:1.65}
+.wrap{max-width:1140px;padding:18px 20px 72px}
+[id]{scroll-margin-top:76px}
+.card{border-radius:20px;padding:26px;margin:16px 0}
+.card h3{font-size:17px;line-height:1.45}
+.hint{font-size:14px;line-height:1.75;max-width:78ch}
+.small{font-size:13px}
+.btn{min-height:46px;border-radius:14px}
+.btn.small{min-height:42px}
+input[type=text],input[type=password],input[type=date],input[type=url],select.fsel{
+ min-height:46px;border-radius:14px;font-size:15px}
+:focus-visible{outline:2.5px solid color-mix(in srgb,var(--accent2) 60%,transparent);outline-offset:2.5px}
+/* 頁首與分區導航 */
+.pagehead{margin:14px 0 6px}
+.pagehead h2{margin:0 0 6px;font-size:24px;letter-spacing:-.015em}
+.adminnav{position:sticky;top:10px;z-index:30;display:flex;gap:6px;flex-wrap:nowrap;
+ overflow-x:auto;scrollbar-width:none;background:color-mix(in srgb,var(--surface2) 94%,transparent);
+ -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+ border:1px solid var(--border);border-radius:999px;padding:5px;margin:16px 0 4px;width:fit-content;max-width:100%}
+.adminnav::-webkit-scrollbar{display:none}
+.adminnav a{flex:none;min-height:42px;display:inline-flex;align-items:center;padding:8px 16px;
+ border-radius:999px;color:var(--muted);font-weight:680;font-size:14.5px;white-space:nowrap}
+.adminnav a:hover{background:var(--surface3);color:var(--text);text-decoration:none}
+.sectionhead{margin:34px 0 12px;font-size:19px;letter-spacing:-.01em;
+ padding-bottom:9px;border-bottom:2px solid var(--border)}
+.sectionhead:first-of-type{margin-top:20px}
+.toolbar{margin:14px 0 6px;padding:12px 14px;background:var(--surface);
+ border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow)}
+/* 次要摺疊卡 */
+details.admin-fold{padding:0;overflow:hidden}
+details.admin-fold>summary{display:flex;align-items:center;gap:10px;cursor:pointer;
+ list-style:none;padding:19px 24px;min-height:56px;font-size:17px;font-weight:760;line-height:1.45}
+details.admin-fold>summary::-webkit-details-marker{display:none}
+details.admin-fold>summary::after{content:"";width:9px;height:9px;margin-left:auto;flex:none;
+ border-right:2px solid var(--faint);border-bottom:2px solid var(--faint);
+ transform:rotate(45deg);transition:transform .18s ease}
+details.admin-fold[open]>summary::after{transform:rotate(225deg)}
+details.admin-fold>summary:hover{background:var(--surface2)}
+details.admin-fold>*:not(summary){margin-left:24px;margin-right:24px}
+details.admin-fold>*:last-child{margin-bottom:22px}
+details.admin-fold .hint{margin-top:0}
+/* 篩選：可見標籤＋欄位成組 */
+.filtergrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));
+ gap:12px 14px;margin:14px 0 0;align-items:end}
+.ffield{min-width:0}
+.flabel{display:block;font-size:13.5px;font-weight:720;color:var(--muted);margin:0 0 6px}
+.ffield input,.ffield select{width:100%}
+.actionrow{align-items:center;margin-top:16px}
+.exportlabel{flex:none;color:var(--muted);font-size:14px;font-weight:650;margin-left:8px}
+.controls .ffield{flex:1 1 190px}
+/* 危險區（清理）視覺分開，但不刺眼 */
+.dangerzone{border-color:color-mix(in srgb,var(--bad) 42%,transparent)}
+.dangerzone h3{color:var(--bad)}
+/* 圖表/表格/列表 */
+canvas.chart,#analyticsChart{border-radius:16px}
+.tblwrap{border-radius:16px;overscroll-behavior:contain}
+th{font-size:13px}
+td{line-height:1.6}
+.badge{font-size:13px;min-height:25px}
+.pager .btn{min-height:44px}
+.modal{border-radius:20px;padding:26px;max-height:calc(100dvh - 32px);overscroll-behavior:contain}
+.modal-back{z-index:90}
+.kv{font-size:14.5px;line-height:1.65}
+#reportsList>div,#ticketsList>div,#blacklistList>div{border-radius:16px;padding:16px 18px}
+.distgrid{grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))}
+.grid.g4{grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}
+/* 手機：單欄、觸控、導航可橫捲 */
+@media(max-width:760px){
+ .wrap{padding:14px 14px 56px}
+ .card{padding:21px 18px;margin:14px 0;border-radius:18px}
+ .adminnav{width:100%;border-radius:18px;top:8px}
+ .sectionhead{margin-top:28px;font-size:18px}
+ details.admin-fold>summary{padding:17px 18px}
+ details.admin-fold>*:not(summary){margin-left:18px;margin-right:18px}
+ .filtergrid{grid-template-columns:1fr 1fr}
+ .controls .btn{flex:1 1 140px;min-height:48px}
+ .exportlabel{flex-basis:100%;margin-left:0}
+ .toolbar .btn{flex:1 1 140px}
+ input,select{font-size:16px}
+ .grid.g4{grid-template-columns:1fr 1fr}
+ .stat b{font-size:28px}
+}
+@media(max-width:430px){
+ .filtergrid{grid-template-columns:1fr}
+ .controls .btn{flex-basis:100%}
+ .grid.g4{grid-template-columns:1fr 1fr}
+ .kv{grid-template-columns:92px 1fr}
+ .modal{padding:21px 17px}
+}
+@media(pointer:coarse){.btn.small,.adminnav a,summary{min-height:44px}}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media print{.adminnav,.toolbar,.pager{display:none!important}
+ .card{box-shadow:none;break-inside:avoid}}
 </style>
 </head>
 <body>
+<div id="detailModal" class="modal-back" hidden><div class="modal" role="dialog" aria-modal="true" aria-label="紀錄詳情"><div id="detailBody"></div></div></div>
+<div id="cleanupModal" class="modal-back" hidden><div class="modal" role="dialog" aria-modal="true" aria-label="確認清理">
+<h3>確認清理舊紀錄</h3>
+<p id="cleanupConfirmText" class="muted"></p>
+<label class="small"><input type="checkbox" id="cleanupAck"> 我了解刪除後無法復原</label>
+<div class="controls"><button class="btn danger" id="cleanupConfirmBtn" disabled>確認刪除</button>
+<button class="btn ghost" data-close-modal>取消</button></div>
+</div></div>
 <div class="wrap">
 <header class="top"><div class="logo"><span class="mark">R</span><span style="color:var(--text)">搜尋紀錄<span>後台</span></span></div>
 <div><a href="/" class="small">回估價網站</a>
@@ -211,7 +322,14 @@ tbody tr.clickable{cursor:pointer}
 </div>
 
 <div id="dash" hidden>
-  <div class="toolbar">
+  <div class="pagehead">
+    <h2>後台總覽</h2>
+    <p class="hint">先看總覽與趨勢，再往下查搜尋紀錄；檢舉、黑名單、客服工單與站方設定在最下方「站方處理」。位置是 IP 約略推估（城市級），只有你在後台看得到。</p>
+    <nav class="adminnav" aria-label="後台分區">
+      <a href="#sec-overview">總覽</a><a href="#sec-trend">趨勢與分佈</a><a href="#sec-records">搜尋紀錄</a><a href="#sec-data">資料與備份</a><a href="#sec-ops">站方處理</a>
+    </nav>
+  </div>
+  <div class="toolbar" aria-label="刷新與報表">
     <label class="switch"><input type="checkbox" id="autoRefresh"> 自動刷新</label>
     <label class="srlabel" for="refreshSec">刷新間隔</label>
     <select id="refreshSec" class="fsel" style="width:auto">
@@ -224,6 +342,7 @@ tbody tr.clickable{cursor:pointer}
     <button class="btn ghost small" id="logoutBtn">登出</button>
   </div>
   <div id="anomalies"></div>
+  <h3 class="sectionhead" id="sec-overview">1．總覽</h3>
   <div class="grid g4" id="periodCards">
     <div class="card stat period"><div class="slabel">今日搜尋</div><b>—</b><div class="sub">載入中…</div></div>
     <div class="card stat period"><div class="slabel">昨日搜尋</div><b>—</b><div class="sub">載入中…</div></div>
@@ -231,6 +350,7 @@ tbody tr.clickable{cursor:pointer}
     <div class="card stat period"><div class="slabel">近 30 天</div><b>—</b><div class="sub">載入中…</div></div>
   </div>
   <p class="small muted" id="statsNote"></p>
+  <h3 class="sectionhead" id="sec-trend">2．趨勢與分佈</h3>
   <div class="card">
     <h3>搜尋趨勢與估價分佈</h3>
     <p class="hint">上圖：每日搜尋量（綠＝成功、紅＝失敗堆疊，折線＝總量）。下圖：近 30 天成功估價的金額分佈，看多數帳號落在什麼價位。</p>
@@ -243,49 +363,45 @@ tbody tr.clickable{cursor:pointer}
       <canvas id="histChart" class="chart" width="1040" height="260" aria-label="估價金額分佈圖"></canvas>
     </div>
   </div>
-  <div class="card">
-    <h3>搜尋者分佈（近 30 天）</h3>
+  <details class="card admin-fold" open>
+    <summary>搜尋者分佈（近 30 天）</summary>
     <p class="hint">位置是依 IP 推估的約略地區／城市（城市級，不是 GPS 精確定位，使用 VPN 時會不準），只有你在後台看得到。</p>
     <div class="distgrid" id="distGrid"><p class="muted small">載入中…</p></div>
-  </div>
-  <div class="card">
-    <h3>時段熱力（近 30 天，台灣時間）</h3>
+  </details>
+  <details class="card admin-fold" open>
+    <summary>時段熱力（近 30 天，台灣時間）</summary>
     <p class="hint">顏色越深代表那個星期與小時搜尋越多，數字是次數。可以用來看訪客主要什麼時候來。</p>
     <div class="heatwrap"><div class="heat" id="heatmap"></div></div>
-  </div>
-  <div class="card">
-    <h3>熱門被查 Top 15（近 30 天）</h3><p class="hint">大家最常查的 username，含被查次數、最高估價與最近一次被查時間。點名稱可篩選下方紀錄。</p>
+  </details>
+  <details class="card admin-fold" open>
+    <summary>熱門被查 Top 15（近 30 天）</summary><p class="hint">大家最常查的 username，含被查次數、最高估價與最近一次被查時間。點名稱可篩選下方紀錄。</p>
     <div id="topList" class="small muted">—</div>
-  </div>
+  </details>
+  <h3 class="sectionhead" id="sec-records">3．搜尋紀錄</h3>
   <div class="card">
     <h3>搜尋紀錄列表</h3>
     <p class="hint">用關鍵字、日期、結果、國家／地區／城市、裝置等條件篩選；點任一列看單筆詳情與該帳號的歷史估價變化。匯出會把目前篩選結果下載（最多 5,000 筆）。</p>
-    <div class="controls">
-      <label class="srlabel" for="q">搜尋 username 關鍵字</label><input type="text" id="q" placeholder="username 關鍵字（例如 builder）">
-      <label class="srlabel" for="from">起始日期</label><input type="date" id="from" title="起始日期" aria-label="起始日期">
-      <label class="srlabel" for="to">結束日期</label><input type="date" id="to" title="結束日期" aria-label="結束日期">
-      <label class="srlabel" for="fSuccess">結果</label>
-      <select id="fSuccess" class="fsel"><option value="">全部結果</option><option value="true">只看成功</option><option value="false">只看失敗</option></select>
-      <label class="srlabel" for="fMode">模式</label>
-      <select id="fMode" class="fsel"><option value="">全部模式</option><option value="single">單一</option><option value="batch">批次</option></select>
+    <div class="controls filtergrid">
+      <div class="ffield"><label class="flabel" for="q">被查 username 關鍵字</label><input type="text" id="q" placeholder="例如 builder"></div>
+      <div class="ffield"><label class="flabel" for="from">起始日期</label><input type="date" id="from"></div>
+      <div class="ffield"><label class="flabel" for="to">結束日期</label><input type="date" id="to"></div>
+      <div class="ffield"><label class="flabel" for="fSuccess">結果</label><select id="fSuccess" class="fsel"><option value="">全部結果</option><option value="true">只看成功</option><option value="false">只看失敗</option></select></div>
+      <div class="ffield"><label class="flabel" for="fMode">估價模式</label><select id="fMode" class="fsel"><option value="">全部模式</option><option value="single">單一</option><option value="batch">批次</option></select></div>
     </div>
-    <div class="controls">
-      <label class="srlabel" for="fCountry">國家</label>
-      <select id="fCountry" class="fsel"><option value="">全部國家</option></select>
-      <label class="srlabel" for="fRegion">地區</label><input type="text" id="fRegion" placeholder="地區（例如 Taipei City）">
-      <label class="srlabel" for="fCity">城市</label><input type="text" id="fCity" placeholder="城市（例如 Taipei）">
-      <label class="srlabel" for="fDevice">裝置</label>
-      <select id="fDevice" class="fsel"><option value="">全部裝置</option><option value="Mobile">手機</option><option value="Desktop">電腦</option><option value="Tablet">平板</option></select>
-      <label class="srlabel" for="fSort">排序</label>
-      <select id="fSort" class="fsel"><option value="newest">最新優先</option><option value="oldest">最舊優先</option><option value="estimateDesc">估價高到低</option><option value="estimateAsc">估價低到高</option></select>
-      <label class="srlabel" for="fPageSize">每頁筆數</label>
-      <select id="fPageSize" class="fsel"><option value="10">每頁 10 筆</option><option value="25" selected>每頁 25 筆</option><option value="50">每頁 50 筆</option><option value="100">每頁 100 筆</option></select>
+    <div class="controls filtergrid">
+      <div class="ffield"><label class="flabel" for="fCountry">國家（IP 推估）</label><select id="fCountry" class="fsel"><option value="">全部國家</option></select></div>
+      <div class="ffield"><label class="flabel" for="fRegion">地區（IP 推估）</label><input type="text" id="fRegion" placeholder="例如 Taipei City"></div>
+      <div class="ffield"><label class="flabel" for="fCity">城市（IP 推估）</label><input type="text" id="fCity" placeholder="例如 Taipei"></div>
+      <div class="ffield"><label class="flabel" for="fDevice">裝置</label><select id="fDevice" class="fsel"><option value="">全部裝置</option><option value="Mobile">手機</option><option value="Desktop">電腦</option><option value="Tablet">平板</option></select></div>
+      <div class="ffield"><label class="flabel" for="fSort">排序</label><select id="fSort" class="fsel"><option value="newest">最新優先</option><option value="oldest">最舊優先</option><option value="estimateDesc">估價高到低</option><option value="estimateAsc">估價低到高</option></select></div>
+      <div class="ffield"><label class="flabel" for="fPageSize">每頁筆數</label><select id="fPageSize" class="fsel"><option value="10">每頁 10 筆</option><option value="25" selected>每頁 25 筆</option><option value="50">每頁 50 筆</option><option value="100">每頁 100 筆</option></select></div>
     </div>
-    <div class="controls">
+    <div class="controls actionrow">
       <button class="btn" id="searchBtn">套用篩選</button>
       <button class="btn ghost" id="clearBtn">清除篩選</button>
-      <button class="btn ghost" id="csvBtn">匯出 CSV</button>
-      <button class="btn ghost" id="jsonBtn">匯出 JSON</button>
+      <span class="exportlabel">匯出目前篩選結果：</span>
+      <button class="btn ghost" id="csvBtn">下載 CSV</button>
+      <button class="btn ghost" id="jsonBtn">下載 JSON</button>
     </div>
     <p id="dashErr" class="err small"></p>
     <div class="tblwrap"><table>
@@ -299,8 +415,9 @@ tbody tr.clickable{cursor:pointer}
     </div>
     <p class="small muted">時間為台灣時間。位置為 IP 約略位置（城市級），非精確定位。IP 只存雜湊值，不存完整位址。</p>
   </div>
-  <div class="card">
-    <h3>資料管理</h3>
+  <h3 class="sectionhead" id="sec-data">4．資料與備份</h3>
+  <div class="card dangerzone">
+    <h3>資料管理（清理舊紀錄）</h3>
     <p class="hint">紀錄會一直累積。建議保留最近 180 天就好，舊紀錄清理後無法復原；清理前可以先匯出備份。容量為粗估值。</p>
     <div id="storageInfo" class="small muted">載入中…</div>
     <div class="controls">
@@ -322,35 +439,36 @@ tbody tr.clickable{cursor:pointer}
     <div class="controls"><button class="btn ghost" id="backupBtn">下載備份 JSON（刊登/求購/成交/評價/檢舉/工單/設定）</button></div>
     <p id="v4Err" class="err small"></p>
   </div>
+  <h3 class="sectionhead" id="sec-ops">5．站方處理</h3>
   <div class="card">
     <h3>檢舉處理</h3><p class="hint">使用者檢舉的刊登。「隱藏刊登」會讓該刊登不再公開顯示；「駁回檢舉」代表檢舉不成立、刊登保留。</p>
     <div id="reportsList" class="small muted">載入中…</div>
   </div>
-  <div class="card">
-    <h3>黑名單</h3><p class="hint">加入黑名單的 username 不能再刊登。原因會顯示給你自己看（選填），移除後立即恢復。</p>
+  <details class="card admin-fold">
+    <summary>黑名單（封鎖 username 不能刊登）</summary><p class="hint">加入黑名單的 username 不能再刊登。原因會顯示給你自己看（選填），移除後立即恢復。</p>
     <div class="controls">
-      <label class="srlabel" for="blUsername">黑名單 username</label><input type="text" id="blUsername" placeholder="要封鎖的 username">
-      <label class="srlabel" for="blReason">黑名單原因（選填）</label><input type="text" id="blReason" placeholder="原因（選填，例如：多次詐騙）">
+      <div class="ffield"><label class="flabel" for="blUsername">要封鎖的 username</label><input type="text" id="blUsername" placeholder="輸入 username"></div>
+      <div class="ffield"><label class="flabel" for="blReason">原因（選填）</label><input type="text" id="blReason" placeholder="例如：多次詐騙"></div>
       <button class="btn danger" id="blAddBtn">加入黑名單</button>
     </div>
     <div id="blacklistList" class="small muted">載入中…</div>
-  </div>
+  </details>
   <div class="card">
     <h3>客服工單</h3><p class="hint">使用者送出的問題。在輸入框寫回覆後按「回覆並標記已回覆」，使用者會在個人頁看到；處理完按「結案」。</p>
     <div id="ticketsList" class="small muted">載入中…</div>
   </div>
-  <div class="card">
-    <h3>站方設定（公告 / 廣告）</h3><p class="hint">公告會顯示在網站上方給所有訪客看；廣告文字加上連結（必須是 https:// 開頭）會顯示成可點的廣告。改完記得按「儲存站方設定」才會生效。</p>
+  <details class="card admin-fold">
+    <summary>站方設定（公告 / 廣告）</summary><p class="hint">公告會顯示在網站上方給所有訪客看；廣告文字加上連結（必須是 https:// 開頭）會顯示成可點的廣告。改完記得按「儲存站方設定」才會生效。</p>
     <label class="small"><input type="checkbox" id="annEnabled"> 顯示公告</label>
-    <div class="controls"><label class="srlabel" for="annText">公告文字</label><input type="text" id="annText" placeholder="公告文字（例如：今晚 10 點維護）" maxlength="500"></div>
+    <div class="ffield"><label class="flabel" for="annText">公告文字</label><input type="text" id="annText" placeholder="例如：今晚 10 點維護" maxlength="500"></div>
     <label class="small"><input type="checkbox" id="adEnabled"> 顯示廣告</label>
     <div class="controls">
-      <label class="srlabel" for="adText">廣告文字</label><input type="text" id="adText" placeholder="廣告文字（訪客看到的標題）" maxlength="500">
-      <label class="srlabel" for="adUrl">廣告連結</label><input type="url" id="adUrl" placeholder="廣告連結，必須 https:// 開頭" maxlength="500">
+      <div class="ffield"><label class="flabel" for="adText">廣告文字（訪客看到的標題）</label><input type="text" id="adText" placeholder="輸入廣告標題" maxlength="500"></div>
+      <div class="ffield"><label class="flabel" for="adUrl">廣告連結（必須 https:// 開頭）</label><input type="url" id="adUrl" placeholder="https://…" maxlength="500"></div>
     </div>
     <div class="controls"><button class="btn" id="siteSettingsBtn">儲存站方設定</button></div>
     <p id="siteSettingsMsg" class="small muted"></p>
-  </div>
+  </details>
 </div>
 </div>
 <script>

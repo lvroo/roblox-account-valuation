@@ -227,6 +227,45 @@ canvas.trend{width:100%;height:220px;display:block}
 .subTabs button{padding:8px 16px;font-size:14px}
 .toolpanel{margin-top:6px}
 input[type=date]{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-s);padding:11px 14px;width:100%}
+/* v5.3 A區：導航分組／頁首收納／首頁層級／工具分類 */
+.headprefs{display:flex;align-items:center;gap:2px;background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:3px}
+.headright .headprefs #langSel,.headright .headprefs #currencySel,.headright .headprefs #themeSel{background:transparent;border:1px solid transparent;padding:6px 26px 6px 10px;font-size:13.5px;border-radius:999px;width:auto;font-weight:600;cursor:pointer}
+.headright .headprefs select:hover{background:var(--surface3)}
+@media(max-width:760px){.headprefs{display:none}}
+.mainTabs .navsep{width:1px;align-self:stretch;background:var(--border);margin:7px 5px;flex:none}
+.mainTabs button.nav-sub{font-size:13.5px;padding:8px 13px;color:var(--faint)}
+.mainTabs button.nav-sub:hover{color:var(--text)}
+.mainTabs button.nav-sub.on{color:var(--btn-text)}
+.invguide details.invdetails{border:0;background:transparent;padding:0;margin:14px 0 0}
+.invguide .invdetails summary{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-weight:750;font-size:15px;color:var(--accent2);border:1px solid var(--border2);background:var(--surface);border-radius:999px;padding:9px 18px;list-style:none}
+.invguide .invdetails summary::-webkit-details-marker{display:none}
+.invguide .invdetails summary::after{content:"▾";font-size:13px;transition:transform .2s}
+.invguide .invdetails[open] summary::after{transform:rotate(180deg)}
+.invguide .invdetails summary:hover{background:var(--surface3)}
+.invguide .invdetails .invsteps{margin-top:14px}
+.homemore{max-width:920px;margin:36px auto 0;text-align:left}
+.homemore-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:0 2px}
+.homemore-head h2{margin:0;font-size:20px;letter-spacing:-.01em}
+.homemore-head p{margin:0;color:var(--muted);font-size:14px}
+#tab-single:has(#result:not(:empty)) .homemore,#tab-single:has(#progress:not(:empty)) .homemore{display:none}
+.pagelead{color:var(--muted);margin:0 0 8px;line-height:1.75}
+.stepnote{color:var(--muted)}
+.toolpage-head{margin:6px 2px 2px}
+.toolpage-head h2{margin:0 0 4px;font-size:24px;letter-spacing:-.01em}
+.toolpage-head p{margin:0;color:var(--muted);max-width:72ch;line-height:1.75}
+.toolgroup-desc{color:var(--muted);font-size:14.5px;margin:14px 2px 2px;line-height:1.7}
+.paramgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px 22px;margin-top:8px}
+.paramrow label.f{margin-top:10px}
+.paramrow .fieldhint{margin:4px 0 2px}
+@media(max-width:760px){.paramgrid{grid-template-columns:1fr}}
+.moreactions{border:0;background:transparent;padding:0;margin:2px 0 0}
+.moreactions summary{display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-weight:650;font-size:14px;color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:8px 16px;list-style:none;background:var(--surface)}
+.moreactions summary::-webkit-details-marker{display:none}
+.moreactions summary::after{content:"▾";font-size:12px;transition:transform .2s}
+.moreactions[open] summary::after{transform:rotate(180deg)}
+.moreactions summary:hover{background:var(--surface3);color:var(--text)}
+.moreactions .controls{margin-top:10px}
+@media print{.homemore,.toolpage-head,.moreactions summary{display:none!important}}
 </style>
 <link rel="stylesheet" href="/platform.css">
 <link rel="stylesheet" href="/extreme.css">
@@ -237,12 +276,9 @@ input[type=date]{background:var(--surface2);border:1px solid var(--border);borde
 <div class="wrap" id="mainContent" tabindex="-1" role="main">
 <header class="top"><div class="logo"><span class="mark">R</span><span style="color:var(--text)">Roblox <span data-i18n="logo">帳號一鍵估價</span></span></div>
 <form class="headsearch" id="headSearchForm" role="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg><input type="search" id="headSearch" placeholder="搜尋帳號或刊登…" aria-label="搜尋帳號或刊登" autocomplete="off"></form>
-<div class="headright"><div class="bellwrap"><button class="authbtn bellbtn" id="bellBtn" type="button" aria-label="通知" aria-haspopup="true" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg><span class="countbadge bellbadge" data-notif-count hidden></span></button><div class="notifdrop" id="notifDrop" hidden></div></div><button class="authbtn" id="installBtn" type="button" hidden>安裝 App</button><div class="autharea" id="authArea"></div><select id="langSel" aria-label="Language / 語言"><option value="zh">繁體中文</option><option value="zh-CN">简体中文</option><option value="en">English</option><option value="ja">日本語</option></select><select id="currencySel" aria-label="幣別" style="width:auto;padding:8px 32px 8px 14px;border-radius:999px;background:var(--surface);border:1px solid var(--border);font-size:14px;font-weight:600;cursor:pointer"><option value="TWD">NT$ 台幣</option><option value="USD">US$ 美金</option><option value="HKD">HK$ 港幣</option></select><select id="themeSel" aria-label="主題"><option value="system">跟隨系統</option><option value="light">淺色</option><option value="dark">深色</option></select></div></header>
+<div class="headright"><div class="bellwrap"><button class="authbtn bellbtn" id="bellBtn" type="button" aria-label="通知" aria-haspopup="true" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg><span class="countbadge bellbadge" data-notif-count hidden></span></button><div class="notifdrop" id="notifDrop" hidden></div></div><button class="authbtn" id="installBtn" type="button" hidden>安裝 App</button><div class="autharea" id="authArea"></div><div class="headprefs" role="group" aria-label="語言、幣別與主題"><select id="langSel" aria-label="Language / 語言"><option value="zh">繁體中文</option><option value="zh-CN">简体中文</option><option value="en">English</option><option value="ja">日本語</option></select><select id="currencySel" aria-label="幣別"><option value="TWD">NT$ 台幣</option><option value="USD">US$ 美金</option><option value="HKD">HK$ 港幣</option></select><select id="themeSel" aria-label="主題"><option value="system">跟隨系統</option><option value="light">淺色</option><option value="dark">深色</option></select></div></div></header>
 <div id="loginNotice"></div>
-<nav class="tabs mainTabs" id="mainTabs" aria-label="主要功能">
-<button data-tab="single" class="on"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg><span data-i18n="tab_single">單一估價</span></button><button data-tab="batch"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg><span data-i18n="tab_batch">批次估價</span></button><button data-tab="snapshots"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-i18n="tab_snapshots">快照紀錄</span></button><button data-tab="params"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg><span data-i18n="tab_params">估價參數</span></button><button data-tab="tools"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7Z"/></svg><span data-i18n="tab_tools">更多工具</span></button>
-<button data-tab="market"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-6 4 3 6-8"/><path d="M14 6h4v4"/></svg><span data-i18n="tab_market">市場行情</span></button><button data-tab="marketplace"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16l-1.5 12h-13L4 7Z"/><path d="M8 10V6a4 4 0 0 1 8 0v4"/></svg><span data-i18n="tab_marketplace">市集</span></button><button data-tab="profile"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.4 7-5.4s6.2 1.8 7 5.4"/></svg><span data-i18n="tab_profile">個人頁</span></button><button data-tab="help"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2A2.6 2.6 0 1 1 12 13v1.2"/><path d="M12 17.4h.01"/></svg><span>幫助中心</span></button>
-</nav>
+<nav class="tabs mainTabs" id="mainTabs" aria-label="主要功能"><button data-tab="single" class="on"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg><span data-i18n="tab_single">單一估價</span></button><button data-tab="marketplace"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16l-1.5 12h-13L4 7Z"/><path d="M8 10V6a4 4 0 0 1 8 0v4"/></svg><span data-i18n="tab_marketplace">市集</span></button><button data-tab="market"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-6 4 3 6-8"/><path d="M14 6h4v4"/></svg><span data-i18n="tab_market">市場行情</span></button><button data-tab="tools"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7Z"/></svg><span data-i18n="tab_tools">更多工具</span></button><button data-tab="profile"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.4 7-5.4s6.2 1.8 7 5.4"/></svg><span data-i18n="tab_profile">個人頁</span></button><button data-tab="help"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2A2.6 2.6 0 1 1 12 13v1.2"/><path d="M12 17.4h.01"/></svg><span>幫助中心</span></button><span class="navsep" aria-hidden="true"></span><button data-tab="batch" class="nav-sub" title="估價子功能"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg><span data-i18n="tab_batch">批次估價</span></button><button data-tab="snapshots" class="nav-sub" title="估價子功能"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-i18n="tab_snapshots">快照紀錄</span></button><button data-tab="params" class="nav-sub" title="估價子功能"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg><span data-i18n="tab_params">估價參數</span></button></nav>
 <section id="tab-single">
   <div class="hero">
     <p class="eyebrow">ROBLOX ACCOUNT VALUATION</p>
@@ -257,7 +293,8 @@ input[type=date]{background:var(--surface2);border:1px solid var(--border);borde
     <div class="invguide" id="inventoryGuide">
       <span class="tag" data-i18n="guide_tag">估價前必看</span>
       <h2 data-i18n="guide_title">估價不準？先把道具欄公開</h2>
-      <p class="why">本站只能讀 Roblox 的<b>公開資料</b>。如果道具欄沒公開，<b>收藏品、飾品、角色禮包、Game Pass 全部查不到</b>，估出來的價格會比實際低很多。公開後再估一次，才是真正的價格。</p>
+      <p class="why">本站只能讀 Roblox 的<b>公開資料</b>。如果道具欄沒公開，<b>收藏品、飾品、角色禮包、Game Pass 全部查不到</b>，估出來的價格會比實際低很多。先照下面步驟把道具欄公開，再開始估價，才是真正的價格。</p>
+      <details class="invdetails" id="invGuideSteps"><summary>查看公開步驟（電腦版／手機版）</summary>
       <div class="invsteps">
         <div class="col"><h3>電腦版</h3><ol>
           <li>登入 <b>roblox.com</b></li>
@@ -275,12 +312,19 @@ input[type=date]{background:var(--surface2);border:1px solid var(--border);borde
         </ol></div>
       </div>
       <p class="after">注意：可見範圍選項是 <b>Everyone（所有人）／Friends, followers &amp; people I follow（好友、追蹤者與我追蹤的人）／Friends &amp; people I follow（好友與我追蹤的人）／Friends（好友）／No one（不公開）</b>。選 Everyone 以外的任何選項都不夠，本站不是你的好友，一樣查不到，一定要選 <b>Everyone（所有人）</b>。改完等約 1 分鐘，回到這裡重新估價。估完可以再改回私人，不影響帳號安全，本站不需要你的密碼。<br>未成年／家長管理帳號若找不到這個設定，請家長用家長帳號登入：<b>Settings（設定）→ Parental controls（家長控制）→ 選孩子帳號 → Settings you manage（你管理的設定）→ Trading &amp; inventory（交易與道具欄）→ Inventory visibility（道具欄可見範圍）</b>改成 <b>Everyone（所有人）</b>。</p>
+      </details>
     </div>
   </div>
   <div class="features">
     <div class="feature"><span class="fic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3 4 7v10l8 4 8-4V7l-8-4Z"/><path d="M4 7l8 4 8-4M12 11v10"/></svg></span><h3 data-i18n="feat1_t">收藏品・飾品</h3><p data-i18n="feat1_p">逐件查價、不抽樣<br>RAP / Rolimons value / 官方 vs UGC</p></div>
     <div class="feature"><span class="fic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.6M18.5 14.9c1.6.8 2.5 2.4 2.5 4.6"/></svg></span><h3 data-i18n="feat2_t">角色・通行證</h3><p data-i18n="feat2_p">266 個禮包・全部持有 Game Pass<br>即時發現並查市場價</p></div>
     <div class="feature"><span class="fic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></span><h3 data-i18n="feat3_t">帳號・社群</h3><p data-i18n="feat3_p">帳齡 / 名字 / 群組 / 自製遊戲<br>54 分類庫存＋檢測清單</p></div>
+  </div>
+  <div class="homemore" aria-label="市場與社群動態">
+    <div class="homemore-head"><h2>市場與社群動態</h2><p>行情、最新刊登與排行榜；點帳號或刊登就能查看。</p></div>
+    <div id="dashboard"></div>
+    <div id="dashListings"></div>
+    <div id="leaderboard"></div>
   </div>
   <details class="guide" id="glossaryBox" style="max-width:920px;margin:14px auto 0;text-align:left"><summary>看不懂名詞？白話說明（RAP、Rolimons、Game Pass、UGC）</summary><div class="small">
   <p><b>道具欄公開</b>：讓別人看得到你帳號裡有什麼物品的設定。沒公開，本站就查不到收藏品和飾品，估價會偏低；首頁橘色框有一步步教學。</p>
@@ -292,41 +336,39 @@ input[type=date]{background:var(--surface2);border:1px solid var(--border);borde
   <p><b>角色禮包（Bundle）</b>：整套角色外觀，例如 Headless Horseman（無頭騎士）。本站用第三方市場價估，沒有市場價的會標示「推估」。</p>
   <p><b>合理價／快速成交價／刊登價</b>：合理價是慢慢賣的參考價；快速成交價是想快點賣掉的價格（較低）；刊登價是賣家開的價（通常較高）。三個都是參考，實際成交看買賣雙方。</p>
   </div></details>
-  <div id="dashboard"></div>
-  <div id="leaderboard"></div>
-  <div id="dashListings"></div>
   <div id="progress"></div>
   <div id="result"></div>
 </section>
 <section id="tab-batch" hidden>
-  <div class="card"><h2 data-i18n="tab_batch">批次估價</h2><p class="muted">一行打一個 username，按「開始批次估價」後會一個一個完整估價。帳號越多等越久，中途不要關掉頁面；估完可以匯出 CSV（表格檔，用 Excel 打開）。</p>
+  <div class="card"><h2 data-i18n="tab_batch">批次估價</h2><p class="pagelead">一次估多個帳號：一行打一個 username（最多 50 個），按「開始批次估價」後會逐一完整估價並依價格排序。帳號越多等越久，中途不要關掉頁面；估完可以匯出 CSV（表格檔，用 Excel 打開）。</p>
   <label class="f" for="batchInput">username 清單（一行一個）</label><textarea id="batchInput" aria-label="批次 username，一行一個" placeholder="builderman&#10;Roblox"></textarea>
   <div class="controls"><button class="btn" id="batchGo">開始批次估價</button><button class="btn ghost" id="batchCsv" disabled>匯出 CSV</button></div>
-  <div id="batchProgress" class="muted"></div><div id="batchResult"></div></div>
+  <div id="batchProgress" class="muted" aria-live="polite"></div><div id="batchResult"><div class="emptybox"><b>尚無批次結果</b><p>在上面輸入 username（一行一個），按「開始批次估價」，結果會依合理市場價由高到低列在這裡。</p></div></div></div>
 </section>
-<section id="tab-snapshots" hidden><div class="card"><h2 data-i18n="tab_snapshots">快照紀錄</h2><p class="muted" id="snapNote">「快照」就是把某次估價結果存下來，之後可以比較價格漲跌。快照先存在你自己的瀏覽器；驗證你的 Roblox 帳號後會自動同步到雲端，換手機或電腦也看得到。</p><p class="syncstatus" data-sync-status></p><div id="snapList"></div></div>
-<div class="card"><h2>估價趨勢圖</h2><p class="muted">依你的快照紀錄繪製同一帳號的價格變化。至少儲存 2 次快照才會出現曲線。</p><div class="controls"><select id="trendUser" aria-label="選擇帳號"></select></div><div class="trendwrap"><canvas class="trend" id="trendCanvas" width="960" height="440"></canvas></div><div id="trendNote" class="small muted"></div></div>
-<div class="card"><h2>我的搜尋紀錄</h2><p class="muted" id="historyNote">驗證你的 Roblox 帳號後，你估價過的帳號會記錄在這裡。</p><div id="historyList"></div></div></section>
-<section id="tab-params" hidden><div class="card"><h2 data-i18n="tab_params">估價參數</h2><p class="muted">這裡是進階設定：調整估價公式裡的比例（例如收藏品打幾折計入）。不確定就不要改，用預設值最穩。改完按「儲存參數」，再重新估價就會套用；想改回來按「恢復預設」。</p><p class="syncstatus" data-sync-status></p><div id="paramForm"></div>
+<section id="tab-snapshots" hidden><div class="card"><h2 data-i18n="tab_snapshots">快照紀錄</h2><p class="pagelead" id="snapNote">「快照」就是把某次估價結果存下來，之後可以比較價格漲跌。快照先存在你自己的瀏覽器；驗證你的 Roblox 帳號後會自動同步到雲端，換手機或電腦也看得到。</p><p class="syncstatus" data-sync-status></p><div id="snapList"><div class="emptybox"><b>尚無快照</b><p>下一步：先在「單一估價」估一個帳號，在結果頁按「儲存快照」，之後回來這裡就能比較價格漲跌。</p></div></div></div>
+<div class="card"><h2>估價趨勢圖</h2><p class="pagelead">依你的快照紀錄繪製同一帳號的價格變化。至少儲存 2 次快照才會出現曲線。</p><div class="controls"><select id="trendUser" aria-label="選擇帳號"></select></div><div class="trendwrap"><canvas class="trend" id="trendCanvas" width="960" height="440"></canvas></div><div id="trendNote" class="small muted"></div></div>
+<div class="card"><h2>我的搜尋紀錄</h2><p class="pagelead" id="historyNote">驗證你的 Roblox 帳號後，你估價過的帳號會記錄在這裡。</p><div id="historyList"><div class="emptybox"><b>尚無搜尋紀錄</b><p>驗證帳號後，你估價過的帳號會記錄在這裡。</p></div></div></div></section>
+<section id="tab-params" hidden><div class="card"><h2 data-i18n="tab_params">估價參數</h2><p class="pagelead">這裡是進階設定：調整估價公式裡的比例（例如收藏品打幾折計入）。不確定就不要改，用預設值最穩。改完按「儲存參數」就會套用並重算；想改回來按「恢復預設」。計價規則說明收在下方，點開就能看。</p><p class="syncstatus" data-sync-status></p><div id="paramForm"></div>
 <div class="controls"><button class="btn" id="paramSave">儲存參數</button><button class="btn ghost" id="paramReset">恢復預設</button></div>
-<details><summary>計價規則說明</summary><div class="small">
+<details class="guide"><summary>查看計價規則說明</summary><div class="small">
 <p>收藏品：Rolimons value 為主（無 value 用 RAP）× 變現率。官方飾品：售價 ×0.9，已下架再加 35% 稀缺溢價。UGC 飾品：0.1 低折算、依價格遞減、合計封頂 4,000 R$。</p>
 <p>角色禮包看市場價：Headless Horseman 25,000 R$、Korblox Deathspeaker 8,500 R$（第三方帳號市場價，2026-12-13 查證）×0.85；其餘官方禮包無市場價，以原價 ×0.3 推估並標示。</p>
 <p>Game Pass：官方價 ×0.3 推估；Blox Fruits 依第三方交易價值保值係數（Fruit Notifier ×1.5、Dark Blade／2x 系列 ×1.4），其餘無第三方資料者標示推估。</p>
 </div></details></div></section>
 
 <section id="tab-tools" hidden>
+<div class="toolpage-head"><h2>更多工具</h2><p>依用途分成六組，一次只顯示一組，不會整頁攤開。先點上方分類，再用該組工具；每個工具都有「怎麼用」說明可展開，選擇會記住。</p></div>
 <div class="toolgrid">
-<div class="card"><h2>交易安全檢查</h2><p class="muted">輸入賣家 username，檢測公開資料中的風險訊號。查不到的訊號會明示，不編造。</p>
+<div class="card"><h2>交易安全檢查</h2><p class="pagelead">輸入賣家 username，檢測公開資料中的風險訊號。查不到的訊號會明示，不編造。</p>
 <div class="controls"><input type="text" id="safetyInput" aria-label="賣家 username" placeholder="賣家 Roblox username"><button class="btn" id="safetyGo">開始檢查</button></div>
 <div class="toolfoot"><button class="btn ghost small" type="button" data-example="safety">範例一鍵帶入</button><span class="small muted">Enter 直接檢查</span></div><details class="guide"><summary>怎麼用？注意事項</summary><div class="small"><p><b>用途：</b>交易前先看賣家帳號的公開風險訊號（封禁、帳齡、曾用名、道具欄公開、追蹤者異常、驗證徽章）。</p><p><b>步驟：</b>輸入賣家 username → 開始檢查 → 看風險分數與逐項評估。</p><p><b>注意：</b>收藏品轉移紀錄與信箱綁定狀態公開資料查不到，會明示「無法檢測」；分數低不代表絕對安全，帳號買賣違反 Roblox 條款，請自行評估。</p></div></details><div id="safetyResult"></div></div>
-<div class="card"><h2>價格變動提醒</h2><p class="muted">追蹤帳號後，回訪本站會在這裡顯示與上次估價的漲跌（站內提醒，無推播）。驗證帳號後追蹤清單同步到雲端。</p>
+<div class="card"><h2>價格變動提醒</h2><p class="pagelead">追蹤帳號後，回訪本站會在這裡顯示與上次估價的漲跌（站內提醒，無推播）。驗證帳號後追蹤清單同步到雲端。</p>
 <div class="controls"><input type="text" id="watchInput" aria-label="要追蹤的 username" placeholder="要追蹤的 username"><button class="btn" id="watchAdd">加入追蹤</button><button class="btn ghost" id="watchRefresh">重新估價比對</button></div>
 <details class="guide"><summary>怎麼用？注意事項</summary><div class="small"><p><b>用途：</b>追蹤感興趣的帳號，回訪時一鍵重新估價比對漲跌（站內提醒，無推播）。</p><p><b>步驟：</b>輸入 username 加入追蹤（Enter 也可以）→ 之後按「重新估價比對」。</p><p><b>注意：</b>第一次加入若還沒估價過，會顯示「尚未估價」，比對後才有基準價；驗證帳號後清單同步雲端。</p></div></details><div id="watchList"></div></div>
 </div>
-<div class="card"><h2>遊戲內資產估價器</h2><p class="muted">勾選持有的 Blox Fruits 永久果實、MM2 刀具／槍、Adopt Me 寵物，依第三方市場價加總，可一鍵加進目前估價的補填。價格為第三方刊登價查證（2026-12-14），非成交價。</p>
+<div class="card"><h2>遊戲內資產估價器</h2><p class="pagelead">勾選持有的 Blox Fruits 永久果實、MM2 刀具／槍、Adopt Me 寵物，依第三方市場價加總，可一鍵加進目前估價的補填。價格為第三方刊登價查證（2026-12-14），非成交價。</p>
 <div class="tabs" id="assetTabs"><button data-game="blox-fruits" class="on">Blox Fruits 果實</button><button data-game="mm2">MM2 刀具</button><button data-game="adopt-me">Adopt Me 寵物</button></div>
-<div id="assetGrid"><p class="muted">載入價格資料中…</p></div>
+<div id="assetGrid"><p class="muted"><span class="spin" aria-hidden="true"></span> 載入價格資料中…</p></div>
 <div class="controls"><b id="assetTotal">已選 0 件，合計 NT$0</b><button class="btn" id="assetApply">加進目前估價補填</button><button class="btn ghost" id="assetClear">清除勾選</button></div>
 <p class="small muted" id="assetNote"></p><details class="guide"><summary>怎麼用？價格怎麼來的？</summary><div class="small"><p><b>用途：</b>把 Blox Fruits 永久果實、MM2 刀具、Adopt Me 寵物等遊戲內資產加進帳號估價。</p><p><b>步驟：</b>先在單一估價查好帳號 → 回來勾選持有物品（可跨遊戲勾選）→「加進目前估價補填」自動重算。</p><p><b>價格：</b>第三方市場刊登價查證（2026-12-14），非成交價；高端品項刊登區間寬，僅供參考。勾選會記住，切換遊戲分頁不會消失。</p></div></details></div>
 <div class="toolgrid">

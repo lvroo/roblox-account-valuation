@@ -115,6 +115,7 @@ const DISCORD_INVITE_URL='https://discord.gg/6nHcaTSxsa';
 
 // 更新紀錄：新版本往陣列最前面加一筆即可（version / date / tag 可選 / items 條列）。
 const CHANGELOG=[
+ {version:'v5.3',date:'2026-12-14',tag:'全站整理',items:['主導航重排分組：單一估價／市集／市場行情／更多工具／個人頁／幫助中心在前，批次估價／快照紀錄／估價參數以分隔線與較小樣式收納在後，仍一鍵可達；手機上點到的分頁會自動捲入可見範圍','頁首整理：語言／幣別／主題收進同一組控制，手機不擠版面，通知／安裝／登入維持一眼可達','首頁層級整理：搜尋是唯一主操作；「公開道具欄」教學改為摘要常駐、步驟可摺疊並記住你的選擇，結果頁的教學連結會自動展開步驟；行情／最新刊登／排行榜收進「市場與社群動態」分區，名詞說明移到最後','估價結果操作分主次：儲存快照／追蹤價格／複製報告在前，分享與匯出（估價卡／Discord 分享文／Excel／長圖／PDF）收進「更多分享與匯出」','更多工具分類導航：交易安全・追蹤／遊戲內資產／比較・交易計算／名字・收購／監控・記帳／換算・API 六組一次只顯示一組，每組附一句說明，記住上次分類，也支援 ?tab=tools&tool=分類 連結直達','批次估價／快照紀錄／估價參數：頁首標題與說明層級統一，參數改雙欄排版好對照，進階說明摺疊收納，空狀態一致並給下一步','文字與呈現統一：白話說明、按鈕動詞開頭，載入／空／錯誤／成功提示用同一套樣式','市集／行情／私訊／個人頁整理：每區標題與步驟一致，長清單摺疊、篩選進階收納、刊登卡私訊為主要操作、發布表單分三組，術語統一為「本站估價／求購／我的」','全站樣式節奏統一：卡片／按鈕／徽章／子分頁／彈窗間距一致，浮動元素不再互相遮擋，手機觸控與底部導航整理，桌機寬版分欄','後台整理：五大分區編號與錨點導航、篩選欄位可見標籤、次要統計摺疊、清理舊紀錄標明危險區','功能不刪減、估價規則不變；只是整理收納，操作更整齊不亂']},
  {version:'v5.2',date:'2026-12-14',tag:'自主完美化',items:['幫助中心上線：31 題常見問題可搜尋與分類（估價／市集／私訊出價／點數／驗證帳號／安全防詐），附公開道具欄、驗證帳號、刊登三張教學卡，每題都有「去做」按鈕直達對應功能','交易進度追蹤：市集「私訊・出價」新增交易進度卡，出價 → 賣家確認 → 成交回報 → 評價四步一目了然，白話提示下一步，可一鍵去回報成交','新刊登訂閱通知：設定關鍵字、價格上限、最低本站估價或 Headless／Korblox／拍賣標籤，有符合的新刊登就站內通知，不用一直刷市集','行情日報：市場行情頁新增每日摘要（新刊登、成交回報、出價、熱門搜尋、價格快照漲跌），只計站內紀錄、無資料誠實顯示，不編造數字','估價更快：五個查詢端點加伺服器快取與重複請求去重，重查近乎即時；冷查平行化約快 25–41%，批次估價改併發','全面除錯：修復快取欄位污染讓縮圖消失、道具欄改公開後重查被舊快取卡住、上游異常條目讓整筆估價失敗、Game Pass 清單不完整被快取等問題','介面再打磨：護眼配色一致、表單標籤補齊、空狀態與錯誤框自動給下一步、長名稱不溢出；估價規則不變']},
  {version:'v5.1',date:'2026-12-14',tag:'後台儀表板',items:['搜尋紀錄後台全面升級：今日／昨日／近 7 天／近 30 天總覽（搜尋量、成功率、平均與中位估價、不重複帳號與訪客數）','趨勢圖表：每日搜尋量成功失敗堆疊加總量折線（可切 7／30／90 天）、估價金額分佈直方圖、星期×小時時段熱力圖','搜尋者分佈：國家／地區／城市／時區／裝置／作業系統／瀏覽器／來源網站／模式分佈條，位置為 IP 約略位置（城市級，非 GPS 精確定位），僅站長後台可見','紀錄列表進階篩選：username、日期、成功失敗、模式、國家、地區、城市、裝置、排序與每頁筆數；點任一列看單筆詳情、約略位置地圖連結與該帳號歷史估價變化','匯出與報表：篩選後匯出 CSV／JSON、一鍵複製報表摘要','異常偵測提示：短時間大量搜尋、失敗率飆高、單一帳號或來源異常查詢','資料管理：總筆數、最舊紀錄、容量粗估與保留期限提示，可確認後清理 30／90／180／365 天以前舊紀錄','自動刷新開關與新紀錄提示；隱私頁同步揭露約略地區記錄，IP 仍只存雜湊']},
  {version:'v5.0',date:'2026-12-14',tag:'全站翻新・全面除錯',items:['全站翻新：版面、配色、字體、間距、卡片、導航、表單、彈窗、圖表、空狀態與載入逐頁重做，高級絲滑、護眼不亂，淺深色與手機桌機一致','操作更好懂：功能標籤白話化、主要操作一眼看到、流程步驟提示、表單欄位說明與範例、術語首次出現加解釋（RAP／本站估價／信譽等）、按鈕動詞開頭、危險操作說明後果','錯誤訊息說人話：查無帳號、逾時、點數不足、競標被超價等都給下一步怎麼做，不再顯示技術錯誤','全面除錯：修復舊快取版本錯位、彈窗被底部導航遮住、自己刊登被誤藏、點數併發競態、PIN 暴力猜測無限流、估價 NaN、localStorage 損壞讓整站掛掉、通知已讀不一致等數十項問題','安全強化：Discord webhook 嚴格驗證、冒名與偽造通知防護、CSV 公式注入防護、搜尋關鍵字底線修正','估價規則不變；誠實標示維持：推估與本機功能都有註明，不編造數據']},
@@ -166,15 +167,15 @@ function applyTheme(){let v=ls.getItem('rv_theme')||'system';if(!['system','ligh
 {const sel=$('#themeSel');if(sel)sel.onchange=e=>{ls.setItem('rv_theme',e.target.value);applyTheme();};}applyTheme();
 
 // main tabs
-$$('#mainTabs button').forEach(b=>b.onclick=()=>{$$('#mainTabs button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-selected',x===b?'true':'false');});['single','batch','snapshots','params','tools','market','marketplace','profile','help'].forEach(t=>{const p=$('#tab-'+t);if(p)p.hidden=t!==b.dataset.tab;});window.Platform?.onTab?.(b.dataset.tab);if(b.dataset.tab==='snapshots'){renderSnapshots();renderHistory();renderTrend();}if(b.dataset.tab==='tools'){renderWatch();loadAssets();if(typeof renderV4Tools==='function')renderV4Tools();}});
+$$('#mainTabs button').forEach(b=>b.onclick=()=>{$$('#mainTabs button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-selected',x===b?'true':'false');});['single','batch','snapshots','params','tools','market','marketplace','profile','help'].forEach(t=>{const p=$('#tab-'+t);if(p)p.hidden=t!==b.dataset.tab;});try{const nav=b.parentElement;if(nav&&nav.scrollWidth>nav.clientWidth)nav.scrollTo({left:b.offsetLeft-(nav.clientWidth-b.offsetWidth)/2,behavior:'smooth'});}catch{}window.Platform?.onTab?.(b.dataset.tab);if(b.dataset.tab==='snapshots'){renderSnapshots();renderHistory();renderTrend();}if(b.dataset.tab==='tools'){renderWatch();loadAssets();if(typeof renderV4Tools==='function')renderV4Tools();}});
 
 // params form
 const PARAM_LABELS={rate:'Robux → NT$ 匯率（每 1 R$）',collectibleRate:'收藏品變現率（Rolimons value ×）',officialRate:'官方飾品折算率',offSalePremium:'官方下架飾品稀缺溢價',ugcRate:'UGC 飾品折算率',ugcCap:'UGC 合計封頂（R$）',bundleMarketRate:'角色禮包市場價變現率',bundleEstimateRate:'無市場價禮包推估率（原價 ×）',gamepassRate:'Game Pass 推估率（官方價 ×）'};
 const PARAM_HINTS={rate:'估價把 Robux 換成台幣用的匯率，預設 0.30。改了所有估價都會跟著變。',collectibleRate:'收藏品用 Rolimons value 計價時打的折扣，預設 0.85（八五折）。',officialRate:'一般官方飾品用售價計價的折扣，預設 0.9。',offSalePremium:'官方已下架飾品多加的稀缺溢價，預設 0.35（+35%）。',ugcRate:'UGC（玩家自製）飾品折算率很低，預設 0.1，避免灌水。',ugcCap:'UGC 飾品全部加起來最多計入多少 R$，預設 4,000。',bundleMarketRate:'有第三方市場價的角色禮包打的折扣，預設 0.85。',bundleEstimateRate:'查不到市場價的禮包用原價推估的比例，預設 0.3。',gamepassRate:'查不到第三方價的 Game Pass 用官方價推估的比例，預設 0.3。'};
-function renderParams(){const f=$('#paramForm');if(!f)return;f.innerHTML='<p class="small muted fieldhint">這裡是進階設定：不確定就不要改，預設值已依市場行情校準。改完按「儲存參數」才會生效，隨時可按「還原預設」。</p>'+Object.keys(DEFAULT_PARAMS).map(k=>`<label class="f" for="p_${k}">${PARAM_LABELS[k]}</label><input type="number" step="any" min="0" id="p_${k}" value="${esc(params[k])}" aria-describedby="ph_${k}"><p class="small muted fieldhint" id="ph_${k}">${PARAM_HINTS[k]||''}</p>`).join('');}
+function renderParams(){const f=$('#paramForm');if(!f)return;f.innerHTML='<p class="small muted fieldhint">這裡是進階設定：不確定就不要改，預設值已依市場行情校準。改完按「儲存參數」才會生效，隨時可按「恢復預設」。</p><div class="paramgrid">'+Object.keys(DEFAULT_PARAMS).map(k=>`<div class="paramrow"><label class="f" for="p_${k}">${PARAM_LABELS[k]}</label><input type="number" step="any" min="0" id="p_${k}" value="${esc(params[k])}" aria-describedby="ph_${k}"><p class="small muted fieldhint" id="ph_${k}">${PARAM_HINTS[k]||''}</p></div>`).join('')+'</div>';}
 renderParams();
 {const b=$('#paramSave');if(b)b.onclick=()=>{const next={...params};for(const k of Object.keys(DEFAULT_PARAMS)){const el=$('#p_'+k);const v=parseFloat(el?.value);if(!Number.isFinite(v)||v<0||(k==='rate'&&v<=0)){toast('「'+PARAM_LABELS[k]+'」要填大於'+(k==='rate'?' 0':'等於 0')+'的數字，沒有儲存。','err');el?.focus();return;}next[k]=v;}params=next;ls.setItem('rv_params',JSON.stringify(params));ls.setItem('rv_params_updated_at',new Date().toISOString());queueSync('params');toast('參數已儲存，估價已用新參數重算');if(current)renderResult();};}
-{const b=$('#paramReset');if(b)b.onclick=()=>{params={...DEFAULT_PARAMS};ls.removeItem('rv_params');ls.setItem('rv_params_updated_at',new Date().toISOString());queueSync('params');renderParams();toast('已還原預設參數');if(current)renderResult();};}
+{const b=$('#paramReset');if(b)b.onclick=()=>{params={...DEFAULT_PARAMS};ls.removeItem('rv_params');ls.setItem('rv_params_updated_at',new Date().toISOString());queueSync('params');renderParams();toast('已恢復預設參數');if(current)renderResult();};}
 
 // api(): 同路徑同時查詢去重（in-flight 共用）；估價五端點的完整成功
 // 回應快取 60 秒（與後端/CDN 一致），blocked/incomplete/失敗不快取，
@@ -469,12 +470,12 @@ function renderHistory(){
   const note=$('#historyNote');
   if(!authUser){
     if(note)note.textContent='驗證你的 Roblox 帳號後，你估價過的帳號會記錄在這裡。';
-    el.innerHTML='<p class="muted" style="text-align:center;padding:20px 0">尚未驗證帳號。按頁首「驗證我的帳號」，把驗證碼存成 outfit 名稱即可完成，不用密碼。</p>';
+    el.innerHTML='<div class="emptybox"><b>尚未驗證帳號</b><p>下一步：按頁首「驗證我的帳號」，把驗證碼存成 outfit 名稱即可完成，不用密碼。驗證後你估價過的帳號會記錄在這裡。</p></div>';
     return;
   }
   if(note)note.textContent=authUser.username+' 估價過的帳號（最近 100 筆）。';
   el.innerHTML=(myHistory.length?table(['時間','帳號','合理市場價','模式'],myHistory.map(h=>`<tr><td>${esc(String(h.created_at||'').slice(0,16).replace('T',' '))}</td><td>${esc(h.username)}</td><td class="num">${h.success===false?'查詢失敗':nt(h.estimate_twd)}</td><td>${h.mode==='batch'?'批次':'單一'}</td></tr>`))
-    :'<p class="muted" style="text-align:center;padding:20px 0">尚無搜尋紀錄，去估價一個帳號吧。</p>')
+    :'<div class="emptybox"><b>尚無搜尋紀錄</b><p>下一步：到「單一估價」估一個帳號，紀錄就會出現在這裡。</p></div>')
     +(myHistory.length?'<div class="controls"><button class="btn ghost small" id="clearHistory" type="button">清除我的搜尋紀錄</button></div>':'');
   const btn=$('#clearHistory');
   if(btn)btn.onclick=async()=>{
@@ -765,7 +766,8 @@ function renderResult(){
     <p class="small muted stepnote">怎麼看：<b>合理市場價</b>是正常賣的參考價；想快點賣掉看<b>快速成交價</b>；要刊登出售可用<b>刊登參考價</b>（留一點議價空間）。實際成交還是看買家出價。</p>
     <h3>價值組成</h3><div class="compbar" id="compBar">${comp.map(([k,val],i)=>`<i style="width:${val/compTotal*100}%;background:${COLORS[i%COLORS.length]}" title="${k}"></i>`).join('')}</div>
     <div class="legend" id="compLegend">${comp.map(([k,val],i)=>`<span><i class="dot" style="background:${COLORS[i%COLORS.length]}"></i>${k} ${(val/compTotal*100).toFixed(1)}%<br><span class="muted">${nt(val*params.rate)}</span></span>`).join('')}</div>
-    <div class="controls no-print"><button class="btn small" id="saveSnap">儲存快照</button><button class="btn ghost small" id="copyReport">複製報告</button><button class="btn ghost small" id="shareCard">分享估價卡</button><button class="btn ghost small" id="discordShare">複製 Discord 分享文</button><button class="btn ghost small" id="watchThis">追蹤價格</button><button class="btn ghost small" id="exportCsv">匯出 Excel（CSV）</button><button class="btn ghost small" id="exportLong">匯出長圖</button><button class="btn ghost small" id="exportPdf">匯出 PDF 報告</button></div>
+    <div class="controls no-print"><button class="btn small" id="saveSnap">儲存快照</button><button class="btn ghost small" id="watchThis">追蹤價格</button><button class="btn ghost small" id="copyReport">複製報告</button></div>
+    <details class="moreactions no-print"><summary>更多分享與匯出</summary><div class="controls"><button class="btn ghost small" id="shareCard">分享估價卡</button><button class="btn ghost small" id="discordShare">複製 Discord 分享文</button><button class="btn ghost small" id="exportCsv">匯出 Excel（CSV）</button><button class="btn ghost small" id="exportLong">匯出長圖</button><button class="btn ghost small" id="exportPdf">匯出 PDF 報告</button></div></details>
     <div id="snapDiff" class="small"></div>
   </div>
   <nav class="tabs no-print" id="resultTabs">${tabNames.map((t,i)=>`<button data-rt="${t}" class="${i===0?'on':''}">${t}</button>`).join('')}</nav>
@@ -1246,37 +1248,39 @@ async function fetchEstimatesV4(names){
 }
 const estNT=e=>e&&e.ok&&e.estimateTwd!=null?Number(e.estimateTwd):null;
 /* ---- tools sub-tabs + new tool cards ---- */
-const TOOL_TABS=[['safety','安全檢查・追蹤價格'],['assets','遊戲內資產'],['compare','比較帳號・換帳補差'],['names','名字價值・收購評估'],['monitor','監控提醒・交易記帳'],['fx','匯率換算・API']];
-function toolCard(id,title,desc,body){return `<div class="card toolcard" id="${esc(id)}"><h2>${esc(title)}</h2><p class="muted">${esc(desc)}</p>${body}</div>`;}
+const TOOL_TABS=[['safety','交易安全・追蹤'],['assets','遊戲內資產'],['compare','比較・交易計算'],['names','名字・收購'],['monitor','監控・記帳'],['fx','換算・API']];
+const TOOL_GROUP_DESC={safety:'交易前先查賣家風險，追蹤想買帳號的價格變動，並總覽多個帳號的總值。',assets:'勾選遊戲內資產（果實／刀具／寵物），加進目前估價的補填。',compare:'兩個帳號並排比較、限量物品交換 W/F/L、換帳補差價。',names:'批次查名字可用性與價值，或貼刊登文字評估收購出價。',monitor:'名字釋出與收藏品價格監控，加上交易利潤記帳。',fx:'Robux 與台幣／美金／港幣換算，以及公開 API 文件。'};
+function toolCard(id,title,desc,body){return `<div class="card toolcard" id="${esc(id)}"><h2>${esc(title)}</h2><p class="pagelead">${esc(desc)}</p>${body}</div>`;}
 function initToolSubtabs(){
   const root=$('#tab-tools');if(!root||$('#toolSubTabs'))return;
-  const grids=[...root.children];
-  const nav=document.createElement('nav');nav.className='tabs subTabs';nav.id='toolSubTabs';nav.setAttribute('role','tablist');nav.setAttribute('aria-label','更多工具子分頁');
+  const grids=[...root.querySelectorAll(':scope > .toolgrid, :scope > .card')];
+  const nav=document.createElement('nav');nav.className='tabs subTabs';nav.id='toolSubTabs';nav.setAttribute('role','tablist');nav.setAttribute('aria-label','更多工具分類');
   nav.innerHTML=TOOL_TABS.map(([k,label])=>`<button type="button" role="tab" data-tt="${k}">${label}</button>`).join('');
-  root.prepend(nav);
+  const head=root.querySelector('.toolpage-head');
+  if(head)head.after(nav);else root.prepend(nav);
   const panels={};
-  for(const[k]of TOOL_TABS){const d=document.createElement('div');d.className='toolpanel';d.dataset.tt=k;d.setAttribute('role','tabpanel');root.appendChild(d);panels[k]=d;}
+  for(const[k]of TOOL_TABS){const d=document.createElement('div');d.className='toolpanel';d.dataset.tt=k;d.setAttribute('role','tabpanel');d.innerHTML=`<p class="toolgroup-desc">${esc(TOOL_GROUP_DESC[k]||'')}</p>`;root.appendChild(d);panels[k]=d;}
   // existing: [safety+watch grid, assets card, cmp+wfl grid, nv+acq grid]
   if(grids[0])panels.safety.appendChild(grids[0]);
   if(grids[1])panels.assets.appendChild(grids[1]);
   if(grids[2])panels.compare.appendChild(grids[2]);
   if(grids[3])panels.names.appendChild(grids[3]);
   panels.safety.insertAdjacentHTML('beforeend',toolCard('accountsCard','多帳號總覽','加入多個 username，批次實時估價看總值與占比。驗證帳號後清單同步雲端。',
-    `<div class="controls"><input type="text" id="accAddInput" placeholder="username，例：builderman" aria-label="加入帳號"><button class="btn" id="accAddBtn">加入</button><button class="btn ghost" id="accRefreshBtn">批次估價</button></div><div id="accountsBody"></div>`));
+    `<div class="controls"><input type="text" id="accAddInput" placeholder="username，例：builderman" aria-label="加入帳號"><button class="btn" id="accAddBtn">加入帳號</button><button class="btn ghost" id="accRefreshBtn">批次估價</button></div><div id="accountsBody"></div>`));
   panels.compare.insertAdjacentHTML('beforeend',toolCard('swapCard','換帳補差價','兩個帳號實時估價，算差額與誰補誰的合理區間（差異 5% 內視為等值）。',
     `<div class="controls"><input type="text" id="swapA" placeholder="帳號 A username" aria-label="帳號 A"><input type="text" id="swapB" placeholder="帳號 B username" aria-label="帳號 B"><button class="btn" id="swapGo">計算補差</button></div><div id="swapResult"></div>`));
-  panels.monitor.innerHTML=
+  panels.monitor.innerHTML+=
     toolCard('namewatchCard','名字釋出監控','追蹤想要的名字，回訪或手動檢查可用性；可用時站內通知並標示。驗證帳號後同步雲端。',
       `<div class="controls"><input type="text" id="nwInput" placeholder="想追蹤的名字，例：CoolName" aria-label="名字"><button class="btn" id="nwAdd">加入監控</button><button class="btn ghost" id="nwCheck">立即檢查</button></div><div id="nwBody"></div>`)
     +toolCard('pricealertCard','收藏品價格警報','填 asset ID 與目標 RAP／value，檢查達標時站內通知。名稱僅作標示，查價以 ID 為準。',
       `<div class="controls"><input type="text" id="paId" placeholder="asset ID（數字），例：1365767" aria-label="asset ID"><input type="text" id="paName" placeholder="名稱（選填），例：Dominus" aria-label="名稱"><select id="paDir" aria-label="條件"><option value="gte">達到或高於</option><option value="lte">低於或等於</option></select><input type="number" id="paTarget" placeholder="目標價 R$，例：100000" aria-label="目標價格"><button class="btn" id="paAdd">加入警報</button><button class="btn ghost" id="paCheck">立即檢查</button></div><div id="paBody"></div>`)
     +toolCard('ledgerCard','交易利潤記帳','記錄買入／賣出，自動算總投入、回收、利潤與 ROI。驗證帳號後同步雲端。',
       `<div class="controls"><select id="lgType" aria-label="類型"><option value="buy">買入</option><option value="sell">賣出</option></select><input type="text" id="lgAccount" placeholder="帳號 username" aria-label="帳號"><input type="number" id="lgAmount" placeholder="金額 NT$，例：3000" aria-label="金額"><input type="date" id="lgDate" aria-label="日期"><input type="text" id="lgNote" placeholder="備註（選填）" aria-label="備註"><button class="btn" id="lgAdd">新增紀錄</button></div><div id="lgBody"></div>`);
-  panels.fx.innerHTML=
-    toolCard('fxCard','匯率 Robux 換算器','NT$／US$／HK$／R$ 互換。',
+  panels.fx.innerHTML+=
+    toolCard('fxCard','匯率 Robux 換算器','輸入金額，NT$／US$／HK$／R$ 互換並列出四種幣別結果。',
       `<div class="controls"><input type="number" id="fxAmount" value="1000" aria-label="金額"><select id="fxFrom" aria-label="從"><option value="R">R$ Robux</option><option value="TWD">NT$ 台幣</option><option value="USD">US$ 美金</option><option value="HKD">HK$ 港幣</option></select><select id="fxTo" aria-label="換成"><option value="TWD">NT$ 台幣</option><option value="USD">US$ 美金</option><option value="HKD">HK$ 港幣</option><option value="R">R$ Robux</option></select></div><div id="fxBody"></div><p class="small muted" id="fxNote2"></p>`)
-    +`<div class="card"><h2>API 文件</h2><p class="muted">公開端點（唯讀），請合理使用、勿高頻請求。</p>
-      <details><summary>端點列表與參數</summary><div class="small">
+    +`<div class="card"><h2>API 文件</h2><p class="pagelead">公開端點（唯讀），請合理使用、勿高頻請求。</p>
+      <details class="guide"><summary>查看端點列表與參數</summary><div class="small">
       <p><code>GET /api/profile?username=</code> 基本資料、群組、穿搭、遊戲</p>
       <p><code>GET /api/collectibles?userId=</code> 收藏品與 Rolimons 價格</p>
       <p><code>GET /api/inventory?userId=</code> 公開庫存全分類與飾品查價</p>
@@ -1289,23 +1293,26 @@ function initToolSubtabs(){
       <p><code>GET /api/admin-records?action=public-stats</code> 熱門搜尋與最高估價聚合統計</p>
       <p><code>GET /api/admin-records?action=market|listings|wants|ratings</code> 市場行情／刊登／需求／賣家評價</p>
       </div></details>
-      <details><summary>限流說明與範例</summary><div class="small">
+      <details class="guide"><summary>查看限流說明與範例</summary><div class="small">
       <p>公開端點有每 IP 限流（estimates、namecheck 等較嚴格），超過回 HTTP 429，請降低頻率並快取結果；估價結果伺服器短快取約 8 分鐘。</p>
       <pre style="white-space:pre-wrap">fetch('/api/admin-records?action=estimates&amp;usernames=builderman')
   .then(r =&gt; r.json())
   .then(j =&gt; console.log(j.estimates.builderman.estimateTwd));</pre>
       <p>回傳估價為 NT$ 合理市場價；<code>partial:true</code> 表示部分資料逾時、可能偏低；查無帳號 <code>reason:'not_found'</code>。本站估價僅供參考。</p>
       </div></details></div>`;
-  const activate=k=>{
+  const activate=(k,opts)=>{
     if(!panels[k])k='safety';
     ls.setItem('rv_tool_tab',k);saveSettings();
+    try{const u=new URL(location.href);if(opts?.user||u.searchParams.get('tab')==='tools'||u.searchParams.has('tool')){u.searchParams.set('tool',k);history.replaceState(null,'',u);}}catch{}
     $$('#toolSubTabs button').forEach(b=>{const on=b.dataset.tt===k;b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false');});
     Object.entries(panels).forEach(([key,d])=>d.hidden=key!==k);
     if(k==='assets')loadAssets();
     if(k==='safety')renderWatch();
   };
-  $$('#toolSubTabs button').forEach(b=>b.onclick=()=>activate(b.dataset.tt));
-  activate(ls.getItem('rv_tool_tab')||'safety');
+  $$('#toolSubTabs button').forEach(b=>b.onclick=()=>activate(b.dataset.tt,{user:true}));
+  window.activateToolTab=k=>activate(k,{user:true});
+  let urlTool=null;try{urlTool=new URL(location.href).searchParams.get('tool');}catch{}
+  activate(panels[urlTool]?urlTool:(ls.getItem('rv_tool_tab')||'safety'));
   bindV4Tools();
 }
 function renderV4Tools(){renderAccounts();renderNamewatch();renderPriceAlerts();renderLedger();renderFx();}
@@ -1523,6 +1530,14 @@ function initPwa(){
   if(btn)btn.onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice.catch(()=>{});deferred=null;btn.hidden=true;};
   window.addEventListener('appinstalled',()=>{if(btn)btn.hidden=true;});
 }
+function initInventoryGuide(){
+  const d=$('#invGuideSteps');if(!d)return;
+  d.open=ls.getItem('rv_invguide_open')==='1';
+  d.addEventListener('toggle',()=>ls.setItem('rv_invguide_open',d.open?'1':'0'));
+  window.openInventoryGuide=()=>{d.open=true;$('#inventoryGuide')?.scrollIntoView({behavior:'smooth',block:'start'});};
+  document.addEventListener('click',e=>{const a=e.target.closest?.('a[href="#inventoryGuide"]');if(a){d.open=true;}});
+}
+initInventoryGuide();
 initToolSubtabs();
 initSuggest();
 initAccent();

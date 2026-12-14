@@ -858,3 +858,161 @@ input[type=date]{min-height:46px;padding:10px 14px;border:1px solid var(--border
  .subrow .controls{width:100%}
  .subrow .controls .btn{flex:1 1 auto}
 }
+
+/* ============================================================
+   v5.3 全功能整理 — 結構層（platform.css）
+   主導航：主要 單一估價/市集/市場行情/更多工具/個人頁/幫助中心
+           次要 批次/快照/參數（.tab-secondary 或 data-tab 辨識）
+   工具頁分類子導航 .toolnav；教學卡 details 摺疊。
+   選擇器寫得寬容：A 區新 class 與舊結構都套用，不刪功能。
+   ============================================================ */
+:root{--header-h:68px;--tabs-h:58px;--bottomnav-h:66px;--content-max:1240px}
+
+/* ---------- 主導航分組：主要一眼看見，次要退後但不藏 ---------- */
+.mainTabs{display:flex;align-items:center;gap:4px;flex-wrap:nowrap;overflow-x:auto;
+  scroll-padding-inline:14px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.mainTabs::-webkit-scrollbar{display:none}
+.mainTabs button{flex:none;display:inline-flex;align-items:center;gap:7px}
+.mainTabs button svg{flex:none}
+/* 分隔線：支援 A 區可能用的各種命名 */
+.mainTabs .tab-sep,.mainTabs .nav-sep,.mainTabs .tab-divider,.mainTabs .nav-divider,
+.mainTabs .tab-group-sep{flex:none;width:1px;align-self:stretch;margin:7px 5px;
+  background:var(--border2);border:0;padding:0;min-height:0;pointer-events:none}
+/* 次要分頁：字小一級、顏色退後，選中時與主要同等清楚 */
+.mainTabs .tab-secondary,.mainTabs button[data-tab="batch"],
+.mainTabs button[data-tab="snapshots"],.mainTabs button[data-tab="params"]{
+  font-size:14px;font-weight:600;color:var(--faint);padding-inline:15px}
+.mainTabs .tab-secondary:hover,.mainTabs button[data-tab="batch"]:hover,
+.mainTabs button[data-tab="snapshots"]:hover,.mainTabs button[data-tab="params"]:hover{color:var(--text)}
+.mainTabs .tab-secondary.on,.mainTabs button[data-tab="batch"].on,
+.mainTabs button[data-tab="snapshots"].on,.mainTabs button[data-tab="params"].on{
+  color:var(--btn-text);font-weight:760}
+/* 沒有分隔元素時，第一個次要分頁前自動留出分組距離＋細線 */
+.mainTabs button[data-tab="help"]+button[data-tab="batch"],
+.mainTabs button:not(.tab-secondary)+.tab-secondary{
+  margin-left:12px;box-shadow:-7px 0 0 -6px var(--border2)}
+.mainTabs button[data-tab="help"]+button[data-tab="batch"].on,
+.mainTabs button:not(.tab-secondary)+.tab-secondary.on{box-shadow:-7px 0 0 -6px var(--border2),
+  0 2px 10px -2px color-mix(in srgb,var(--btn) 45%,transparent)}
+/* 主要/次要分組容器（若 A 區用 wrapper） */
+.mainTabs .navgroup,.mainTabs .tabgroup{display:inline-flex;align-items:center;gap:4px;flex:none}
+.mainTabs .navgroup-secondary,.mainTabs .tabgroup-secondary{
+  margin-left:10px;padding-left:12px;border-left:1px solid var(--border2)}
+
+/* ---------- 工具頁分類子導航 ---------- */
+.toolnav,.tool-nav,.tools-nav,.toolcats,.tool-cats,.tooltabbar{
+  display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;scroll-padding-inline:12px;
+  background:var(--surface2);border:1px solid var(--border);border-radius:999px;
+  padding:5px;margin:16px 0 18px;width:fit-content;max-width:100%}
+.toolnav::-webkit-scrollbar,.tool-nav::-webkit-scrollbar,.tools-nav::-webkit-scrollbar,
+.toolcats::-webkit-scrollbar,.tool-cats::-webkit-scrollbar,.tooltabbar::-webkit-scrollbar{display:none}
+.toolnav button,.tool-nav button,.tools-nav button,.toolcats button,.tool-cats button,
+.tooltabbar button,.toolnav a,.toolcats a{
+  flex:none;border:1px solid transparent;background:transparent;border-radius:999px;
+  padding:9px 17px;min-height:44px;cursor:pointer;font-weight:650;font-size:14.5px;
+  color:var(--muted);white-space:nowrap;display:inline-flex;align-items:center;gap:7px;
+  text-decoration:none}
+.toolnav button:hover,.toolcats button:hover,.toolnav a:hover{color:var(--text);background:var(--surface3)}
+.toolnav button.on,.tool-nav button.on,.tools-nav button.on,.toolcats button.on,
+.tool-cats button.on,.tooltabbar button.on,.toolnav a.on,.toolcats a.on,
+.toolnav button[aria-selected="true"],.toolcats button[aria-selected="true"]{
+  background:var(--btn);color:var(--btn-text);font-weight:760;
+  box-shadow:0 2px 8px rgba(20,32,46,.18)}
+/* 工具分類區塊標題與面板 */
+.toolcat-head,.toolgroup-head{margin:26px 0 4px}
+.toolcat-head:first-child,.toolgroup-head:first-child{margin-top:4px}
+.toolpanel[hidden],.toolcat-panel[hidden]{display:none}
+.toolpanel,.toolcat-panel{animation:fade .25s ease both;min-width:0}
+
+/* ---------- 摺疊（教學卡/說明/次要區塊）統一 ---------- */
+details.fold,details.foldcard,details.invguide,details.guide,details.plainfold{
+  border-radius:16px}
+details>summary{cursor:pointer;min-height:44px}
+details.fold>summary,details.foldcard>summary{
+  display:flex;align-items:center;gap:9px;padding:13px 17px;font-weight:740;
+  font-size:15.5px;line-height:1.5;list-style:none}
+details.fold>summary::-webkit-details-marker,
+details.foldcard>summary::-webkit-details-marker{display:none}
+details.fold .foldbody,details.foldcard .foldbody{padding:2px 17px 16px}
+details.invguide>summary{list-style:none}
+details.invguide>summary::-webkit-details-marker{display:none}
+details.invguide:not([open]){padding-bottom:14px}
+details.invguide .invsteps{margin-top:14px}
+/* 摺疊內的次要內容不貼邊 */
+details .controls:last-child{margin-bottom:2px}
+
+/* ---------- 頁首/頁面標題節奏 ---------- */
+.pagehead,.page-head{margin:10px 0 18px}
+.pagehead h2,.page-head h2,.section-title{margin:0 0 6px}
+.pagelead,.page-lead{margin:0;max-width:72ch}
+.card>h2:first-child,.card>h3:first-child{margin-top:0}
+.card .card{box-shadow:none} /* 巢狀卡不疊陰影，避免亂 */
+
+/* ---------- 黏性操作列：手機在底部導航之上，桌機貼底 ---------- */
+.sticky-actions,.actionbar,.stickybar,.batchbar{
+  position:sticky;bottom:14px;z-index:25;
+  display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+  background:color-mix(in srgb,var(--surface) 95%,transparent);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  border:1px solid var(--border2);border-radius:16px;padding:12px;
+  box-shadow:var(--shadow)}
+.sticky-actions .btn,.actionbar .btn,.stickybar .btn{flex:1 1 auto}
+@media(max-width:760px){
+  .sticky-actions,.actionbar,.stickybar,.batchbar{
+    bottom:calc(var(--bottomnav-h) + 10px + env(safe-area-inset-bottom,0px))}
+}
+
+/* ---------- 表單分組（寬容：.field/.formrow/label.f 都一致） ---------- */
+.field,.formrow{margin:0 0 16px;min-width:0}
+.field>label,.formrow>label{display:block;font-weight:700;font-size:14.5px;margin:0 0 7px}
+.field .hint,.field .fieldhint,.field .field-hint,
+.formrow .hint,.formrow .fieldhint{margin-top:6px}
+.formgrid{align-items:start}
+fieldset{border:1px solid var(--border);border-radius:16px;padding:18px;margin:16px 0;min-width:0}
+legend{font-weight:760;padding:0 8px}
+
+/* ---------- 桌機寬版分欄 ---------- */
+.wrap{max-width:var(--content-max)}
+@media(min-width:1024px){
+  .toolgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+  .toolgrid>.card{margin:0}
+  .dashgrid{grid-template-columns:repeat(4,1fr)}
+  .formgrid{grid-template-columns:1fr 1fr}
+  .listinggrid{grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr))}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr))}
+}
+@media(min-width:1600px){:root{--content-max:1360px}}
+
+/* ---------- 手機：單欄、底部導航、觸控 ---------- */
+@media(max-width:760px){
+  .toolnav,.tool-nav,.tools-nav,.toolcats,.tool-cats,.tooltabbar{
+    width:100%;border-radius:18px;position:sticky;top:calc(var(--tabs-h) + 14px);z-index:24;
+    background:color-mix(in srgb,var(--surface2) 94%,transparent);
+    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+  .mainTabs{border-radius:18px;width:100%}
+  .mainTabs button{padding-inline:14px}
+  .mainTabs .tab-secondary,.mainTabs button[data-tab="batch"],
+  .mainTabs button[data-tab="snapshots"],.mainTabs button[data-tab="params"]{padding-inline:12px}
+  .toolgrid,.formgrid,.listinggrid{grid-template-columns:1fr}
+  .bottomnav button{min-height:56px}
+  body{padding-bottom:calc(var(--bottomnav-h) + 20px + env(safe-area-inset-bottom,0px))}
+}
+@media(max-width:430px){
+  .dashgrid,.statgrid{grid-template-columns:1fr 1fr}
+  .pricecards{grid-template-columns:1fr}
+  fieldset{padding:15px 13px}
+}
+
+/* ---------- 結果頁：最近看過/動態牆在估價中不佔版面 ---------- */
+#tab-single:has(#result:not(:empty)) [data-ext-recent],
+#tab-single:has(#progress:not(:empty)) [data-ext-recent],
+#tab-single:has(#result:not(:empty)) [data-ext-activity],
+#tab-single:has(#progress:not(:empty)) [data-ext-activity]{display:none}
+
+/* 列印：導航與浮動層不印 */
+@media print{
+  .mainTabs,.toolnav,.toolcats,.bottomnav,.sticky-actions,.actionbar,
+  .stickybar,.batchbar,[data-ext-recent],[data-ext-activity]{display:none!important}
+  details.fold,details.foldcard,details.guide{border:1px solid #ccc}
+}
