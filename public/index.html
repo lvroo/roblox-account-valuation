@@ -191,16 +191,29 @@ footer .flinks{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margi
  .summaryHead{gap:16px}.avatar{width:88px;height:88px}
  .controls>*{min-width:120px}
 }
+
+.rankgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.rankrow{display:flex;justify-content:space-between;gap:10px;padding:8px 2px;border-bottom:1px solid var(--border);font-size:14px}
+.rankrow:last-child{border-bottom:0}
+.rankrow button{background:none;border:0;color:var(--accent2);font-weight:700;cursor:pointer;padding:0;text-align:left}
+.toolgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.checkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin:10px 0}
+.checkitem{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:var(--surface2);font-size:14px;cursor:pointer}
+.checkitem input{margin-top:4px}
+.trendwrap{width:100%;overflow:hidden}
+canvas.trend{width:100%;height:220px;display:block}
+.riskbig{font-size:26px;font-weight:850}
+@media(max-width:760px){.rankgrid,.toolgrid{grid-template-columns:1fr}}
 @media print{header.top,.tabs,.controls,.btn,.no-print,.features,footer .flinks{display:none!important}body{background:#fff}.card{box-shadow:none;break-inside:avoid}.tblwrap{max-height:none;overflow:visible}.hero{padding:12px}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header class="top"><div class="logo"><span class="mark">R</span><span style="color:var(--text)">Roblox <span>帳號一鍵估價</span></span></div>
-<div class="headright"><div class="autharea" id="authArea"></div><select id="themeSel" aria-label="主題"><option value="system">跟隨系統</option><option value="light">淺色</option><option value="dark">深色</option></select></div></header>
+<div class="headright"><div class="autharea" id="authArea"></div><select id="currencySel" aria-label="幣別" style="width:auto;padding:8px 32px 8px 14px;border-radius:999px;background:var(--surface);border:1px solid var(--border);font-size:14px;font-weight:600;cursor:pointer"><option value="TWD">NT$ 台幣</option><option value="USD">US$ 美金</option><option value="HKD">HK$ 港幣</option></select><select id="themeSel" aria-label="主題"><option value="system">跟隨系統</option><option value="light">淺色</option><option value="dark">深色</option></select></div></header>
 <div id="loginNotice"></div>
 <nav class="tabs mainTabs" id="mainTabs">
-<button data-tab="single" class="on"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>單一估價</button><button data-tab="batch"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg>批次估價</button><button data-tab="snapshots"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>快照紀錄</button><button data-tab="params"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>估價參數</button>
+<button data-tab="single" class="on"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>單一估價</button><button data-tab="batch"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg>批次估價</button><button data-tab="snapshots"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>快照紀錄</button><button data-tab="params"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>估價參數</button><button data-tab="tools"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7Z"/></svg>更多工具</button>
 </nav>
 <section id="tab-single">
   <div class="hero">
@@ -241,6 +254,7 @@ footer .flinks{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margi
     <div class="feature"><span class="fic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.6M18.5 14.9c1.6.8 2.5 2.4 2.5 4.6"/></svg></span><h3>角色・通行證</h3><p>266 個禮包・71 個 Game Pass<br>逐一檢查持有與市場價</p></div>
     <div class="feature"><span class="fic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></span><h3>帳號・社群</h3><p>帳齡 / 名字 / 群組 / 自製遊戲<br>54 分類庫存＋檢測清單</p></div>
   </div>
+  <div id="leaderboard"></div>
   <div id="progress"></div>
   <div id="result"></div>
 </section>
@@ -251,6 +265,7 @@ footer .flinks{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margi
   <div id="batchProgress" class="muted"></div><div id="batchResult"></div></div>
 </section>
 <section id="tab-snapshots" hidden><div class="card"><h2>快照紀錄</h2><p class="muted" id="snapNote">快照存在你自己的瀏覽器（localStorage）。驗證你的 Roblox 帳號後會自動同步到雲端，換裝置也看得到。</p><p class="syncstatus" data-sync-status></p><div id="snapList"></div></div>
+<div class="card"><h2>估價趨勢圖</h2><p class="muted">依你的快照紀錄繪製同一帳號的價格變化。至少儲存 2 次快照才會出現曲線。</p><div class="controls"><select id="trendUser" aria-label="選擇帳號"></select></div><div class="trendwrap"><canvas class="trend" id="trendCanvas" width="960" height="440"></canvas></div><div id="trendNote" class="small muted"></div></div>
 <div class="card"><h2>我的搜尋紀錄</h2><p class="muted" id="historyNote">驗證你的 Roblox 帳號後，你估價過的帳號會記錄在這裡。</p><div id="historyList"></div></div></section>
 <section id="tab-params" hidden><div class="card"><h2>估價參數</h2><p class="muted">調整後重新估價即可套用。參數存在瀏覽器，驗證帳號後同步到雲端。</p><p class="syncstatus" data-sync-status></p><div id="paramForm"></div>
 <div class="controls"><button class="btn" id="paramSave">儲存參數</button><button class="btn ghost" id="paramReset">恢復預設</button></div>
@@ -259,6 +274,22 @@ footer .flinks{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margi
 <p>角色禮包看市場價：Headless Horseman 25,000 R$、Korblox Deathspeaker 8,500 R$（第三方帳號市場價，2026-12-13 查證）×0.85；其餘官方禮包無市場價，以原價 ×0.3 推估並標示。</p>
 <p>Game Pass：官方價 ×0.3 推估；Blox Fruits 依第三方交易價值保值係數（Fruit Notifier ×1.5、Dark Blade／2x 系列 ×1.4），其餘無第三方資料者標示推估。</p>
 </div></details></div></section>
+
+<section id="tab-tools" hidden>
+<div class="toolgrid">
+<div class="card"><h2>交易安全檢查</h2><p class="muted">輸入賣家 username，檢測公開資料中的風險訊號。查不到的訊號會明示，不編造。</p>
+<div class="controls"><input type="text" id="safetyInput" placeholder="賣家 Roblox username"><button class="btn" id="safetyGo">開始檢查</button></div>
+<div id="safetyResult"></div></div>
+<div class="card"><h2>價格變動提醒</h2><p class="muted">追蹤帳號後，回訪本站會在這裡顯示與上次估價的漲跌（站內提醒，無推播）。驗證帳號後追蹤清單同步到雲端。</p>
+<div class="controls"><input type="text" id="watchInput" placeholder="要追蹤的 username"><button class="btn" id="watchAdd">加入追蹤</button><button class="btn ghost" id="watchRefresh">重新估價比對</button></div>
+<div id="watchList"></div></div>
+</div>
+<div class="card"><h2>遊戲內資產估價器</h2><p class="muted">勾選持有的 Blox Fruits 永久果實、MM2 刀具／槍、Adopt Me 寵物，依第三方市場價加總，可一鍵加進目前估價的補填。價格為第三方刊登價查證（2026-12-14），非成交價。</p>
+<div class="tabs" id="assetTabs"><button data-game="blox-fruits" class="on">Blox Fruits 果實</button><button data-game="mm2">MM2 刀具</button><button data-game="adopt-me">Adopt Me 寵物</button></div>
+<div id="assetGrid"><p class="muted">載入價格資料中…</p></div>
+<div class="controls"><b id="assetTotal">已選 0 件，合計 NT$0</b><button class="btn" id="assetApply">加進目前估價補填</button><button class="btn ghost" id="assetClear">清除勾選</button></div>
+<p class="small muted" id="assetNote"></p></div>
+</section>
 <footer><div class="flinks"><button class="linkbtn" id="changelogBtn" type="button"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 8v4l2.5 1.7"/><path d="M3.5 12a8.5 8.5 0 1 1 2.5 6"/><path d="M3.5 12H7M3.5 12 5 8.8"/></svg>更新紀錄</button><a class="linkbtn" id="discordBtn" href="#" rel="noopener"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.2.4a18 18 0 0 1 4.6 2.3 15.6 15.6 0 0 0-13.6 0A18 18 0 0 1 10.8 3.4L10.6 3a19.8 19.8 0 0 0-4.9 1.5A20.4 20.4 0 0 0 .2 18.1a19.9 19.9 0 0 0 6 3l.5-.7a12.9 12.9 0 0 1-2-1l.5-.4a14.2 14.2 0 0 0 12.2 0l.5.4a12.9 12.9 0 0 1-2 1l.5.7a19.9 19.9 0 0 0 6-3 20.4 20.4 0 0 0-2.1-13.7ZM8 15.3c-1.2 0-2.1-1-2.1-2.3S6.8 10.7 8 10.7s2.2 1 2.1 2.3c0 1.3-.9 2.3-2.1 2.3Zm8 0c-1.2 0-2.1-1-2.1-2.3s.9-2.3 2.1-2.3 2.2 1 2.1 2.3c0 1.3-.9 2.3-2.1 2.3Z"/></svg><span id="discordLabel">Discord 伺服器</span></a></div>估價僅供參考，實際成交價依市場與買賣雙方而定。本站與 Roblox Corporation 無關聯，Roblox 為其商標。資料來源：Roblox 官方公開 API、Rolimons（第三方）。
 <br>隱私說明：本站會記錄搜尋的 username、估價結果、時間、訪客國家與裝置類型，用於統計與改善服務；IP 位址只存雜湊值，不存完整位址，也不收集密碼。帳號驗證採用 outfit 名稱驗證碼：本站只取得你的 Roblox user id、username 與頭像，不需要密碼。
 <details style="text-align:left;max-width:720px;margin:12px auto 0"><summary>隱私與紀錄說明</summary><div class="small">
