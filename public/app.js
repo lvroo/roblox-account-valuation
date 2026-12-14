@@ -15,6 +15,8 @@ const DISCORD_INVITE_URL='https://discord.gg/6nHcaTSxsa';
 
 // 更新紀錄：新版本往陣列最前面加一筆即可（version / date / tag 可選 / items 條列）。
 const CHANGELOG=[
+ {version:'v2.3',date:'2026-12-14',tag:'教學修正',items:['公開道具欄教學依最新版 App 實機介面修正：手機版改為左上角三條線選單 → Settings → Privacy & content restrictions → Trading & inventory → Inventory visibility 選 Everyone','可見範圍選項名稱修正為實際五個選項：Everyone／Friends, followers & people I follow／Friends & people I follow／Friends／No one，必須選 Everyone','結果頁未公開警告文字同步修正']},
+ {version:'v2.2',date:'2026-12-14',tag:'教學更新',items:['公開道具欄教學更新：Privacy & content restrictions 全名、家長管理帳號完整路徑（手機版入口與選項名稱已於 v2.3 依實機介面修正）']},
  {version:'v2.1',date:'2026-12-14',tag:'禮品卡飾品補齊',items:['修正 Lost Diver\'s Helm 等禮品卡飾品漏抓：官方占位價 1 R$ 以前被誤判一般官方飾品，現以已知品名名錄（265 件，含 2025/2026 禮品卡全年清單）＋占位價辨識正確判定，絕不用官方價','禮品卡／toy code／活動限定第三方價格大量補齊：資料庫由 32 件增至 122 件（Adurite／Eldorado／G2G／PlayerAuctions／GGWTB／eBay／Eneba／RBXInvest，2026-12-14 刊登價，多來源取中位共識）','已轉 Classic Limited 的 24 件禮品卡飾品加入 RBXInvest 轉售掛單備援價（即時仍優先 Rolimons／RBXInvest）','查無第三方單品價的禮品卡飾品（如 Lost Diver\'s Helm）誠實標示已查來源並保守推估，不編價格；免費 promo code 品不計價','單一賣家異常灌水刊登（Deadly Dark Dominus 等）不收錄計價']},
  {version:'v2.0',date:'2026-12-14',tag:'五大交易平台',items:['新增 Eldorado.gg、PlayerAuctions、G2G、U7BUY、ZeusX 五大第三方交易平台價格查證（2026-12-14，刊登價），與原有來源取多來源中位數共識','Game Pass 價格加入五站實價校準：Dark Blade、2x Money、Fruit Notifier、RIVALS Energy／Heavy Duty 等以 Eldorado／G2G／PlayerAuctions 刊登中位數修正','toy code／禮品卡飾品新增 Eldorado／G2G／PlayerAuctions 查證品項','帳齡價值加入 G2G／Eldorado／ZeusX 老帳號刊登樣本交叉驗證','明細逐件標價格來源站名與查核日期；刊登價不等於成交價，異常灌水與盜號低價刊登已用中位數過濾']},
  {version:'v1.9',date:'2026-12-14',tag:'第三方市場價',items:['飾品大量查第三方市場價：Rolimons v3 即時（2,432 件）＋RBXInvest 即時單品查（最低轉售掛單）＋Adurite／GGWTB／eBay toy code 資料庫，有第三方價就用第三方價計入並標來源','Game Pass 大量查第三方價格：Blox Fruits 六件多來源（RB Blox／Stashly／PetMart／Itemku）中位數，其餘通行證依第三方代送行情共識（US$7.5/1,000 R$）推估並標示，帳號轉售實現率計入','明細逐件標價格來源與查核日期，檢測清單顯示第三方覆蓋率','掛單價與成交價差異註明；查不到第三方價誠實標推估，不編數字']},
@@ -567,7 +569,7 @@ function renderResult(){
     <h3>敏感度</h3><p class="small">匯率 ±20% 時合理價約 ${nt(v.marketNT*0.8)} – ${nt(v.marketNT*1.2)}（補填金額不隨匯率變動部分已包含，僅供參考）。</p></div></div>`,
   };
   const invBlocked=data.collectibles?.blocked||prof.canViewInventory===false||(data.inventory?.categories||[]).some(c=>c.status==='blocked');
-  const invBanner=invBlocked?`<div class="invbanner"><b>⚠ 這個帳號的道具欄未公開，估價會被低估！</b><br>收藏品、飾品、角色禮包與 Game Pass 查不到，所以下面的價格不是完整價格。請先照教學把 Inventory visibility 改成 <b>Everyone（所有人）</b>，等約 1 分鐘後重新估價。<br><a href="#inventoryGuide">看公開道具欄教學（電腦版／手機版）</a></div>`:'';
+  const invBanner=invBlocked?`<div class="invbanner"><b>⚠ 這個帳號的道具欄未公開，估價會被低估！</b><br>收藏品、飾品、角色禮包與 Game Pass 查不到，所以下面的價格不是完整價格。請先照教學把 Inventory visibility（道具欄可見範圍）改成 <b>Everyone（所有人）</b>（選 Friends 等其他選項不夠，必須 Everyone），等約 1 分鐘後重新估價。<br><a href="#inventoryGuide">看公開道具欄教學（電腦版／手機版）</a></div>`:'';
   const tabNames=Object.keys(sections);
   $('#result').innerHTML=invBanner+`<div class="card fade">
     <div class="summaryHead">${prof.avatarFull||prof.headshot?`<img class="avatar" src="${esc(prof.avatarFull||prof.headshot)}" alt="">`:''}
