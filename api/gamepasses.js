@@ -20,8 +20,8 @@ async function listPasses(game) {
     let passes = [], token = '';
     for (let page = 0; page < 5; page++) {
       const r = await jfetch(`https://apis.roblox.com/game-passes/v1/universes/${game.universeId}/game-passes?passView=Full&pageSize=100${token ? '&pageToken=' + encodeURIComponent(token) : ''}`);
-      if (!r.ok) break;
-      passes.push(...(r.body.gamePasses || []));
+      if (!r.ok || !Array.isArray(r.body?.gamePasses)) break;
+      passes.push(...r.body.gamePasses);
       token = r.body.nextPageToken; if (!token) break;
     }
     return passes.map(p => ({ id: p.id, name: p.displayName || p.name, price: p.price ?? null, isForSale: !!p.isForSale, iconAssetId: p.displayIconImageAssetId || null }));
@@ -30,15 +30,18 @@ async function listPasses(game) {
 async function discoverOwned(userId) {
   const out = []; let start = null, blocked = false, error = null;
   for (let page = 0; page < 25; page++) {
-    const url = `https://apis.roblox.com/game-passes/v1/users/${userId}/game-passes?count=100${start ? '&exclusiveStartId=' + start : ''}`;
+    const url = `https://apis.roblox.com/game-passes/v1/users/${userId}/game-passes?count=100${start ? '&exclusiveStartId=' + encodeURIComponent(start) : ''}`;
     const r = await jfetch(url);
     if (r.status === 403) { blocked = true; break; }
-    if (!r.ok) { error = 'HTTP ' + r.status; break; }
-    const gps = r.body?.gamePasses || [];
+    if (!r.ok || !Array.isArray(r.body?.gamePasses)) { error = '暫時查不到 Game Pass，請稍後再試。'; break; }
+    const gps = r.body.gamePasses;
     if (!gps.length) break;
     out.push(...gps);
-    start = gps[gps.length - 1].gamePassId;
+    const nextStart = gps[gps.length - 1].gamePassId;
     if (gps.length < 100) break;
+    if (nextStart == null || nextStart === start) { error = 'Game Pass 資料不完整，估價可能偏低。'; break; }
+    start = nextStart;
+    if (page === 24) error = 'Game Pass 數量很多，已先估算前段，結果可能偏低。';
   }
   return { passes: out, blocked, error };
 }
@@ -50,19 +53,18 @@ async function assetThumbsParallel(ids) {
   const groups = [];
   for (let i = 0; i < uniq.length; i += 250) groups.push(uniq.slice(i, i + 250));
   const maps = await pool(groups, 4, g => assetThumbs(g));
-  const failed = maps.find(m => m && m.__error);
-  if (failed) throw new Error(failed.__error);
-  return Object.assign({}, ...maps);
+  return Object.assign({}, ...maps.filter(m => m && !m.__error)); // 縮圖失敗降級無圖
 }
 export default async function handler(req, res) {
+  if (req.method !== 'GET') return send(res, 405, { error: 'method not allowed' });
   if (rateLimited(req)) return send(res, 429, { error: '查詢太頻繁' });
-  const userId = Number(req.query.userId);
+  const userId = Number(req.query?.userId);
   if (!Number.isSafeInteger(userId) || userId <= 0) return send(res, 400, { error: '缺少 userId' });
   try {
     const fetchedAt = new Date().toISOString();
     const [discovered, perGameLists] = await Promise.all([
       discoverOwned(userId),
-      pool(GAMES, 5, async game => ({ game: game.name, universeId: game.universeId, passes: await listPasses(game) })),
+      pool(GAMES, 5, async game => ({ game: game.name, universeId: game.universeId, passes: await listPasses(game).catch(() => []) })),
     ]);
     const known = new Map();
     for (const g of perGameLists) for (const p of g.passes || []) known.set(p.id, { game: g.game, ...p });
@@ -117,5 +119,5 @@ export default async function handler(req, res) {
       thirdPartyCheckedAt: THIRDPARTY_CHECKED_AT,
       priceCap: GP_PRICE_CAP, fetchedAt,
     });
-  } catch (e) { send(res, 502, { error: e.message }); }
+  } catch (e) { console.error('[gamepasses.js]', String(e?.message || e).slice(0, 200)); send(res, 502, { error: '暫時查不到資料，請稍後再試一次。', retryable: true }); }
 }

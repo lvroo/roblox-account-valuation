@@ -28,8 +28,9 @@ async function assetThumbsParallel(ids) {
   return Object.assign({}, ...maps.filter(m => m && !m.__error)); // 縮圖失敗降級為無圖，不拖垮估價
 }
 export default async function handler(req, res) {
+  if (req.method !== 'GET') return send(res, 405, { error: 'method not allowed' });
   if (rateLimited(req)) return send(res, 429, { error: '查詢太頻繁' });
-  const userId = Number(req.query.userId);
+  const userId = Number(req.query?.userId);
   if (!Number.isSafeInteger(userId) || userId <= 0) return send(res, 400, { error: '缺少 userId' });
   try {
     const fetchedAt = new Date().toISOString();
@@ -38,12 +39,17 @@ export default async function handler(req, res) {
     const typeIds = Object.keys(TYPES).map(Number);
     const categories = await pool(typeIds, 10, async (typeId) => {
       let items = [], cursor = '', pages = 0, status = 'ok';
+      const seenCursors = new Set();
       while (pages < 20) {
         const r = await jfetch(`https://inventory.roblox.com/v2/users/${userId}/inventory/${typeId}?limit=100&sortOrder=Asc${cursor ? '&cursor=' + encodeURIComponent(cursor) : ''}`);
         if (r.status === 403) { status = 'blocked'; break; }
-        if (!r.ok) { status = 'error'; break; }
-        items.push(...(r.body.data || [])); pages++;
-        cursor = r.body.nextPageCursor; if (!cursor) break;
+        if (!r.ok || !Array.isArray(r.body?.data)) { status = 'error'; break; }
+        items.push(...r.body.data); pages++;
+        cursor = r.body.nextPageCursor;
+        if (!cursor) break;
+        if (seenCursors.has(cursor)) { status = 'error'; break; }
+        seenCursors.add(cursor);
+        if (pages >= 20) status = 'error';
       }
       return { typeId, label: TYPES[typeId], status, count: items.length, assetIds: items.map(x => x.assetId), names: Object.fromEntries(items.map(x => [x.assetId, x.assetName])) };
     });
@@ -132,5 +138,5 @@ export default async function handler(req, res) {
       thumbCovered: items.filter(x => x.thumb).length,
       fetchedAt,
     });
-  } catch (e) { send(res, 502, { error: e.message }); }
+  } catch (e) { console.error('[inventory.js]', String(e?.message || e).slice(0, 200)); send(res, 502, { error: '暫時查不到資料，請稍後再試一次。', retryable: true }); }
 }

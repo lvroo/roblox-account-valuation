@@ -7,24 +7,29 @@ async function assetThumbsParallel(ids) {
   const groups = [];
   for (let i = 0; i < uniq.length; i += 250) groups.push(uniq.slice(i, i + 250));
   const maps = await pool(groups, 4, g => assetThumbs(g));
-  const failed = maps.find(m => m && m.__error);
-  if (failed) throw new Error(failed.__error);
-  return Object.assign({}, ...maps);
+  // 縮圖只是輔助顯示，失敗降級為無圖，不拖垮整筆收藏品估價
+  return Object.assign({}, ...maps.filter(m => m && !m.__error));
 }
 export default async function handler(req, res) {
+  if (req.method !== 'GET') return send(res, 405, { error: 'method not allowed' });
   if (rateLimited(req)) return send(res, 429, { error: '查詢太頻繁' });
-  const userId = Number(req.query.userId);
+  const userId = Number(req.query?.userId);
   if (!Number.isSafeInteger(userId) || userId <= 0) return send(res, 400, { error: '缺少 userId' });
   try {
     // Rolimons（快取 1 小時）提前與收藏品翻頁平行，不等翻完才開始
-    const roliP = rolimons().then(r => ({ roli: r }), e => ({ roliError: e.message }));
-    let items = [], cursor = '', pages = 0, blocked = false;
+    const roliP = rolimons().then(r => ({ roli: r }), () => ({ roliError: '第三方市場價暫時查不到，已先用官方 RAP 估算。' }));
+    let items = [], cursor = '', pages = 0, blocked = false, incomplete = false;
+    const seenCursors = new Set();
     while (pages < 30) {
       const r = await jfetch(`https://inventory.roblox.com/v1/users/${userId}/assets/collectibles?limit=100&sortOrder=Asc${cursor ? '&cursor=' + encodeURIComponent(cursor) : ''}`);
       if (r.status === 403) { blocked = true; break; }
-      if (!r.ok) break;
-      items.push(...(r.body.data || [])); pages++;
-      cursor = r.body.nextPageCursor; if (!cursor) break;
+      if (!r.ok || !Array.isArray(r.body?.data)) { incomplete = true; break; }
+      items.push(...r.body.data); pages++;
+      cursor = r.body.nextPageCursor;
+      if (!cursor) break;
+      if (seenCursors.has(cursor)) { incomplete = true; break; }
+      seenCursors.add(cursor);
+      if (pages >= 30) incomplete = true;
     }
     // aggregate by assetId
     const byAsset = new Map();
@@ -51,6 +56,6 @@ export default async function handler(req, res) {
       if (info?.value) roliValueAssigned++;
       if (!x.thumb && info) { x.thumb = `https://www.rolimons.com/images/${x.assetId}.png`; x.thumbSource = 'Rolimons（第三方）'; }
     }
-    send(res, 200, { blocked, totalInstances: items.length, unique: list.length, items: list, rolimons: roli ? { fetchedAt: roli.fetchedAt, count: roli.count, covered: roliCovered, valueAssigned: roliValueAssigned } : null, roliError });
-  } catch (e) { send(res, 502, { error: e.message }); }
+    send(res, 200, { blocked, incomplete, totalInstances: items.length, unique: list.length, items: list, rolimons: roli ? { fetchedAt: roli.fetchedAt, count: roli.count, covered: roliCovered, valueAssigned: roliValueAssigned } : null, roliError });
+  } catch (e) { console.error('[collectibles.js]', String(e?.message || e).slice(0, 200)); send(res, 502, { error: '暫時查不到資料，請稍後再試一次。', retryable: true }); }
 }

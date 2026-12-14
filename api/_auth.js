@@ -69,7 +69,9 @@ function verifyRaw(token) {
   try {
     const obj = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
     if (!obj || typeof obj !== 'object') return { obj: null, expired: false };
-    if (obj.exp && Date.now() > obj.exp) return { obj: null, expired: true };
+    // 所有自家簽發的 token 都帶 exp；缺 exp 或非數字視為無效（不過期 token 不放行）
+    if (!Number.isFinite(Number(obj.exp))) return { obj: null, expired: false };
+    if (Date.now() > Number(obj.exp)) return { obj: null, expired: true };
     return { obj, expired: false };
   } catch { return { obj: null, expired: false }; }
 }
@@ -158,7 +160,8 @@ export function clearSessionCookie() {
 // Returns { id, username, displayName, avatar } or null.
 export function sessionUser(req) {
   const s = verify(parseCookies(req)[SESSION_COOKIE]);
-  if (!s || !Number.isFinite(Number(s.uid)) || !s.username) return null;
+  if (!s || !Number.isSafeInteger(Number(s.uid)) || Number(s.uid) <= 0 ||
+      typeof s.username !== 'string' || !/^[A-Za-z0-9_]{3,20}$/.test(s.username)) return null;
   return {
     id: Number(s.uid),
     username: String(s.username),
@@ -195,7 +198,9 @@ export function readVerifyPending(req) {
   const raw = parseCookies(req)[VERIFY_COOKIE];
   if (!raw) return { pending: null, expired: false, present: false };
   const { obj, expired } = verifyRaw(raw);
-  if (!obj || !Number.isFinite(Number(obj.uid)) || !obj.username || !obj.code) {
+  if (!obj || !Number.isSafeInteger(Number(obj.uid)) || Number(obj.uid) <= 0 ||
+      typeof obj.username !== 'string' || !/^[A-Za-z0-9_]{3,20}$/.test(obj.username) ||
+      typeof obj.code !== 'string' || !obj.code) {
     return { pending: null, expired, present: true };
   }
   return { pending: obj, expired: false, present: true };
@@ -230,8 +235,11 @@ export async function lookupRobloxUser(username) {
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ usernames: [username], excludeBannedUsers: false }),
   });
-  const hit = r.body?.data?.[0];
-  if (!hit) return null;
+  // 上游失敗（429/5xx/非 JSON）拋錯，讓呼叫端回「稍後再試」，
+  // 不能誤報成「查無此帳號」；只有成功回應且無資料才是真的不存在。
+  if (!r.ok || !Array.isArray(r.body?.data)) throw new Error('roblox lookup failed: HTTP ' + r.status);
+  const hit = r.body.data[0];
+  if (!hit || !Number.isSafeInteger(Number(hit.id)) || Number(hit.id) <= 0 || !hit.name) return null;
   let displayName = hit.displayName || hit.name;
   let isBanned = false;
   const detail = await fetchJson(`${usersBase()}/v1/users/${hit.id}`).catch(() => null);
@@ -258,6 +266,8 @@ const cloudBase = () =>
 // Open Cloud GetUser is tried first; otherwise this usually returns null
 // and verification relies on the outfit-name surface below.
 export async function fetchRobloxDescription(userId) {
+  if (!Number.isSafeInteger(Number(userId)) || Number(userId) <= 0) return null;
+  userId = Number(userId);
   const key = process.env.ROBLOX_OPEN_CLOUD_API_KEY || '';
   if (key) {
     const c = await fetchJson(`${cloudBase()}/cloud/v2/users/${userId}`, {
@@ -276,6 +286,8 @@ export async function fetchRobloxDescription(userId) {
 // Fallback verification surface: the user saves their current avatar as an
 // outfit named with the code; outfit names stay publicly readable.
 export async function fetchRobloxOutfitNames(userId) {
+  if (!Number.isSafeInteger(Number(userId)) || Number(userId) <= 0) return null;
+  userId = Number(userId);
   const names = [];
   for (let page = 1; page <= 2; page++) {
     const r = await fetchJson(

@@ -15,26 +15,43 @@
 // cookie; a client can never read or write another user's rows.
 import crypto from 'node:crypto';
 import { sessionUser, lookupRobloxUser } from './_auth.js';
-import { sendJson, rateHit, supabase, supabaseConfigured } from './_records.js';
+import { sendJson, rateHit, ratePeek, supabase, supabaseConfigured } from './_records.js';
 import { estimateAccount } from '../lib/valuation.mjs';
 
 const KINDS = new Set(['snapshots', 'params', 'supplement', 'watchlist',
   'namewatch', 'pricealerts', 'ledger', 'accounts', 'settings']);
 const MAX_PAYLOAD_BYTES = 200 * 1024;
-const DISCORD_WEBHOOK_PREFIX = 'https://discord.com/api/webhooks/';
+const DISCORD_WEBHOOK_RE = /^https:\/\/(?:discord\.com|discordapp\.com)\/api\/webhooks\/\d+\/[A-Za-z0-9_-]+$/;
+// 前端實際儲存欄位是 values.discord_webhook（另相容 webhookUrl / discordWebhook）
+function settingsWebhookUrl(payload) {
+  const v = payload?.values && typeof payload.values === 'object' ? payload.values : {};
+  return payload?.webhookUrl ?? payload?.discord_webhook ?? payload?.discordWebhook ??
+    v.webhookUrl ?? v.discord_webhook ?? v.discordWebhook ?? null;
+}
+function allSettingsWebhookUrls(payload) {
+  const v = payload?.values && typeof payload.values === 'object' ? payload.values : {};
+  return [payload?.webhookUrl, payload?.discord_webhook, payload?.discordWebhook,
+    v.webhookUrl, v.discord_webhook, v.discordWebhook].filter(x => x != null && x !== '');
+}
 
+const plainObject = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
 async function readJsonLarge(req) {
-  if (req.body && typeof req.body === 'object') return req.body;
-  if (typeof req.body === 'string') { try { return JSON.parse(req.body); } catch { return {}; } }
+  // Vercel 已解析 JSON 時 req.body 可能為 null（body 是 "null"），
+  // 此時 stream 已被讀完，不能再迭代 req，視為空物件交參數驗證處理。
+  if ('body' in req && req.body === null) return {};
+  if (req.body && typeof req.body === 'object') return plainObject(req.body);
+  if (typeof req.body === 'string') {
+    try { return plainObject(JSON.parse(req.body)); } catch { return {}; }
+  }
   const chunks = [];
   let size = 0;
   for await (const c of req) {
     size += c.length;
-    if (size > MAX_PAYLOAD_BYTES + 16384) throw new Error('payload too large');
+    if (size > MAX_PAYLOAD_BYTES + 16384) { const e = new Error('payload too large'); e.code = 'PAYLOAD_TOO_LARGE'; throw e; }
     chunks.push(c);
   }
   if (!chunks.length) return {};
-  try { return JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { return {}; }
+  try { return plainObject(JSON.parse(Buffer.concat(chunks).toString('utf8'))); } catch { return {}; }
 }
 
 function validPayload(kind, payload) {
@@ -77,9 +94,9 @@ function validPayload(kind, payload) {
       }
     }
     if (kind === 'settings') {
-      const url = payload.webhookUrl ?? payload.values?.webhookUrl;
-      if (url != null && url !== '') {
-        if (typeof url !== 'string' || url.length > 300 || !url.startsWith(DISCORD_WEBHOOK_PREFIX)) return false;
+      // 所有別名字段都驗證，避免用前端欄位繞過檢查存入任意 URL（SSRF）
+      for (const url of allSettingsWebhookUrls(payload)) {
+        if (typeof url !== 'string' || url.length > 300 || !DISCORD_WEBHOOK_RE.test(url.trim())) return false;
       }
     }
     return true;
@@ -124,8 +141,9 @@ function textField(v, max, required) {
 }
 function priceField(v, required) {
   if (v == null || v === '') return required ? { error: '缺少價格' } : { value: null };
+  if (typeof v !== 'number' && typeof v !== 'string') return { error: '價格格式不正確，請輸入數字金額。' };
   const n = Number(v);
-  if (!Number.isFinite(n) || n <= 0 || n > MAX_PRICE_TWD) return { error: '價格超出範圍' };
+  if (!Number.isFinite(n) || n <= 0 || n > MAX_PRICE_TWD) return { error: '價格超出範圍，請確認金額是否正確。' };
   return { value: Math.round(n) };
 }
 const sbGet = path => supabase(path);
@@ -202,13 +220,23 @@ async function pinRow(userId) {
 }
 // 有設定 PIN 時驗證；表未建視為未設定（不擋既有功能）。回 true 表示放行。
 async function pinOk(res, user, provided) {
-  const { row } = await pinRow(user.id);
+  const pinState = await pinRow(user.id);
+  if (pinState.error) { dbFail(res, pinState.db, 'pin'); return false; }
+  const { row } = pinState;
   if (!row) return true;
-  const given = String(provided ?? '');
+  const given = typeof provided === 'string' || typeof provided === 'number' ? String(provided) : '';
+  if (given && ratePeek('pin-fail:' + user.id, 10, 10 * 60000)) {
+    sendJson(res, 429, { error: 'PIN 錯誤次數太多，請 10 分鐘後再試。', needPin: true });
+    return false;
+  }
   const a = Buffer.from(pinHash(row.pin_salt, given));
-  const b = Buffer.from(row.pin_hash);
+  const b = Buffer.from(String(row.pin_hash || ''));
   if (given && a.length === b.length && crypto.timingSafeEqual(a, b)) return true;
-  sendJson(res, 403, { error: '需要交易 PIN', needPin: true });
+  if (given) {
+    // PIN 只有 4–8 位數字，錯誤嘗試限流防暴力猜測（10 分鐘 10 次）
+    rateHit('pin-fail:' + user.id, 10, 10 * 60000);
+  }
+  sendJson(res, 403, { error: '需要交易 PIN，請輸入你設定的交易 PIN。', needPin: true });
   return false;
 }
 
@@ -260,10 +288,25 @@ async function awardPoints(user, kind, pts, dedupeKey) {
     }
     return classify(ev);
   }
-  const next = Math.max(0, Number(ensured.row.points || 0) + pts);
-  const upd = await sbPatch(`/rest/v1/user_points?roblox_user_id=eq.${user.id}`,
-    { points: next, username: user.username, updated_at: nowIso() });
-  if (!upd.ok) {
+  // 餘額以 CAS 更新（points=eq.舊值）：併發簽到/任務/推廣不會互相覆蓋，
+  // 推廣也不會兩筆同時通過餘額檢查只扣一次。衝突時重讀再試。
+  let current = Number(ensured.row.points || 0);
+  let next = null;
+  let upd = null;
+  for (let attempt = 0; attempt < 5; attempt++) {
+    if (!Number.isFinite(current) || current + pts < 0) { upd = { ok: false, insufficient: true }; break; }
+    next = current + pts;
+    upd = await sbPatch(
+      `/rest/v1/user_points?roblox_user_id=eq.${user.id}&points=eq.${current}`,
+      { points: next, username: user.username, updated_at: nowIso() });
+    if (!upd.ok) break;
+    if ((upd.body || []).length) break;
+    const cur = await sbGet(`/rest/v1/user_points?select=points&roblox_user_id=eq.${user.id}&limit=1`);
+    if (!cur.ok) { upd = cur; break; }
+    current = Number((cur.body || [])[0]?.points || 0);
+    upd = null;
+  }
+  if (!upd || !upd.ok || !(upd.body || []).length) {
     // 餘額更新失敗：撤銷剛寫入的事件，避免重試時被 dedupe 擋住永遠領不到
     const evId = (ev.body || [])[0]?.id;
     if (evId) {
@@ -271,7 +314,9 @@ async function awardPoints(user, kind, pts, dedupeKey) {
         method: 'DELETE', headers: { prefer: 'return=minimal' },
       }).catch(() => {});
     }
-    return classify(upd);
+    if (upd?.insufficient) return { awarded: false, insufficient: true, points: current };
+    if (upd && !upd.ok) return classify(upd);
+    return { error: true, db: { status: 409, body: { code: 'points_conflict', message: 'points CAS 重試耗盡' } } };
   }
   return { awarded: true, points: next };
 }
@@ -316,7 +361,10 @@ function validVideoUrl(v) {
 }
 
 async function handleListingCreate(res, user, b) {
-  const account = String(b.account_username || '').trim();
+  if (rateHit('listing-create:' + user.id, 10, 3600000)) {
+    return sendJson(res, 429, { error: '刊登太頻繁了，請稍後再試。' });
+  }
+  const account = typeof b.account_username === 'string' ? b.account_username.trim() : '';
   if (!USERNAME_RE.test(account)) return sendJson(res, 400, { error: 'account_username 格式不正確' });
   // 防冒名：只能刊登自己已驗證的帳號
   if (lower(account) !== lower(user.username)) {
@@ -330,7 +378,7 @@ async function handleListingCreate(res, user, b) {
   }
   let auctionEndsAt = null;
   if (listingType === 'auction') {
-    const t = Date.parse(b.auction_ends_at || '');
+    const t = typeof b.auction_ends_at === 'string' ? Date.parse(b.auction_ends_at) : NaN;
     if (!Number.isFinite(t) || t <= Date.now() || t > Date.now() + 90 * 86400e3) {
       return sendJson(res, 400, { error: 'auction_ends_at 須為未來 90 天內的時間' });
     }
@@ -348,15 +396,18 @@ async function handleListingCreate(res, user, b) {
   // 黑名單（賣家/帳號命中拒絕；表未建不擋）
   const bl = await sbGet('/rest/v1/blacklist?select=username_lower&username_lower=in.(' +
     `${encodeURIComponent(lower(user.username))},${encodeURIComponent(lower(account))})`);
+  if (!bl.ok && !isMissingTable(bl)) return dbFail(res, bl, 'listing-blacklist');
   if (bl.ok && (bl.body || []).length) {
-    return sendJson(res, 403, { error: '此帳號已被站方列入黑名單，無法刊登' });
+    return sendJson(res, 403, { error: '此帳號已被站方列入黑名單，無法刊登。如有疑問請聯絡站長。' });
   }
-  // 同帳號已有 active 未到期刊登 → 409
+  // 同帳號已有 active 未到期刊登 → 409。只能刊登自己帳號，直接查自己的
+  // 刊登最精確（舊版 ilike 模糊查 limit 20，相似名稱多時會漏檢重複）。
   const dup = await sbGet('/rest/v1/listings?select=id,account_username,expires_at,status' +
-    `&status=eq.active&account_username=ilike.*${encodeURIComponent(account)}*&limit=20`);
-  if (dup.ok && (dup.body || []).some(l => lower(l.account_username) === lower(account) &&
+    `&status=eq.active&seller_roblox_user_id=eq.${user.id}&limit=100`);
+  if (!dup.ok) return dbFail(res, dup, 'listing-dup');
+  if ((dup.body || []).some(l => lower(l.account_username) === lower(account) &&
       (!l.expires_at || Date.parse(l.expires_at) > Date.now()))) {
-    return sendJson(res, 409, { error: '此帳號已有進行中的刊登，請先下架或等到期' });
+    return sendJson(res, 409, { error: '此帳號已有進行中的刊登，請先下架舊刊登或等它到期。' });
   }
 
   // 本站估價伺服器實時計算（前端傳值忽略）；查無帳號拒絕
@@ -385,8 +436,11 @@ async function handleListingCreate(res, user, b) {
   };
   let ins = await sbInsert('listings', v4Row);
   let degraded = false;
-  if (!ins.ok) {
-    // v4 欄位未建（supabase-v4.sql 未跑）時退回 v3 欄位刊登，不讓市集壞掉
+  const missingColumn = !ins.ok && (ins.body?.code === 'PGRST204' || ins.body?.code === '42703' ||
+    /column .* does not exist|could not find the .* column/i.test(String(ins.body?.message || '')));
+  if (missingColumn && listingType === 'sale') {
+    // 只有 v4 欄位未建（supabase-v4.sql 未跑）才退回 v3 欄位刊登；
+    // 其他錯誤（約束/權限/暫時故障）不能降級重送，拍賣更不能悄悄變一般刊登。
     ins = await sbInsert('listings', baseRow);
     degraded = ins.ok;
   }
@@ -432,14 +486,17 @@ async function handleListingCreate(res, user, b) {
 }
 
 async function handleTradeCreate(res, user, b) {
-  const counterparty = String(b.counterparty_username || '').trim();
+  if (rateHit('trade-create:' + user.id, 20, 3600000)) {
+    return sendJson(res, 429, { error: '成交回報太頻繁了，請稍後再試。' });
+  }
+  const counterparty = typeof b.counterparty_username === 'string' ? b.counterparty_username.trim() : '';
   if (!USERNAME_RE.test(counterparty)) return sendJson(res, 400, { error: 'counterparty_username 格式不正確' });
   if (lower(counterparty) === lower(user.username)) {
     return sendJson(res, 400, { error: '不能給自己評分' });
   }
   const price = priceField(b.price_twd, false);
   const comment = textField(b.comment, 500, false);
-  const rating = Number(b.rating);
+  const rating = typeof b.rating === 'number' || typeof b.rating === 'string' ? Number(b.rating) : NaN;
   if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
     return sendJson(res, 400, { error: 'rating 須為 1–5 整數' });
   }
@@ -455,7 +512,15 @@ async function handleTradeCreate(res, user, b) {
     seller_username: counterparty, rater_roblox_user_id: user.id,
     rater_username: user.username, rating, comment: comment.value, status: 'active',
   }, 'return=minimal');
-  if (!ratingR.ok) return dbFail(res, ratingR, 'trade-rating');
+  if (!ratingR.ok) {
+    // 評價寫入失敗時撤銷成交紀錄，避免使用者重試造成重複成交/評價
+    const tradeId = (tradeR.body || [])[0]?.id;
+    if (tradeId) {
+      await supabase(`/rest/v1/trades?id=eq.${tradeId}&reporter_roblox_user_id=eq.${user.id}`,
+        { method: 'DELETE', headers: { prefer: 'return=minimal' } }).catch(() => {});
+    }
+    return dbFail(res, ratingR, 'trade-rating');
+  }
   const saved = (tradeR.body || [])[0] || null;
   // 通知對方收到評價（解析 userId，失敗不影響主流程）
   try {
@@ -615,6 +680,7 @@ async function handleV4(req, res, user, q) {
   if (action === 'listing') return handleListingCreate(res, user, b);
   if (action === 'trade') return handleTradeCreate(res, user, b);
   if (action === 'want') {
+    if (rateHit('want-create:' + user.id, 20, 3600000)) return sendJson(res, 429, { error: '發布求購太頻繁了，請稍後再試。' });
     const title = textField(b.title, 80, true);
     const budget = priceField(b.budget_twd, false);
     const description = textField(b.description, 1000, false);
@@ -631,6 +697,7 @@ async function handleV4(req, res, user, q) {
   }
 
   if (action === 'report') {
+    if (rateHit('report:' + user.id, 20, 3600000)) return sendJson(res, 429, { error: '檢舉太頻繁了，請稍後再試。' });
     const reason = String(b.reason || '');
     if (!['scam', 'impersonation', 'fake_price', 'abuse', 'other'].includes(reason)) {
       return sendJson(res, 400, { error: 'reason 不正確' });
@@ -685,6 +752,14 @@ async function handleV4(req, res, user, q) {
     const linkTab = textField(b.link_tab, 40, false);
     const bad = [type, title, body, dedupe, linkTab].find(x => x.error);
     if (bad) return sendJson(res, 400, { error: bad.error });
+    // 自我通知只允許前端提醒類型；dedupe 不可冒用伺服器格式（含冒號），
+    // 避免預先占用系統通知的 dedupe_key 讓真正的通知被吞掉。
+    if (type.value && !['info', 'watchlist', 'namewatch', 'pricealert', 'favorite_drop'].includes(type.value)) {
+      return sendJson(res, 400, { error: '通知類型不正確，請重新整理頁面後再試。' });
+    }
+    if (dedupe.value && dedupe.value.includes(':')) {
+      return sendJson(res, 400, { error: '通知識別碼格式不正確，請重新整理頁面後再試。' });
+    }
     const r = await insertNotification({
       recipient_roblox_user_id: user.id, recipient_username: user.username,
       type: type.value || 'info', title: title.value, body: body.value,
@@ -696,7 +771,9 @@ async function handleV4(req, res, user, q) {
 
   if (action === 'notifications-read') {
     let path = `/rest/v1/notifications?recipient_roblox_user_id=eq.${user.id}&is_read=eq.false`;
-    if (!b.all) {
+    // 前端鈴鐺「全部已讀」送 {}、個人頁送 {all:true}，兩者都代表全部已讀；
+    // 有帶 ids 才逐筆標記，ids 無效才回 400。
+    if (!b.all && b.ids != null) {
       const ids = (Array.isArray(b.ids) ? b.ids : []).filter(id => UUID_RE.test(String(id))).slice(0, 200);
       if (!ids.length) return sendJson(res, 400, { error: '缺少 ids，或帶 all:true' });
       path += `&id=in.(${ids.join(',')})`;
@@ -707,7 +784,8 @@ async function handleV4(req, res, user, q) {
   }
 
   if (action === 'message') {
-    const recipient = String(b.recipient_username || '').trim();
+    if (rateHit('message:' + user.id, 60, 60000)) return sendJson(res, 429, { error: '私訊太頻繁了，請稍等一下再傳。' });
+    const recipient = typeof b.recipient_username === 'string' ? b.recipient_username.trim() : '';
     if (!USERNAME_RE.test(recipient)) return sendJson(res, 400, { error: 'recipient_username 格式不正確' });
     if (lower(recipient) === lower(user.username)) return sendJson(res, 400, { error: '不能私訊自己' });
     const body = textField(b.body, 1000, true);
@@ -718,8 +796,11 @@ async function handleV4(req, res, user, q) {
       if (f.bad || !f.row) return sendJson(res, 400, { error: 'listing_id 不存在' });
       listingId = f.row.id;
     }
-    const other = await lookupRobloxUser(recipient).catch(() => null);
-    if (!other?.id) return sendJson(res, 400, { error: '查無此 Roblox 帳號' });
+    let other;
+    try { other = await lookupRobloxUser(recipient); } catch {
+      return sendJson(res, 502, { error: '暫時查不到這個帳號，請稍後再試一次。', retryable: true });
+    }
+    if (!other?.id) return sendJson(res, 404, { error: '找不到這個帳號，請確認名稱拼字是否正確。' });
     const r = await sbInsert('messages', {
       sender_roblox_user_id: user.id, sender_username: user.username,
       recipient_roblox_user_id: other.id, recipient_username: other.username,
@@ -763,6 +844,9 @@ async function handleV4(req, res, user, q) {
     if (row.expires_at && Date.parse(row.expires_at) <= Date.now()) {
       return sendJson(res, 400, { error: '刊登已到期' });
     }
+    if ((row.listing_type || 'sale') === 'auction' && kind !== 'bid') {
+      return sendJson(res, 400, { error: '這是拍賣刊登，請用競標出價。' });
+    }
     if (kind === 'bid') {
       if ((row.listing_type || 'sale') !== 'auction') {
         return sendJson(res, 400, { error: '此刊登不是拍賣，請用一般出價' });
@@ -784,6 +868,21 @@ async function handleV4(req, res, user, q) {
       amount: amount.value, kind, status: 'pending',
     });
     if (!r.ok) return dbFail(res, r, action);
+    if (kind === 'bid') {
+      // 併發競標複查：兩筆同時通過最高價檢查時，後寫入的同額/較低出價撤銷
+      const myId = (r.body || [])[0]?.id;
+      const topNow = await sbGet('/rest/v1/offers?select=id,amount,created_at&kind=eq.bid' +
+        `&listing_id=eq.${row.id}&order=amount.desc,created_at.asc&limit=1`);
+      const topRow = topNow.ok ? (topNow.body || [])[0] : null;
+      if (myId && topRow && topRow.id !== myId && Number(topRow.amount) >= amount.value) {
+        await supabase(`/rest/v1/offers?id=eq.${myId}&bidder_roblox_user_id=eq.${user.id}`,
+          { method: 'DELETE', headers: { prefer: 'return=minimal' } }).catch(() => {});
+        return sendJson(res, 409, {
+          error: `剛剛有人出更高價，請出高於 NT$ ${Number(topRow.amount).toLocaleString('zh-TW')} 的金額再試。`,
+          highest: Number(topRow.amount),
+        });
+      }
+    }
     await notify(row.seller_roblox_user_id, row.seller_username, {
       type: 'offer', title: kind === 'bid' ? '你的拍賣有新出價' : '你的刊登收到新出價',
       body: `${user.username} 出價 NT$ ${amount.value.toLocaleString('zh-TW')}（${row.title}）`,
@@ -838,8 +937,14 @@ async function handleV4(req, res, user, q) {
     if (Number(row.seller_roblox_user_id) !== user.id) {
       return sendJson(res, 403, { error: '只能管理自己的刊登' });
     }
+    if (row.status !== 'active') {
+      return sendJson(res, 409, { error: '這筆刊登目前不是上架狀態，無法續刊或推廣。' });
+    }
     if (action === 'listing-renew') {
-      const base = Math.max(Date.now(), Date.parse(row.expires_at || '') || 0);
+      // 續刊上限：到期日最多延到 60 天後，避免連按續刊無限延長
+      const base = Math.min(
+        Math.max(Date.now(), Date.parse(row.expires_at || '') || 0),
+        Date.now() + 30 * 86400e3);
       const expiresAt = new Date(base + 30 * 86400e3).toISOString();
       const r = await sbPatch(`/rest/v1/listings?id=eq.${id}&seller_roblox_user_id=eq.${user.id}`,
         { expires_at: expiresAt });
@@ -848,6 +953,9 @@ async function handleV4(req, res, user, q) {
       return sendJson(res, 200, { ok: true, expires_at: expiresAt });
     }
     // listing-promote：敏感操作 PIN + 扣 50 點，promoted_until +3 天
+    if (row.expires_at && Date.parse(row.expires_at) <= Date.now()) {
+      return sendJson(res, 409, { error: '這筆刊登已到期，請先續刊再推廣，避免白扣點數。' });
+    }
     if (!(await pinOk(res, user, b.pin))) return;
     const ensured = await ensurePoints(user);
     if (ensured.notReady) return notReady(res);
@@ -855,16 +963,19 @@ async function handleV4(req, res, user, q) {
     if (Number(ensured.row.points || 0) < 50) {
       return sendJson(res, 400, { error: '點數不足（推廣需 50 點）', points: ensured.row.points });
     }
-    const spent = await awardPoints(user, 'promote', -50, `promote:${id}:${Date.now()}`);
+    const spent = await awardPoints(user, 'promote', -50, `promote:${id}:${Date.now()}:${crypto.randomBytes(4).toString('hex')}`);
     if (spent.notReady) return notReady(res);
     if (spent.error) return dbFail(res, spent.db, action);
+    if (spent.insufficient || !spent.awarded) {
+      return sendJson(res, 400, { error: '點數不足（推廣需 50 點），簽到或完成任務可以賺點數。', points: spent.points });
+    }
     const base = Math.max(Date.now(), Date.parse(row.promoted_until || '') || 0);
     const promotedUntil = new Date(base + 3 * 86400e3).toISOString();
     const r = await sbPatch(`/rest/v1/listings?id=eq.${id}&seller_roblox_user_id=eq.${user.id}`,
       { promoted_until: promotedUntil });
     if (!r.ok || !(r.body || []).length) {
       // 推廣寫入失敗時退回點數（best effort）
-      await awardPoints(user, 'promote-refund', 50, `promote-refund:${id}:${Date.now()}`).catch(() => {});
+      await awardPoints(user, 'promote-refund', 50, `promote-refund:${id}:${Date.now()}:${crypto.randomBytes(4).toString('hex')}`).catch(() => {});
       return r.ok ? sendJson(res, 404, { error: '刊登不存在或不是你自己的刊登' }) : dbFail(res, r, action);
     }
     return sendJson(res, 200, { ok: true, promoted_until: promotedUntil, points: spent.points });
@@ -875,8 +986,8 @@ async function handleV4(req, res, user, q) {
     if (r.notReady) return notReady(res);
     if (r.error) return dbFail(res, r.db, action);
     return sendJson(res, 200, {
-      ok: true, awarded: r.awarded, points: r.points,
-      ...(r.awarded ? {} : { message: '今天已簽到過' }),
+      ok: true, awarded: r.awarded, points_awarded: r.awarded ? 10 : 0, points: r.points,
+      ...(r.awarded ? {} : { message: '今天已經簽到過了，明天再來領點數。' }),
     });
   }
   if (action === 'task') {
@@ -887,7 +998,7 @@ async function handleV4(req, res, user, q) {
     const r = await awardPoints(user, 'task:' + task, 5, `task:${task}:${taipeiDate()}`);
     if (r.notReady) return notReady(res);
     if (r.error) return dbFail(res, r.db, action);
-    return sendJson(res, 200, { ok: true, awarded: r.awarded, points: r.points });
+    return sendJson(res, 200, { ok: true, awarded: r.awarded, points_awarded: r.awarded ? 5 : 0, points: r.points });
   }
   if (action === 'invite-redeem') {
     const code = String(b.code || '').trim().toUpperCase();
@@ -910,7 +1021,7 @@ async function handleV4(req, res, user, q) {
     const theirs = await awardPoints(
       { id: Number(inviter.roblox_user_id), username: inviter.username },
       'invite-reward', 30, `invite-reward:${user.id}`);
-    await notify(inviter.roblox_user_id, inviter.username, {
+    if (theirs.awarded) await notify(inviter.roblox_user_id, inviter.username, {
       type: 'points', title: '邀請成功 +30 點',
       body: `${user.username} 使用了你的邀請碼`,
       dedupe_key: `invite-reward-notify:${user.id}`, link_tab: 'points',
@@ -922,7 +1033,13 @@ async function handleV4(req, res, user, q) {
     const seller = String(b.seller_username || '').trim();
     if (!USERNAME_RE.test(seller)) return sendJson(res, 400, { error: 'seller_username 格式不正確' });
     if (lower(seller) === lower(user.username)) return sendJson(res, 400, { error: '不能追蹤自己' });
-    const other = await lookupRobloxUser(seller).catch(() => null);
+    let other = null;
+    let lookupFailed = false;
+    try { other = await lookupRobloxUser(seller); } catch { lookupFailed = true; }
+    // 查無此人回 404；上游故障降級仍可追蹤名稱（之後刊登通知以名稱比對）
+    if (!other && !lookupFailed) {
+      return sendJson(res, 404, { error: '找不到這個賣家帳號，請確認名稱拼字是否正確。' });
+    }
     const r = await supabase('/rest/v1/follows?on_conflict=follower_roblox_user_id,seller_username_lower', {
       method: 'POST',
       headers: { prefer: 'resolution=ignore-duplicates,return=representation' },
@@ -937,11 +1054,15 @@ async function handleV4(req, res, user, q) {
   }
 
   if (action === 'discussion') {
+    if (rateHit('discussion:' + user.id, 20, 3600000)) return sendJson(res, 429, { error: '發文太頻繁了，請稍後再試。' });
     const title = textField(b.title, 120, true);
     const body = textField(b.body, 5000, false);
     const category = textField(b.category, 40, false);
     const bad = [title, body, category].find(x => x.error);
     if (bad) return sendJson(res, 400, { error: bad.error });
+    if (category.value && !['general', 'trade', 'help', 'showcase'].includes(category.value)) {
+      return sendJson(res, 400, { error: '討論分類不正確，請重新選擇分類。' });
+    }
     const r = await sbInsert('discussions', {
       author_roblox_user_id: user.id, author_username: user.username,
       title: title.value, body: body.value, category: category.value || 'general', status: 'active',
@@ -950,6 +1071,7 @@ async function handleV4(req, res, user, q) {
     return sendJson(res, 200, { ok: true, id: (r.body || [])[0]?.id ?? null });
   }
   if (action === 'discussion-reply') {
+    if (rateHit('discussion-reply:' + user.id, 60, 3600000)) return sendJson(res, 429, { error: '回覆太頻繁了，請稍後再試。' });
     const postId = String(b.post_id || '');
     if (!UUID_RE.test(postId)) return sendJson(res, 400, { error: '缺少有效 post_id' });
     const body = textField(b.body, 2000, true);
@@ -975,11 +1097,15 @@ async function handleV4(req, res, user, q) {
   }
 
   if (action === 'ticket') {
+    if (rateHit('ticket:' + user.id, 10, 3600000)) return sendJson(res, 429, { error: '工單送出太頻繁了，請稍後再試。' });
     const subject = textField(b.subject, 120, true);
     const body = textField(b.body, 5000, false);
     const category = textField(b.category, 40, false);
     const bad = [subject, body, category].find(x => x.error);
     if (bad) return sendJson(res, 400, { error: bad.error });
+    if (category.value && !['general', 'trade', 'account', 'bug', 'other'].includes(category.value)) {
+      return sendJson(res, 400, { error: '工單分類不正確，請重新選擇分類。' });
+    }
     const r = await sbInsert('tickets', {
       roblox_user_id: user.id, username: user.username, subject: subject.value,
       body: body.value, category: category.value || 'general', status: 'open',
@@ -995,11 +1121,15 @@ async function handleV4(req, res, user, q) {
     if (nr) return notReady(res);
     if (dbErr) return dbFail(res, db, action);
     if (row) {
-      const cur = String(b.current_pin ?? '');
+      if (b.current_pin && ratePeek('pin-fail:' + user.id, 10, 10 * 60000)) {
+        return sendJson(res, 429, { error: 'PIN 錯誤次數太多，請 10 分鐘後再試。', needPin: true });
+      }
+      const cur = typeof b.current_pin === 'string' || typeof b.current_pin === 'number' ? String(b.current_pin) : '';
       const a = Buffer.from(pinHash(row.pin_salt, cur));
       const bb = Buffer.from(row.pin_hash);
       if (!cur || a.length !== bb.length || !crypto.timingSafeEqual(a, bb)) {
-        return sendJson(res, 403, { error: '目前的交易 PIN 不正確', needPin: true });
+        if (cur) rateHit('pin-fail:' + user.id, 10, 10 * 60000);
+        return sendJson(res, 403, { error: '目前的交易 PIN 不正確，請確認後再試。', needPin: true });
       }
     }
     const salt = crypto.randomBytes(16).toString('hex');
@@ -1022,14 +1152,14 @@ async function handleV4(req, res, user, q) {
     const r = await sbGet(`/rest/v1/user_data?select=payload&roblox_user_id=eq.${user.id}&kind=eq.settings&limit=1`);
     if (!r.ok) return sendJson(res, 502, { error: '讀取設定失敗' });
     const payload = (r.body || [])[0]?.payload || {};
-    const url = payload.webhookUrl ?? payload.values?.webhookUrl;
-    if (!url || typeof url !== 'string' || !url.startsWith(DISCORD_WEBHOOK_PREFIX)) {
-      return sendJson(res, 400, { error: '尚未設定有效的 Discord webhook' });
+    const url = settingsWebhookUrl(payload);
+    if (!url || typeof url !== 'string' || !DISCORD_WEBHOOK_RE.test(url.trim())) {
+      return sendJson(res, 400, { error: '尚未設定有效的 Discord webhook，請先貼上正確的 webhook 網址並儲存。' });
     }
     try {
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), 8000);
-      const resp = await fetch(url, {
+      const resp = await fetch(url.trim(), {
         method: 'POST', signal: ctrl.signal,
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
@@ -1051,6 +1181,9 @@ export default async function handler(req, res) {
   if (!user) return sendJson(res, 401, { error: '尚未登入' });
   const q = req.query || {};
   const isV4 = V4_ACTIONS.has(q.action);
+  if (q.action && !isV4 && q.action !== 'history') {
+    return sendJson(res, 400, { error: '不支援的操作，請重新整理頁面後再試。' });
+  }
   if (!supabaseConfigured()) {
     return isV4 ? notReady(res)
       : sendJson(res, 503, { error: '雲端同步尚未設定', configured: false });
@@ -1103,7 +1236,7 @@ export default async function handler(req, res) {
 
     return sendJson(res, 405, { error: 'method not allowed' });
   } catch (e) {
-    if (e.message === 'payload too large') return sendJson(res, 413, { error: 'payload too large' });
+    if (e.code === 'PAYLOAD_TOO_LARGE' || e.message === 'payload too large') return sendJson(res, 413, { error: 'payload too large' });
     console.error('[user-data] unhandled', String(e?.message || e).slice(0, 200));
     if (isV4) return sendJson(res, 502, { error: '操作失敗，請稍後再試', retryable: true });
     return sendJson(res, 502, { error: '雲端同步失敗' });

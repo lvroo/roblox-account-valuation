@@ -13,9 +13,13 @@ export default async function handler(req, res) {
     // 只接受本站頁面發出的紀錄，減少外部灌假資料污染排行榜
     const origin = String(req.headers.origin || '');
     const host = String(req.headers.host || '');
-    if (origin && host && !origin.endsWith('//' + host)) return sendJson(res, 403, { error: 'forbidden' });
+    if (origin && host) {
+      let originHost = '';
+      try { originHost = new URL(origin).host; } catch {}
+      if (originHost !== host) return sendJson(res, 403, { error: 'forbidden' });
+    }
     const b = await readJson(req);
-    const username = String(b.username || '').trim();
+    const username = typeof b.username === 'string' ? b.username.trim() : '';
     if (!/^[A-Za-z0-9_]{3,20}$/.test(username)) return sendJson(res, 400, { error: 'invalid username' });
     const mode = b.mode === 'batch' ? 'batch' : 'single';
     const success = b.success !== false;
@@ -48,7 +52,8 @@ export default async function handler(req, res) {
     }
     if (!r.ok) return sendJson(res, 200, { ok: false, skipped: true, reason: 'insert-failed' });
     return sendJson(res, 200, { ok: true, stored: true });
-  } catch {
-    return sendJson(res, 200, { ok: false, skipped: true, reason: 'error' });
+  } catch (e) {
+    if (e?.code === 'PAYLOAD_TOO_LARGE') return sendJson(res, 413, { error: 'payload too large' });
+    return sendJson(res, 200, { ok: false, skipped: true, reason: 'error', message: '紀錄暫時無法儲存，不影響估價結果。' });
   }
 }

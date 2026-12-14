@@ -1,21 +1,25 @@
 import { jfetch, send, rateLimited, parseUsername, extractUserId, assetThumbs, groupThumbs, universeThumbs, assetDetail, pool } from '../lib/roblox.mjs';
 export default async function handler(req, res) {
+  if (req.method !== 'GET') return send(res, 405, { error: 'method not allowed' });
   if (rateLimited(req)) return send(res, 429, { error: '查詢太頻繁，請稍後再試' });
-  const raw = req.query.username || '';
+  const raw = typeof req.query?.username === 'string' ? req.query.username : '';
   let user = null;
   const idFromLink = extractUserId(raw);
   try {
     if (idFromLink) {
       const r = await jfetch(`https://users.roblox.com/v1/users/${idFromLink}`);
       if (r.ok) user = r.body;
+      else if (r.status !== 404) return send(res, 502, { error: '暫時查不到這個帳號，請稍後再試一次。', retryable: true });
     } else {
       const username = parseUsername(raw);
       if (!/^[A-Za-z0-9_]{3,20}$/.test(username)) return send(res, 400, { error: 'username 格式不正確（3–20 字，英數字與底線）' });
       const r = await jfetch('https://users.roblox.com/v1/usernames/users', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ usernames: [username], excludeBannedUsers: false }) });
-      user = r.body?.data?.[0] || null;
+      // 上游失敗不能誤報查無帳號
+      if (!r.ok || !Array.isArray(r.body?.data)) return send(res, 502, { error: '暫時查不到這個帳號，請稍後再試一次。', retryable: true });
+      user = r.body.data[0] || null;
       if (user) { const d = await jfetch(`https://users.roblox.com/v1/users/${user.id}`); if (d.ok) user = { ...user, ...d.body }; }
     }
-    if (!user) return send(res, 404, { error: '查無此 username' });
+    if (!user || !Number.isSafeInteger(Number(user.id))) return send(res, 404, { error: '找不到這個帳號，請確認名稱拼字是否正確。' });
     const id = user.id;
     const [desc, history, friends, followers, following, groupsR, avatarR, wearingR, outfitsR, gamesR, canViewR, presenceR, headshotR, fullR] = await Promise.all([
       jfetch(`https://users.roblox.com/v1/users/${id}/description`).catch(() => null),
@@ -33,8 +37,8 @@ export default async function handler(req, res) {
       jfetch(`https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=${id}&size=150x150&format=Png`).catch(() => null),
       jfetch(`https://thumbnails.roblox.com/v1/users/avatar?userIds=${id}&size=420x420&format=Png`).catch(() => null),
     ]);
-    const groups = (groupsR?.body?.data || []).map(g => ({ id: g.group.id, name: g.group.name, memberCount: g.group.memberCount, verified: g.group.hasVerifiedBadge, role: g.role.name, rank: g.role.rank, owned: g.role.rank === 255 }));
-    const wearingIds = wearingR?.body?.assetIds || [];
+    const groups = (Array.isArray(groupsR?.body?.data) ? groupsR.body.data : []).filter(g => g?.group && g?.role).map(g => ({ id: g.group.id, name: g.group.name, memberCount: g.group.memberCount, verified: g.group.hasVerifiedBadge, role: g.role.name, rank: g.role.rank, owned: g.role.rank === 255 }));
+    const wearingIds = Array.isArray(wearingR?.body?.assetIds) ? wearingR.body.assetIds : [];
     const [wearingDetails, wearingThumbs, gThumbs] = await Promise.all([
       pool(wearingIds, 12, x => assetDetail(x)), assetThumbs(wearingIds), groupThumbs(groups.map(g => g.id)),
     ]);
@@ -63,5 +67,5 @@ export default async function handler(req, res) {
       presence: presenceR?.body?.userPresences?.[0] ? { type: presenceR.body.userPresences[0].userPresenceType, lastLocation: presenceR.body.userPresences[0].lastLocation } : null,
       fetchedAt: new Date().toISOString(),
     });
-  } catch (e) { send(res, 502, { error: '抓取失敗：' + e.message }); }
+  } catch (e) { console.error('[profile]', String(e?.message || e).slice(0, 200)); send(res, 502, { error: '暫時查不到這個帳號，請稍後再試一次。', retryable: true }); }
 }

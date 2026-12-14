@@ -22,11 +22,24 @@ import { estimateAccounts } from '../lib/valuation.mjs';
 const publicRateOk = (req, action, max) => !rateHit(`pub:${action}:` + ipHash(req), max, 60000);
 const tooMany = res => sendJson(res, 429, { error: '請求太頻繁，請稍後再試' });
 // PostgREST ilike 關鍵字清理（與後台搜尋相同規則，另去掉 * 萬用字元）
-const cleanKeyword = v => String(v || '').trim().slice(0, 60).replace(/[%_,()*]/g, '');
+const cleanKeyword = v => String(v || '').trim().slice(0, 60).replace(/[%(),*]/g, ''); // 保留底線：username 含底線，ilike 中雖為單字元萬用但不會注入
 const lower = v => String(v || '').trim().toLowerCase();
 const USERNAME_RE = /^[A-Za-z0-9_]{3,20}$/;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const NOT_READY = { configured: false, error: '資料表尚未建立，請站長執行 supabase-v4.sql' };
+// 只有表真的不存在才回 503 未設定；其他 DB 錯誤回可重試 502，不誤報（同 user-data v4.0.1 原則）
+function isMissingTable(r) {
+  const code = r?.body?.code;
+  if (code === 'PGRST205' || code === '42P01') return true;
+  const msg = String(r?.body?.message || '');
+  return r?.status === 404 && /schema cache|relation .* does not exist|could not find the table/i.test(msg);
+}
+function adminDbFail(res, r, ctx) {
+  console.error('[admin-records]', ctx || 'db', 'status=' + (r?.status ?? '?'),
+    'code=' + (r?.body?.code || '-'), String(r?.body?.message || '').slice(0, 200));
+  if (isMissingTable(r)) return sendJson(res, 503, NOT_READY);
+  return sendJson(res, 502, { error: '操作失敗，請稍後再試一次。', retryable: true });
+}
 
 // 公開刊登形狀（與 user-data 一致）；本站估價實時重算，不回存的舊值
 function publicListing(l) {
@@ -219,9 +232,9 @@ async function publicListings(req, res, q) {
     filters.push(`or=(title.ilike.*${enc}*,account_username.ilike.*${enc}*,seller_username.ilike.*${enc}*)`);
   }
   const minPrice = Math.floor(Number(q.minPrice));
-  if (Number.isFinite(minPrice) && minPrice > 0) filters.push(`price_twd=gte.${minPrice}`);
+  if (Number.isFinite(minPrice) && minPrice > 0) filters.push(`price_twd=gte.${Math.min(minPrice, 100000000)}`);
   const maxPrice = Math.floor(Number(q.maxPrice));
-  if (Number.isFinite(maxPrice) && maxPrice > 0) filters.push(`price_twd=lte.${maxPrice}`);
+  if (Number.isFinite(maxPrice) && maxPrice > 0) filters.push(`price_twd=lte.${Math.min(maxPrice, 100000000)}`);
   // sort=discount 需實時估價、由前端算，後端忽略（以 new 排序回傳）
   const order = q.sort === 'priceAsc' ? 'price_twd.asc'
     : q.sort === 'priceDesc' ? 'price_twd.desc' : 'created_at.desc';
@@ -344,7 +357,7 @@ async function publicDiscussions(req, res, q) {
   if (!publicRateOk(req, 'discussions', 60)) return tooMany(res);
   if (!supabaseConfigured()) return sendJson(res, 200, { configured: false, discussions: [] });
   const filters = ['status=eq.active'];
-  const category = String(q.category || '').trim().slice(0, 40).replace(/[%_,()*]/g, '');
+  const category = String(q.category || '').trim().slice(0, 40).replace(/[%(),*]/g, '');
   if (category) filters.push(`category=eq.${encodeURIComponent(category)}`);
   try {
     const r = await supabase(`/rest/v1/discussions?select=*&${filters.join('&')}&order=created_at.desc&limit=50`);
@@ -444,7 +457,7 @@ async function publicRecordPrices(req, res) {
 
 async function publicSimilar(req, res, q) {
   if (!publicRateOk(req, 'similar', 60)) return tooMany(res);
-  const estimate = Math.floor(Number(q.estimate));
+  const estimate = Math.min(Math.floor(Number(q.estimate)), 100000000);
   if (!Number.isFinite(estimate) || estimate <= 0) {
     return sendJson(res, 200, { configured: supabaseConfigured(), trades: [], soldListings: [] });
   }
@@ -562,11 +575,17 @@ const ADMIN_V4_ACTIONS = new Set(['reports', 'report-resolve', 'blacklist',
 
 async function handleAdminV4(req, res, q) {
   const action = q.action;
-  const body = req.method === 'POST' ? await readJson(req).catch(() => ({})) : {};
+  let body = {};
+  if (req.method === 'POST') {
+    try { body = await readJson(req); } catch (e) {
+      if (e?.code === 'PAYLOAD_TOO_LARGE') return sendJson(res, 413, { error: 'payload too large' });
+      body = {};
+    }
+  }
 
   if (action === 'reports' && req.method === 'GET') {
     const r = await supabase('/rest/v1/reports?select=*&order=created_at.desc&limit=100');
-    if (!r.ok) return sendJson(res, 503, NOT_READY);
+    if (!r.ok) return adminDbFail(res, r, action);
     const reports = r.body || [];
     let byId = new Map();
     const ids = [...new Set(reports.map(x => x.listing_id))];
@@ -586,15 +605,16 @@ async function handleAdminV4(req, res, q) {
       return sendJson(res, 400, { error: 'decision 須為 hide 或 dismiss' });
     }
     const cur = await supabase(`/rest/v1/reports?select=*&id=eq.${id}&limit=1`);
-    if (!cur.ok) return sendJson(res, 503, NOT_READY);
+    if (!cur.ok) return adminDbFail(res, cur, action);
     const report = (cur.body || [])[0];
     if (!report) return sendJson(res, 404, { error: '檢舉不存在' });
+    if (report.status !== 'open') return sendJson(res, 409, { error: '這筆檢舉已經處理過了。' });
     if (body.decision === 'hide') {
       const hide = await supabase(`/rest/v1/listings?id=eq.${report.listing_id}`, {
         method: 'PATCH', headers: { prefer: 'return=minimal' },
         body: JSON.stringify({ status: 'hidden' }),
       });
-      if (!hide.ok) return sendJson(res, 503, NOT_READY);
+      if (!hide.ok) return adminDbFail(res, hide, action);
     }
     const r = await supabase(`/rest/v1/reports?id=eq.${id}`, {
       method: 'PATCH', headers: { prefer: 'return=representation' },
@@ -603,13 +623,13 @@ async function handleAdminV4(req, res, q) {
         resolved_at: new Date().toISOString(),
       }),
     });
-    if (!r.ok) return sendJson(res, 503, NOT_READY);
+    if (!r.ok) return adminDbFail(res, r, action);
     return sendJson(res, 200, { ok: true });
   }
   if (action === 'blacklist') {
     if (req.method === 'GET') {
       const r = await supabase('/rest/v1/blacklist?select=*&order=created_at.desc&limit=500');
-      if (!r.ok) return sendJson(res, 503, NOT_READY);
+      if (!r.ok) return adminDbFail(res, r, action);
       return sendJson(res, 200, { configured: true, blacklist: r.body || [] });
     }
     if (req.method === 'POST') {
@@ -621,7 +641,7 @@ async function handleAdminV4(req, res, q) {
         headers: { prefer: 'resolution=merge-duplicates,return=representation' },
         body: JSON.stringify({ username_lower: lower(username), username, reason }),
       });
-      if (!r.ok) return sendJson(res, 503, NOT_READY);
+      if (!r.ok) return adminDbFail(res, r, action);
       return sendJson(res, 200, { ok: true });
     }
     if (req.method === 'DELETE') {
@@ -630,13 +650,13 @@ async function handleAdminV4(req, res, q) {
       const r = await supabase(`/rest/v1/blacklist?username_lower=eq.${encodeURIComponent(username)}`, {
         method: 'DELETE', headers: { prefer: 'return=minimal' },
       });
-      if (!r.ok) return sendJson(res, 503, NOT_READY);
+      if (!r.ok) return adminDbFail(res, r, action);
       return sendJson(res, 200, { ok: true });
     }
   }
   if (action === 'tickets' && req.method === 'GET') {
     const r = await supabase('/rest/v1/tickets?select=*&order=created_at.desc&limit=100');
-    if (!r.ok) return sendJson(res, 503, NOT_READY);
+    if (!r.ok) return adminDbFail(res, r, action);
     return sendJson(res, 200, { configured: true, tickets: r.body || [] });
   }
   if (action === 'ticket-resolve' && req.method === 'POST') {
@@ -646,12 +666,15 @@ async function handleAdminV4(req, res, q) {
       return sendJson(res, 400, { error: 'status 須為 open / answered / closed' });
     }
     const patch = { status: body.status, updated_at: new Date().toISOString() };
-    if (body.admin_reply != null) patch.admin_reply = String(body.admin_reply).slice(0, 5000);
+    if (body.admin_reply != null) {
+      if (typeof body.admin_reply !== 'string') return sendJson(res, 400, { error: '回覆內容格式不正確。' });
+      patch.admin_reply = body.admin_reply.slice(0, 5000);
+    }
     const r = await supabase(`/rest/v1/tickets?id=eq.${id}`, {
       method: 'PATCH', headers: { prefer: 'return=representation' },
       body: JSON.stringify(patch),
     });
-    if (!r.ok) return sendJson(res, 503, NOT_READY);
+    if (!r.ok) return adminDbFail(res, r, action);
     if (!(r.body || []).length) return sendJson(res, 404, { error: '工單不存在' });
     return sendJson(res, 200, { ok: true });
   }
@@ -661,8 +684,12 @@ async function handleAdminV4(req, res, q) {
       return sendJson(res, 200, s);
     }
     if (req.method === 'POST') {
-      const ann = body.announcement || {};
-      const ad = body.ad || {};
+      const ann = body.announcement && typeof body.announcement === 'object' && !Array.isArray(body.announcement) ? body.announcement : {};
+      const ad = body.ad && typeof body.ad === 'object' && !Array.isArray(body.ad) ? body.ad : {};
+      if ((body.announcement != null && ann !== body.announcement) ||
+          (body.ad != null && ad !== body.ad)) {
+        return sendJson(res, 400, { error: '設定格式不正確，請重新整理後再試。' });
+      }
       const adUrl = String(ad.url || '').trim();
       if (adUrl && !adUrl.startsWith('https://')) {
         return sendJson(res, 400, { error: '廣告連結須為 https:// 開頭' });
@@ -676,7 +703,7 @@ async function handleAdminV4(req, res, q) {
         headers: { prefer: 'resolution=merge-duplicates,return=minimal' },
         body: JSON.stringify(rows),
       });
-      if (!r.ok) return sendJson(res, 503, NOT_READY);
+      if (!r.ok) return adminDbFail(res, r, action);
       return sendJson(res, 200, { ok: true, ...(await fetchSiteSettings()) });
     }
   }
@@ -723,7 +750,8 @@ async function handleAdminV4(req, res, q) {
 }
 
 function csvCell(v) {
-  const s = v == null ? '' : String(v);
+  let s = v == null ? '' : String(v);
+  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; // 防試算表公式注入
   return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
 }
 
@@ -735,8 +763,18 @@ function taipeiTodayStartUtc() {
   return new Date(taipei.getTime() - 8 * 3600e3).toISOString();
 }
 
+const PUBLIC_ACTIONS = new Set(['market', 'listings', 'estimates', 'wants', 'ratings',
+  'namecheck', 'item', 'sellers', 'discussions', 'discussion', 'price-history',
+  'record-prices', 'similar', 'rankings', 'site-settings', 'user-page', 'suggest',
+  'public-stats', 'status']);
 export default async function handler(req, res) {
   const q = req.query || {};
+  if (q.action && !PUBLIC_ACTIONS.has(q.action) && !ADMIN_V4_ACTIONS.has(q.action)) {
+    return sendJson(res, 400, { error: '不支援的操作，請重新整理頁面後再試。' });
+  }
+  if (PUBLIC_ACTIONS.has(q.action) && q.action !== 'record-prices' && req.method !== 'GET') {
+    return sendJson(res, 405, { error: 'method not allowed' });
+  }
   // v3.0 公開 action：不需管理員密碼
   if (q.action === 'market') return publicMarket(req, res);
   if (q.action === 'listings') return publicListings(req, res, q);
@@ -805,11 +843,17 @@ export default async function handler(req, res) {
     catch { return sendJson(res, 502, { error: '後台操作失敗' }); }
   }
 
-  const page = Math.max(1, parseInt(q.page) || 1);
+  const page = Math.min(10000, Math.max(1, parseInt(q.page) || 1));
   const pageSize = Math.min(100, Math.max(5, parseInt(q.pageSize) || 25));
-  const keyword = String(q.q || '').trim().slice(0, 40).replace(/[%_,()]/g, '');
-  const from = /^\d{4}-\d{2}-\d{2}$/.test(q.from || '') ? q.from : '';
-  const to = /^\d{4}-\d{2}-\d{2}$/.test(q.to || '') ? q.to : '';
+  const keyword = String(q.q || '').trim().slice(0, 40).replace(/[%(),*]/g, '');
+  const validDate = v => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(v || '')) return '';
+    const d = new Date(v + 'T00:00:00+08:00');
+    return Number.isFinite(d.getTime()) &&
+      new Date(d.getTime() + 8 * 3600e3).toISOString().slice(0, 10) === v ? v : '';
+  };
+  const from = validDate(q.from);
+  const to = validDate(q.to);
   const filters = [];
   if (keyword) filters.push(`username=ilike.*${encodeURIComponent(keyword)}*`);
   if (from) filters.push(`created_at=gte.${from}T00:00:00%2B08:00`);
