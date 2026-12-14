@@ -154,7 +154,7 @@ en:{
 Object.assign(I18N.zh,{
  sub_listings:'刊登',sub_wants:'需求',sub_post:'發布',sub_inbox:'私訊・出價',sub_discuss:'討論',
  sub_overview:'總覽',sub_mine:'我的刊登',sub_favorites:'收藏',sub_settings:'設定',
- not_configured:'此功能資料庫尚未設定，站長設定中，暫時無法使用。',need_login_action:'請先驗證你的 Roblox 帳號再操作（不用密碼）。',
+ not_configured:'此功能資料庫尚未設定，站長設定中，暫時無法使用。',retryable_error:'操作失敗，請稍後再試。',need_login_action:'請先驗證你的 Roblox 帳號再操作（不用密碼）。',
  own_verified:'所有權已驗證',own_unverified:'所有權未驗證',promoted:'置頂',auction:'拍賣',sale:'出售',all_types:'全部類型',
  auction_ends:'拍賣截止',auction_ended:'拍賣已結束',highest_bid:'目前最高出價',no_bids:'尚無出價',expires:'到期',expired:'已到期',
  anomaly_warn:'異常警告',anomaly_note:'此刊登價格或資料與估價落差異常，請提高警覺、仔細核對。',
@@ -196,7 +196,7 @@ Object.assign(I18N.zh,{
 Object.assign(I18N.en,{
  sub_listings:'Listings',sub_wants:'Requests',sub_post:'Post',sub_inbox:'Messages & offers',sub_discuss:'Discussion',
  sub_overview:'Overview',sub_mine:'My listings',sub_favorites:'Favorites',sub_settings:'Settings',
- not_configured:'This feature\'s database is not set up yet; unavailable for now.',need_login_action:'Verify your Roblox account first (no password).',
+ not_configured:'This feature\'s database is not set up yet; unavailable for now.',retryable_error:'Something went wrong. Please try again later.',need_login_action:'Verify your Roblox account first (no password).',
  own_verified:'Ownership verified',own_unverified:'Ownership unverified',promoted:'Promoted',auction:'Auction',sale:'For sale',all_types:'All types',
  auction_ends:'Auction ends',auction_ended:'Auction ended',highest_bid:'Highest bid',no_bids:'No bids yet',expires:'Expires',expired:'Expired',
  anomaly_warn:'Anomaly warning',anomaly_note:'This listing\'s price or data differs unusually from the estimate. Be careful and verify.',
@@ -285,7 +285,7 @@ async function userApi(action,body,method,query){
   const j=res.json||{};
   if(j.configured===false){v4.configured[action]=false;const e=new Error(t('not_configured'));e.configured=false;throw e;}
   if(res.status===401)throw new Error(t('need_login_action'));
-  if(!res.ok){const e=new Error(j.error||('HTTP '+res.status));e.needPin=!!(j.needPin||j.need_pin);e.status=res.status;throw e;}
+  if(!res.ok){const e=new Error(j.retryable?t('retryable_error'):(j.error||('HTTP '+res.status)));e.needPin=!!(j.needPin||j.need_pin);e.status=res.status;e.retryable=!!j.retryable;throw e;}
   return j;
 }
 /* PIN-gated actions: on 403 needPin, prompt once and retry with pin. */
