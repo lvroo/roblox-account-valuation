@@ -115,6 +115,42 @@ code{background:var(--surface3);border:1px solid var(--border);border-radius:6px
     </div>
     <p class="small muted">時間為台灣時間。IP 只存雜湊值，不存完整位址。紀錄刪除與保留方式見 README-RECORDS.md。</p>
   </div>
+  <div class="card">
+    <h3>站方分析（近 30 天）</h3>
+    <div id="analyticsStats" class="small muted">載入中…</div>
+    <canvas id="analyticsChart" width="1000" height="220" style="width:100%;height:auto;margin-top:12px" aria-label="每日搜尋次數圖表"></canvas>
+    <div class="controls"><button class="btn ghost" id="backupBtn">下載備份 JSON（刊登/求購/成交/評價/檢舉/工單/設定）</button></div>
+    <p id="v4Err" class="err small"></p>
+  </div>
+  <div class="card">
+    <h3>檢舉處理</h3>
+    <div id="reportsList" class="small muted">載入中…</div>
+  </div>
+  <div class="card">
+    <h3>黑名單</h3>
+    <div class="controls">
+      <input type="text" id="blUsername" placeholder="username">
+      <input type="text" id="blReason" placeholder="原因（選填）">
+      <button class="btn" id="blAddBtn">加入黑名單</button>
+    </div>
+    <div id="blacklistList" class="small muted">載入中…</div>
+  </div>
+  <div class="card">
+    <h3>客服工單</h3>
+    <div id="ticketsList" class="small muted">載入中…</div>
+  </div>
+  <div class="card">
+    <h3>站方設定（公告 / 廣告）</h3>
+    <label class="small"><input type="checkbox" id="annEnabled"> 顯示公告</label>
+    <div class="controls"><input type="text" id="annText" placeholder="公告文字" maxlength="500"></div>
+    <label class="small"><input type="checkbox" id="adEnabled"> 顯示廣告</label>
+    <div class="controls">
+      <input type="text" id="adText" placeholder="廣告文字" maxlength="500">
+      <input type="text" id="adUrl" placeholder="廣告連結（https://…）" maxlength="500">
+    </div>
+    <div class="controls"><button class="btn" id="siteSettingsBtn">儲存站方設定</button></div>
+    <p id="siteSettingsMsg" class="small muted"></p>
+  </div>
 </div>
 </div>
 <script>
@@ -166,7 +202,7 @@ async function load(){
 }
 async function showDash(){
   $('#loginBox').hidden=true;$('#setupBox').hidden=true;$('#loadingBox').hidden=true;$('#dash').hidden=false;
-  try{await load();$('#dashErr').textContent='';}
+  try{await load();$('#dashErr').textContent='';loadV4();}
   catch(e){$('#dashErr').textContent=e.message;
     if(e.status===401){sessionStorage.removeItem('rv_admin_pw');pw='';$('#dash').hidden=true;$('#loginBox').hidden=false;$('#loginErr').textContent='密碼錯誤或已失效，請重新登入。';}}
 }
@@ -186,6 +222,117 @@ $('#csvBtn').onclick=async()=>{
   if(!r.ok){$('#dashErr').textContent='匯出失敗';return;}
   const blob=await r.blob();const a=document.createElement('a');
   a.href=URL.createObjectURL(blob);a.download='search-records.csv';a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);};
+
+
+// ---- v4.0 後台區塊 ----
+async function apiSend(action, method, bodyObj, extra){
+  const p=new URLSearchParams({action,...(extra||{})});
+  const r=await fetch('/api/admin-records?'+p.toString(),{
+    method,headers:{'x-admin-password':pw,'content-type':'application/json'},
+    body:bodyObj?JSON.stringify(bodyObj):undefined});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error||('HTTP '+r.status));
+  return j;}
+const REASON_LABEL={scam:'詐騙',impersonation:'冒名',fake_price:'假價格',abuse:'辱罵/騷擾',other:'其他'};
+function drawAnalytics(daily){
+  const cv=$('#analyticsChart');if(!cv)return;
+  const ctx=cv.getContext('2d');const W=cv.width,H=cv.height;
+  ctx.clearRect(0,0,W,H);
+  const dark=document.documentElement.dataset.theme==='dark';
+  ctx.fillStyle=dark?'#a3b4c7':'#54657a';ctx.font='20px system-ui';
+  if(!daily.length){ctx.fillText('近 30 天尚無搜尋紀錄',16,40);return;}
+  const max=Math.max(...daily.map(d=>d.count),1);
+  const bw=Math.max(8,(W-32)/daily.length-6);
+  daily.forEach((d,i)=>{
+    const h=Math.max(3,(H-70)*d.count/max);
+    ctx.fillStyle=dark?'#8fc0e8':'#17456e';
+    ctx.fillRect(16+i*(bw+6),H-40-h,bw,h);
+    if(i%5===0||i===daily.length-1){
+      ctx.fillStyle=dark?'#a3b4c7':'#54657a';
+      ctx.fillText(d.date.slice(5),16+i*(bw+6),H-14);}
+  });
+  ctx.fillStyle=dark?'#a3b4c7':'#54657a';
+  ctx.fillText('每日搜尋次數（最高 '+fmt(max)+'）',16,26);}
+async function loadV4(){
+  const err=e=>{$('#v4Err').textContent=e.message;};
+  try{
+    const a=await apiSend('analytics','GET');
+    const t=a.totals;
+    $('#analyticsStats').innerHTML=
+      `<span class="badge">近30天搜尋 ${fmt(t.searches30d)}</span> `+
+      `<span class="badge">刊登 ${t.listings==null?'—':fmt(t.listings)}</span> `+
+      `<span class="badge">成交回報 ${t.trades==null?'—':fmt(t.trades)}</span> `+
+      `<span class="badge">檢舉 ${t.reports==null?'—':fmt(t.reports)}（待處理 ${t.openReports==null?'—':fmt(t.openReports)}）</span>`;
+    drawAnalytics(a.daily||[]);
+  }catch(e){$('#analyticsStats').textContent='分析載入失敗：'+e.message;}
+  try{
+    const d=await apiSend('reports','GET');
+    $('#reportsList').innerHTML=d.reports.length?d.reports.map(r=>`<div style="border-bottom:1px solid var(--border);padding:10px 0">
+      <b>${esc(REASON_LABEL[r.reason]||r.reason)}</b> · 檢舉人 ${esc(r.reporter_username)} · 賣家 ${esc(r.seller_username||'—')}
+      · <span class="badge">${esc(r.status)}</span> <span class="muted">${esc(fmtTime(r.created_at))}</span><br>
+      刊登：${r.listing?esc(r.listing.title)+'（'+esc(r.listing.account_username)+'，NT$ '+fmt(r.listing.price_twd)+'，'+esc(r.listing.status)+'）':'已刪除'}<br>
+      ${r.detail?esc(r.detail)+'<br>':''}
+      ${r.status==='open'?`<button class="btn small" data-report-hide="${esc(r.id)}">隱藏刊登</button>
+      <button class="btn ghost small" data-report-dismiss="${esc(r.id)}">駁回檢舉</button>`:''}
+    </div>`).join(''):'目前沒有檢舉。';
+  }catch(e){$('#reportsList').textContent='檢舉載入失敗（可能尚未執行 supabase-v4.sql）：'+e.message;}
+  try{
+    const d=await apiSend('blacklist','GET');
+    $('#blacklistList').innerHTML=d.blacklist.length?d.blacklist.map(x=>
+      `<span class="badge">${esc(x.username)}${x.reason?'：'+esc(x.reason):''}
+       <button class="btn ghost small" data-bl-remove="${esc(x.username)}">移除</button></span>`).join(' ')
+      :'黑名單是空的。';
+  }catch(e){$('#blacklistList').textContent='黑名單載入失敗（可能尚未執行 supabase-v4.sql）：'+e.message;}
+  try{
+    const d=await apiSend('tickets','GET');
+    $('#ticketsList').innerHTML=d.tickets.length?d.tickets.map(t=>`<div style="border-bottom:1px solid var(--border);padding:10px 0">
+      <b>${esc(t.subject)}</b> · ${esc(t.username)} · ${esc(t.category)}
+      · <span class="badge">${esc(t.status)}</span> <span class="muted">${esc(fmtTime(t.created_at))}</span><br>
+      ${esc(t.body||'')}${t.admin_reply?'<br>回覆：'+esc(t.admin_reply):''}<br>
+      <input type="text" id="ticketReply-${esc(t.id)}" placeholder="回覆內容（選填）" style="max-width:420px;display:inline-block;width:auto">
+      <button class="btn small" data-ticket-answered="${esc(t.id)}">回覆並標記已回覆</button>
+      <button class="btn ghost small" data-ticket-closed="${esc(t.id)}">結案</button>
+    </div>`).join(''):'目前沒有工單。';
+  }catch(e){$('#ticketsList').textContent='工單載入失敗（可能尚未執行 supabase-v4.sql）：'+e.message;}
+  try{
+    const s=await apiSend('site-settings-admin','GET');
+    $('#annEnabled').checked=!!s.announcement?.enabled;
+    $('#annText').value=s.announcement?.text||'';
+    $('#adEnabled').checked=!!s.ad?.enabled;
+    $('#adText').value=s.ad?.text||'';
+    $('#adUrl').value=s.ad?.url||'';
+  }catch(e){$('#siteSettingsMsg').textContent='設定載入失敗：'+e.message;}
+}
+document.addEventListener('click',async e=>{
+  const t=e.target;if(!(t instanceof HTMLElement))return;
+  try{
+    if(t.dataset.reportHide){await apiSend('report-resolve','POST',{id:t.dataset.reportHide,decision:'hide'});loadV4();}
+    else if(t.dataset.reportDismiss){await apiSend('report-resolve','POST',{id:t.dataset.reportDismiss,decision:'dismiss'});loadV4();}
+    else if(t.dataset.blRemove){await apiSend('blacklist','DELETE',null,{username:t.dataset.blRemove});loadV4();}
+    else if(t.dataset.ticketAnswered||t.dataset.ticketClosed){
+      const id=t.dataset.ticketAnswered||t.dataset.ticketClosed;
+      const reply=document.getElementById('ticketReply-'+id)?.value||'';
+      await apiSend('ticket-resolve','POST',{id,status:t.dataset.ticketAnswered?'answered':'closed',admin_reply:reply});
+      loadV4();}
+  }catch(err){$('#v4Err').textContent=err.message;}
+});
+$('#blAddBtn').onclick=async()=>{
+  try{await apiSend('blacklist','POST',{username:$('#blUsername').value.trim(),reason:$('#blReason').value.trim()});
+    $('#blUsername').value='';$('#blReason').value='';loadV4();}
+  catch(e){$('#v4Err').textContent=e.message;}};
+$('#siteSettingsBtn').onclick=async()=>{
+  try{await apiSend('site-settings-admin','POST',{
+      announcement:{enabled:$('#annEnabled').checked,text:$('#annText').value},
+      ad:{enabled:$('#adEnabled').checked,text:$('#adText').value,url:$('#adUrl').value}});
+    $('#siteSettingsMsg').textContent='已儲存。';}
+  catch(e){$('#siteSettingsMsg').textContent=e.message;}};
+$('#backupBtn').onclick=async()=>{
+  const r=await fetch('/api/admin-records?action=backup',{headers:{'x-admin-password':pw}});
+  if(!r.ok){$('#v4Err').textContent='備份下載失敗';return;}
+  const blob=await r.blob();const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='valuation-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),2000);};
 
 (async()=>{

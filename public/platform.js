@@ -149,15 +149,103 @@ en:{
  prof_guide_t:'About this page',prof_guide:'Your listings, requests, trade reports, watchlist, valuation history and snapshots in one place. Listings and requests can be deleted anytime; watchlist and snapshots sync to the cloud after verification.',
  working:'Working…',error_prefix:'Error: ',
 }};
-let rvLang=localStorage.getItem('rv_lang')==='en'?'en':'zh';
+/* v4.0 i18n additions: zh/en complete; zh-CN/ja cover main strings,
+   missing keys fall back to zh via t(). */
+Object.assign(I18N.zh,{
+ sub_listings:'刊登',sub_wants:'需求',sub_post:'發布',sub_inbox:'私訊・出價',sub_discuss:'討論',
+ sub_overview:'總覽',sub_mine:'我的刊登',sub_favorites:'收藏',sub_settings:'設定',
+ not_configured:'此功能資料庫尚未設定，站長設定中，暫時無法使用。',need_login_action:'請先驗證你的 Roblox 帳號再操作（不用密碼）。',
+ own_verified:'所有權已驗證',own_unverified:'所有權未驗證',promoted:'置頂',auction:'拍賣',sale:'出售',all_types:'全部類型',
+ auction_ends:'拍賣截止',auction_ended:'拍賣已結束',highest_bid:'目前最高出價',no_bids:'尚無出價',expires:'到期',expired:'已到期',
+ anomaly_warn:'異常警告',anomaly_note:'此刊登價格或資料與估價落差異常，請提高警覺、仔細核對。',
+ seller_verified:'已驗證賣家',seller_trades:'成交 {n}',seller_positive:'好評率 {n}%',seller_listings:'刊登 {n}',seller_blacklisted:'黑名單',
+ fav_add:'收藏',fav_remove:'取消收藏',report:'檢舉',report_reason:'檢舉原因',report_submit:'送出檢舉',report_ok:'檢舉已送出，謝謝。',
+ report_scam:'疑似詐騙',report_fake:'假刊登／冒名',report_price:'價格異常',report_abuse:'不當內容',report_other:'其他',report_detail:'補充說明（選填）',
+ msg_seller:'私訊賣家',make_offer:'出價',place_bid:'競標出價',offer_amount:'出價金額 NT$',offer_ok:'出價已送出。',bid_ok:'競標已送出。',
+ follow_seller:'追蹤賣家',following:'已追蹤',unfollow:'取消追蹤',seller_page:'賣家主頁',
+ adv_filter:'進階篩選',f_min_price:'最低價 NT$',f_age_min:'帳齡下限（年）',f_discount:'低於估價至少 %',f_has_headless:'有 Headless',f_has_korblox:'有 Korblox',
+ sort_discount:'折扣最高',sort_estimate:'估價最高',filter_pending:'估價計算中，篩選會在估價完成後自動套用。',
+ avatar_full:'穿搭大圖',top_coll_imgs:'Top 收藏品圖片',no_official_img:'官方無圖',video:'影片',
+ antifraud_t:'交易防詐清單',antifraud_items:'不要先匯款給陌生人；確認信箱可換綁；要求賣家公開道具欄核對資產；價格異常便宜要提高警覺；保留對話與交易紀錄；帳號買賣違反 Roblox 條款，可能被找回或封禁。',
+ similar_t:'相似成交參考',similar_none:'尚無相似成交參考資料。',
+ advice_t:'估價說明與售價建議',advice_top:'估價主要來自「{label}」（{nt}，約 {pct}%）。',advice_below:'售價低於估價 {pct}%，看起來划算，但請先核對資產與賣家信譽，異常便宜可能是詐騙。',advice_above:'售價高於估價 {pct}%，建議議價或比較其他刊登。',advice_fair:'售價接近估價，屬於合理區間。',advice_note:'以上為規則式說明，僅供參考，不保證成交價。',
+ health_t:'帳號健檢評分',health_inv_public:'道具欄公開 +25',health_inv_private:'道具欄未公開 +0',health_age:'帳齡 {y} 年 +{n}',health_prev:'曾用名 {n} 個 {pts}',health_risk:'風險調整 {pct}% {pts}',health_followers:'追蹤者 {n} +{pts}',health_note:'依公開資料計算，僅供參考。',
+ f_type:'刊登類型',f_auction_end:'拍賣截止時間',f_video:'影片連結（YouTube／TikTok，選填）',
+ account_locked:'只能刊登自己已驗證的帳號，帳號欄已鎖定。',account_lock_hint:'驗證帳號後自動帶入並鎖定，避免冒名刊登。',
+ msg_title:'私訊',msg_empty:'尚無對話。從刊登卡私訊賣家開始。',msg_reply_ph:'輸入回覆…',msg_send:'送出',msg_ok:'私訊已送出。',msg_unread:'未讀 {n}',
+ offers_received:'我收到的出價',offers_mine:'我出的出價',offers_empty:'尚無出價。',offer_accept:'接受',offer_reject:'拒絕',offer_counter:'還價',offer_counter_ph:'還價金額 NT$',offer_status:'狀態',
+ disc_title:'討論區',disc_all:'全部',disc_general:'一般',disc_trade:'交易',disc_help:'求助',disc_showcase:'曬帳號',
+ disc_new:'發文',disc_post_title:'標題',disc_body:'內容',disc_submit:'發布貼文',disc_reply:'回覆',disc_reply_ph:'寫下你的回覆…',disc_replies:'{n} 則回覆',disc_empty:'尚無貼文，來發第一篇。',disc_ok:'貼文已發布。',disc_reply_ok:'回覆已送出。',
+ points:'點數',checkin:'每日簽到',checkin_done:'今日已簽到',checkin_ok:'簽到成功',checkin_streak:'連續簽到 {n} 天',
+ tasks:'每日任務',task_done:'已完成',task_claim:'領取',invite_code:'我的邀請碼',invite_copy:'複製邀請碼',invite_redeem:'兌換邀請碼',invite_ph:'輸入邀請碼',invite_ok:'邀請碼兌換成功。',
+ achievements:'成就徽章',ach_locked:'未解鎖',
+ ach_first_listing:'首次刊登',ach_first_trade:'首次成交',ach_first_rating:'首次評價',ach_checkin7:'簽到 7 天',ach_fav10:'收藏 10 件',ach_follow:'追蹤賣家',ach_discuss:'參與討論',ach_offer:'首次出價',
+ notif_title:'通知中心',notif_empty:'尚無通知。',notif_read_all:'全部已讀',notif_unread:'未讀 {n}',
+ batch_delete:'批次刪除',batch_renew:'批次續刊',batch_promote:'批次置頂',renew:'續刊',promote:'置頂推廣',select_all:'全選',
+ pin_prompt:'此操作需要交易 PIN，請輸入 PIN：',pin_title:'交易 PIN',pin_set:'設定／變更 PIN',pin_current:'目前 PIN（首次設定免填）',pin_new:'新 PIN（4–8 位數字）',pin_status_set:'已設定 PIN',pin_status_none:'尚未設定 PIN',pin_ok:'PIN 已更新。',
+ discord_wh:'Discord Webhook 網址',discord_wh_hint:'價格提醒等通知會同步發到你的 Discord 頻道。',discord_save:'儲存 Webhook',discord_test:'測試發送',discord_ok:'已儲存。',discord_test_ok:'測試訊息已發送，請查看 Discord。',
+ ticket_title:'客服工單',ticket_subject:'主旨',ticket_body:'問題描述',ticket_category:'分類',ticket_submit:'送出工單',ticket_ok:'工單已送出。',ticket_empty:'尚無工單。',ticket_status:'狀態',
+ fav_empty:'尚無收藏。在刊登卡按愛心即可收藏。',fav_price_drop:'已降價：收藏時 {old}，現在 {now}',fav_price_up:'已漲價：收藏時 {old}，現在 {now}',
+ market_history:'價格歷史走勢',market_index:'市場指數與漲跌榜',market_hot:'熱門資產榜',market_forecast:'價格預測',forecast_note:'依歷史線性趨勢推估，僅供參考，不保證未來價格。',forecast_next:'下一期推估',
+ announcement:'公告',ad_label:'廣告',rank_sellers:'賣家信譽榜',
+ share_copied:'分享連結已複製',copy_link:'複製連結',
+ my_reports:'我的檢舉',report_status:'狀態',
+ seller_page_listings:'他的刊登',seller_page_ratings:'評價',seller_page_stats:'統計',
+ days_left:'剩 {n} 天',hours_left:'剩 {n} 小時',mins_left:'剩 {n} 分鐘',
+});
+Object.assign(I18N.en,{
+ sub_listings:'Listings',sub_wants:'Requests',sub_post:'Post',sub_inbox:'Messages & offers',sub_discuss:'Discussion',
+ sub_overview:'Overview',sub_mine:'My listings',sub_favorites:'Favorites',sub_settings:'Settings',
+ not_configured:'This feature\'s database is not set up yet; unavailable for now.',need_login_action:'Verify your Roblox account first (no password).',
+ own_verified:'Ownership verified',own_unverified:'Ownership unverified',promoted:'Promoted',auction:'Auction',sale:'For sale',all_types:'All types',
+ auction_ends:'Auction ends',auction_ended:'Auction ended',highest_bid:'Highest bid',no_bids:'No bids yet',expires:'Expires',expired:'Expired',
+ anomaly_warn:'Anomaly warning',anomaly_note:'This listing\'s price or data differs unusually from the estimate. Be careful and verify.',
+ seller_verified:'Verified seller',seller_trades:'{n} trades',seller_positive:'{n}% positive',seller_listings:'{n} listings',seller_blacklisted:'Blacklisted',
+ fav_add:'Favorite',fav_remove:'Unfavorite',report:'Report',report_reason:'Report reason',report_submit:'Submit report',report_ok:'Report submitted. Thank you.',
+ report_scam:'Suspected scam',report_fake:'Fake / impersonation',report_price:'Abnormal price',report_abuse:'Inappropriate content',report_other:'Other',report_detail:'Details (optional)',
+ msg_seller:'Message seller',make_offer:'Make offer',place_bid:'Place bid',offer_amount:'Offer NT$',offer_ok:'Offer sent.',bid_ok:'Bid placed.',
+ follow_seller:'Follow seller',following:'Following',unfollow:'Unfollow',seller_page:'Seller page',
+ adv_filter:'Advanced filters',f_min_price:'Min price NT$',f_age_min:'Min account age (years)',f_discount:'At least % below estimate',f_has_headless:'Has Headless',f_has_korblox:'Has Korblox',
+ sort_discount:'Biggest discount',sort_estimate:'Highest estimate',filter_pending:'Estimates loading; filters apply automatically when ready.',
+ avatar_full:'Full outfit',top_coll_imgs:'Top collectible images',no_official_img:'No official image',video:'Video',
+ antifraud_t:'Anti-scam checklist',antifraud_items:'Never pay strangers upfront; confirm the email can be changed; ask the seller to make inventory public and verify assets; be wary of abnormally cheap prices; keep chat and transaction records; account trading violates Roblox ToS and accounts may be recovered or banned.',
+ similar_t:'Similar sold references',similar_none:'No similar sold references yet.',
+ advice_t:'Estimate explanation & price advice',advice_top:'The estimate mainly comes from "{label}" ({nt}, about {pct}%).',advice_below:'Priced {pct}% below estimate — looks like a deal, but verify assets and seller reputation first; abnormally cheap can mean a scam.',advice_above:'Priced {pct}% above estimate — consider negotiating or comparing other listings.',advice_fair:'Priced near the estimate, a reasonable range.',advice_note:'Rule-based explanation for reference only; no guaranteed sale price.',
+ health_t:'Account health score',health_inv_public:'Inventory public +25',health_inv_private:'Inventory private +0',health_age:'Age {y} years +{n}',health_prev:'{n} previous names {pts}',health_risk:'Risk adjustment {pct}% {pts}',health_followers:'{n} followers +{pts}',health_note:'From public data, for reference only.',
+ f_type:'Listing type',f_auction_end:'Auction end time',f_video:'Video link (YouTube/TikTok, optional)',
+ account_locked:'You can only list your own verified account; the field is locked.',account_lock_hint:'Filled and locked after verification to prevent impersonation.',
+ msg_title:'Messages',msg_empty:'No conversations yet. Message a seller from a listing.',msg_reply_ph:'Type a reply…',msg_send:'Send',msg_ok:'Message sent.',msg_unread:'{n} unread',
+ offers_received:'Offers received',offers_mine:'My offers',offers_empty:'No offers yet.',offer_accept:'Accept',offer_reject:'Reject',offer_counter:'Counter',offer_counter_ph:'Counter NT$',offer_status:'Status',
+ disc_title:'Discussion',disc_all:'All',disc_general:'General',disc_trade:'Trading',disc_help:'Help',disc_showcase:'Showcase',
+ disc_new:'New post',disc_post_title:'Title',disc_body:'Body',disc_submit:'Post',disc_reply:'Reply',disc_reply_ph:'Write a reply…',disc_replies:'{n} replies',disc_empty:'No posts yet. Start the first one.',disc_ok:'Post published.',disc_reply_ok:'Reply sent.',
+ points:'Points',checkin:'Daily check-in',checkin_done:'Checked in today',checkin_ok:'Check-in complete',checkin_streak:'{n}-day streak',
+ tasks:'Daily tasks',task_done:'Done',task_claim:'Claim',invite_code:'My invite code',invite_copy:'Copy invite code',invite_redeem:'Redeem invite code',invite_ph:'Enter invite code',invite_ok:'Invite code redeemed.',
+ achievements:'Achievements',ach_locked:'Locked',
+ ach_first_listing:'First listing',ach_first_trade:'First trade',ach_first_rating:'First rating',ach_checkin7:'7-day check-in',ach_fav10:'10 favorites',ach_follow:'Follow a seller',ach_discuss:'Join discussion',ach_offer:'First offer',
+ notif_title:'Notifications',notif_empty:'No notifications.',notif_read_all:'Mark all read',notif_unread:'{n} unread',
+ batch_delete:'Delete selected',batch_renew:'Renew selected',batch_promote:'Promote selected',renew:'Renew',promote:'Promote',select_all:'Select all',
+ pin_prompt:'This action needs your trade PIN. Enter PIN:',pin_title:'Trade PIN',pin_set:'Set / change PIN',pin_current:'Current PIN (blank if first time)',pin_new:'New PIN (4–8 digits)',pin_status_set:'PIN is set',pin_status_none:'No PIN set yet',pin_ok:'PIN updated.',
+ discord_wh:'Discord webhook URL',discord_wh_hint:'Price alerts and notifications are also sent to your Discord channel.',discord_save:'Save webhook',discord_test:'Send test',discord_ok:'Saved.',discord_test_ok:'Test message sent; check Discord.',
+ ticket_title:'Support tickets',ticket_subject:'Subject',ticket_body:'Describe the issue',ticket_category:'Category',ticket_submit:'Submit ticket',ticket_ok:'Ticket submitted.',ticket_empty:'No tickets yet.',ticket_status:'Status',
+ fav_empty:'No favorites yet. Tap the heart on a listing.',fav_price_drop:'Price dropped: {old} when saved, now {now}',fav_price_up:'Price rose: {old} when saved, now {now}',
+ market_history:'Price history',market_index:'Market index & movers',market_hot:'Hot assets',market_forecast:'Price forecast',forecast_note:'Linear-trend extrapolation from history; reference only, no guarantee.',forecast_next:'Next-period estimate',
+ announcement:'Announcement',ad_label:'Ad',rank_sellers:'Top sellers',
+ share_copied:'Share link copied',copy_link:'Copy link',
+ my_reports:'My reports',report_status:'Status',
+ seller_page_listings:'Their listings',seller_page_ratings:'Ratings',seller_page_stats:'Stats',
+ days_left:'{n} days left',hours_left:'{n} hr left',mins_left:'{n} min left',
+});
+I18N['zh-CN']={logo:'账号一键估价',tab_single:'单一估价',tab_batch:'批量估价',tab_snapshots:'快照记录',tab_params:'估价参数',tab_tools:'更多工具',tab_market:'市场行情',tab_marketplace:'市集',tab_profile:'个人页',hero_title:'输入 username，一键完整估价',search_btn:'开始估价',mp_title:'市集',sub_listings:'刊登',sub_wants:'需求',sub_post:'发布',sub_inbox:'私讯・出价',sub_discuss:'讨论',sub_overview:'总览',sub_mine:'我的刊登',sub_favorites:'收藏',sub_settings:'设置',prof_title:'个人页',market_title:'市场行情',loading:'载入中…',no_data:'尚无数据',points:'点数',checkin:'每日签到',notif_title:'通知中心',achievements:'成就徽章',fav_add:'收藏',report:'检举',msg_seller:'私讯卖家',make_offer:'出价',follow_seller:'追踪卖家',adv_filter:'进阶筛选',own_verified:'所有权已验证',promoted:'置顶',auction:'拍卖',sale:'出售'};
+I18N.ja={logo:'アカウント一括査定',tab_single:'単体査定',tab_batch:'一括査定',tab_snapshots:'スナップショット',tab_params:'査定パラメータ',tab_tools:'その他のツール',tab_market:'市場相場',tab_marketplace:'マーケット',tab_profile:'マイページ',hero_title:'usernameを入力して一括査定',search_btn:'査定開始',mp_title:'マーケット',sub_listings:'出品',sub_wants:'リクエスト',sub_post:'投稿',sub_inbox:'メッセージ・オファー',sub_discuss:'掲示板',sub_overview:'概要',sub_mine:'自分の出品',sub_favorites:'お気に入り',sub_settings:'設定',prof_title:'マイページ',market_title:'市場相場',loading:'読み込み中…',no_data:'データなし',points:'ポイント',checkin:'デイリーチェックイン',notif_title:'通知',achievements:'実績',fav_add:'お気に入り',report:'通報',msg_seller:'出品者に連絡',make_offer:'オファー',follow_seller:'フォロー',adv_filter:'詳細フィルター',own_verified:'所有権確認済み',promoted:'おすすめ',auction:'オークション',sale:'販売'};
+let rvLang=['en','zh-CN','ja'].includes(localStorage.getItem('rv_lang'))?localStorage.getItem('rv_lang'):'zh';
 const t=k=>(I18N[rvLang]&&I18N[rvLang][k])||I18N.zh[k]||k;
 const tf=(k,vars)=>{let s=t(k);for(const [a,b] of Object.entries(vars||{}))s=s.split('{'+a+'}').join(String(b));return s;};
 function applyI18n(){
-  document.documentElement.lang=rvLang==='en'?'en':'zh-Hant';
+  document.documentElement.lang=rvLang==='en'?'en':rvLang==='zh-CN'?'zh-Hans':rvLang==='ja'?'ja':'zh-Hant';
   $$('[data-i18n]').forEach(el=>{const v=t(el.dataset.i18n);if(v.includes('<'))el.innerHTML=v;else el.textContent=v;});
   $$('[data-i18n-ph]').forEach(el=>{el.placeholder=t(el.dataset.i18nPh);});
   const sel=$('#langSel');if(sel)sel.value=rvLang;
-  const scope=$('#i18nScope');if(scope)scope.hidden=rvLang!=='en';
+  const scope=$('#i18nScope');if(scope)scope.hidden=rvLang==='zh';
 }
 /* ---- fetch helpers: 5-minute cache for market/listings ---- */
 const rvCache=new Map();
@@ -173,6 +261,230 @@ async function cachedGet(url,ttlMs){
   return res;
 }
 function clearCache(prefix){for(const k of[...rvCache.keys()])if(!prefix||k.includes(prefix))rvCache.delete(k);}
+/* ================= v4.0 marketplace / community / profile =================
+   Backend contract (another lane): new tables may be missing, in which
+   case APIs return configured:false and every feature below degrades to
+   a hint instead of breaking the page. */
+const v4={
+  mpSub:localStorage.getItem('rv_mp_sub')||'listings',
+  profSub:localStorage.getItem('rv_prof_sub')||'overview',
+  favorites:new Map(),favLoaded:false,follows:new Set(),followLoaded:false,
+  sellerInfo:new Map(),sellerPending:new Set(),
+  messages:null,offers:null,discussions:null,discCat:'all',discOpen:null,
+  points:null,notifications:null,localNotifs:null,tickets:null,pinSet:null,
+  settings:{},extrasLoadedFor:null,marketExtra:null,siteSettings:null,rankings:null,
+  recordPricesSent:false,highlightListing:null,msgPeer:null,configured:{},
+};
+const arrOf=(j,keys)=>{if(Array.isArray(j))return j;for(const k of keys||[])if(Array.isArray(j?.[k]))return j[k];return[];};
+function needLogin(){if(authUser)return false;toast(t('need_login_action'),'err');return true;}
+async function userApi(action,body,method,query){
+  const url='/api/user-data?action='+encodeURIComponent(action)+(query?'&'+query:'');
+  const res=await fetchJson(url,{method:method||(body?'POST':'GET'),
+    headers:body?{'content-type':'application/json'}:undefined,
+    body:body?JSON.stringify(body):undefined});
+  const j=res.json||{};
+  if(j.configured===false){v4.configured[action]=false;const e=new Error(t('not_configured'));e.configured=false;throw e;}
+  if(res.status===401)throw new Error(t('need_login_action'));
+  if(!res.ok){const e=new Error(j.error||('HTTP '+res.status));e.needPin=!!(j.needPin||j.need_pin);e.status=res.status;throw e;}
+  return j;
+}
+/* PIN-gated actions: on 403 needPin, prompt once and retry with pin. */
+async function withPin(fn){
+  try{return await fn(null);}
+  catch(e){
+    if(!e.needPin)throw e;
+    const pin=prompt(t('pin_prompt'));
+    if(!pin)throw e;
+    return fn(pin);
+  }
+}
+async function adminGet(action,query){
+  const res=await cachedGet('/api/admin-records?action='+encodeURIComponent(action)+(query?'&'+query:''));
+  const j=res.json||{};
+  if(j.configured===false){v4.configured[action]=false;return{configured:false};}
+  if(!res.ok)throw new Error(j.error||('HTTP '+res.status));
+  return j;
+}
+function localNotifs(){
+  if(!v4.localNotifs){try{v4.localNotifs=JSON.parse(localStorage.getItem('rv_local_notifs')||'[]');}catch{v4.localNotifs=[];}}
+  return v4.localNotifs;
+}
+function saveLocalNotifs(){try{localStorage.setItem('rv_local_notifs',JSON.stringify(localNotifs().slice(0,100)));}catch{}}
+function unreadCount(){
+  const cloud=(v4.notifications||[]).filter(n=>!n.read_at&&!n.is_read&&!n.read).length;
+  return cloud+localNotifs().filter(n=>!n.read).length;
+}
+function syncNotifBadge(){
+  const n=unreadCount();
+  for(const tab of['profile','marketplace']){
+    const btn=document.querySelector(`#mainTabs button[data-tab="${tab}"]`);
+    if(!btn)continue;
+    let dot=btn.querySelector('.navdot');
+    const show=tab==='profile'?n>0:((v4.messages||[]).some(m=>isUnreadMsg(m)));
+    if(show&&!dot){dot=document.createElement('span');dot.className='navdot';dot.setAttribute('aria-label','unread');btn.appendChild(dot);}
+    if(!show&&dot)dot.remove();
+  }
+  $$('[data-notif-count]').forEach(el=>{el.textContent=n?String(n):'';el.hidden=!n;});
+  const mc=(v4.messages||[]).filter(isUnreadMsg).length;
+  $$('[data-msg-count]').forEach(el=>{el.textContent=mc?String(mc):'';el.hidden=!mc;});
+}
+function isUnreadMsg(m){
+  if(!authUser)return false;
+  const to=(m.recipient_username||m.to_username||'').toLowerCase();
+  return to===authUser.username.toLowerCase()&&!m.read_at&&!m.is_read&&!m.read;
+}
+/* window.Platform.notify: app.js calls this for watchlist moves, name
+   releases and price alerts. Logged in -> POST; logged out -> local. */
+async function platformNotify(type,title,body,dedupe,linkTab){
+  const item={type:type||'info',title:title||'',body:body||'',dedupe_key:dedupe||null,link_tab:linkTab||null};
+  if(authUser){
+    try{await userApi('notification',item);v4.notifications=null;loadNotifications().catch(()=>{});return;}
+    catch(e){if(e.configured!==false&&!/驗證|Verify/.test(e.message))return;}
+  }
+  const list=localNotifs();
+  if(item.dedupe_key&&list.some(n=>n.dedupe_key===item.dedupe_key))return;
+  list.unshift({...item,id:'local-'+Date.now(),created_at:new Date().toISOString(),read:false});
+  saveLocalNotifs();syncNotifBadge();
+  if(!$('#tab-profile')?.hidden)renderProfile();
+}
+async function loadNotifications(){
+  if(!authUser){v4.notifications=[];syncNotifBadge();return;}
+  try{const j=await userApi('notifications');v4.notifications=arrOf(j,['notifications','items']);}
+  catch{v4.notifications=v4.notifications||[];}
+  syncNotifBadge();
+}
+async function loadFavorites(force){
+  if(v4.favLoaded&&!force)return;
+  if(!authUser){v4.favLoaded=true;return;}
+  try{
+    const j=await userApi('favorites');
+    v4.favorites=new Map(arrOf(j,['favorites','items']).map(f=>[String(f.listing_id??f.listing?.id??f.id),f]));
+  }catch{v4.favorites=new Map();}
+  v4.favLoaded=true;
+  checkFavoriteDrops();
+}
+function checkFavoriteDrops(){
+  for(const f of v4.favorites.values()){
+    const now=Number(f.listing?.price_twd??f.price_twd),was=Number(f.price_at_save);
+    if(now>0&&was>0&&now<was){
+      platformNotify('favorite_drop',t('fav_price_drop').split('：')[0],
+        tf('fav_price_drop',{old:nt(was),now:nt(now)}),
+        'fav-drop-'+(f.listing_id??f.id)+'-'+now,'profile');
+    }
+  }
+}
+async function loadFollows(force){
+  if(v4.followLoaded&&!force)return;
+  if(!authUser){v4.followLoaded=true;return;}
+  try{
+    const j=await userApi('follow');
+    v4.follows=new Set(arrOf(j,['following','follows','items']).map(f=>String(f.seller_username||f.username||f).toLowerCase()));
+  }catch{v4.follows=new Set();}
+  v4.followLoaded=true;
+}
+function sellerBadgesHtml(info){
+  if(!info)return'';
+  const b=[];
+  if(info.blacklisted)b.push(`<span class="badge bad">${esc(t('seller_blacklisted'))}</span>`);
+  if(info.verified)b.push(`<span class="badge good">${esc(t('seller_verified'))}</span>`);
+  if(info.tradeCount)b.push(`<span class="badge">${esc(tf('seller_trades',{n:info.tradeCount}))}</span>`);
+  if(info.positiveRate!=null&&info.ratingCount)b.push(`<span class="badge">${esc(tf('seller_positive',{n:Math.round(info.positiveRate)}))}</span>`);
+  else if(info.avg!=null&&info.ratingCount)b.push(`<span class="badge">★ ${Number(info.avg).toFixed(1)} (${info.ratingCount})</span>`);
+  if(info.listingCount)b.push(`<span class="badge">${esc(tf('seller_listings',{n:info.listingCount}))}</span>`);
+  return b.join(' ');
+}
+/* Batch seller badges: one sellers call for all visible seller slots. */
+async function fillSellerInfo(scope){
+  const slots=[...(scope||document).querySelectorAll('[data-seller-info-for]')];
+  const names=[...new Set(slots.map(x=>x.dataset.sellerInfoFor).filter(Boolean))];
+  const paint=()=>slots.forEach(x=>{
+    if(!document.contains(x))return;
+    const info=v4.sellerInfo.get(x.dataset.sellerInfoFor.toLowerCase());
+    if(info!==undefined){x.innerHTML=sellerBadgesHtml(info);x.removeAttribute('data-seller-info-for');}
+  });
+  paint();
+  const missing=names.filter(n=>!v4.sellerInfo.has(n.toLowerCase())&&!v4.sellerPending.has(n.toLowerCase()));
+  if(!missing.length)return;
+  missing.forEach(n=>v4.sellerPending.add(n.toLowerCase()));
+  try{
+    const j=await adminGet('sellers','usernames='+encodeURIComponent(missing.join(',')));
+    const sellers=j.sellers||{};
+    for(const n of missing)v4.sellerInfo.set(n.toLowerCase(),sellers[n.toLowerCase()]||null);
+  }catch{for(const n of missing)v4.sellerInfo.set(n.toLowerCase(),null);}
+  missing.forEach(n=>v4.sellerPending.delete(n.toLowerCase()));
+  paint();
+}
+function countdownText(iso){
+  const ms=new Date(iso)-Date.now();
+  if(isNaN(ms))return'';
+  if(ms<=0)return t('auction_ended');
+  const mins=Math.floor(ms/60000);
+  if(mins<60)return tf('mins_left',{n:Math.max(1,mins)});
+  if(mins<1440)return tf('hours_left',{n:Math.floor(mins/60)});
+  return tf('days_left',{n:Math.floor(mins/1440)});
+}
+setInterval(()=>{$$('[data-countdown]').forEach(el=>{el.textContent=countdownText(el.dataset.countdown);});},30000);
+function safeVideoEmbed(url){
+  if(!url)return'';
+  let u;try{u=new URL(url);}catch{return'';}
+  if(u.protocol!=='https:')return'';
+  const host=u.hostname.replace(/^www\.|^m\./,'');
+  let src=null;
+  if(host==='youtube.com'||host==='youtube-nocookie.com'){
+    const id=u.searchParams.get('v')||(u.pathname.match(/^\/(?:shorts|embed)\/([\w-]{6,})/)||[])[1];
+    if(id&&/^[\w-]{6,}$/.test(id))src='https://www.youtube-nocookie.com/embed/'+id;
+  }else if(host==='youtu.be'){
+    const id=u.pathname.slice(1);
+    if(/^[\w-]{6,}$/.test(id))src='https://www.youtube-nocookie.com/embed/'+id;
+  }else if(host==='tiktok.com'){
+    const m=u.pathname.match(/\/video\/(\d+)/);
+    if(m)src='https://www.tiktok.com/embed/v2/'+m[1];
+  }
+  if(!src)return'';
+  return`<div class="videowrap"><iframe src="${esc(src)}" title="${esc(t('video'))}" loading="lazy" sandbox="allow-scripts allow-same-origin allow-presentation" referrerpolicy="no-referrer" allowfullscreen></iframe></div>`;
+}
+function antifraudHtml(){
+  const items=t('antifraud_items').split(/[；;]/).map(s=>s.trim()).filter(Boolean);
+  return`<details class="guide antifraud"><summary>${esc(t('antifraud_t'))}</summary><ul class="ldlist">${items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`;
+}
+function healthScore(est){
+  if(!est||!est.ok)return null;
+  const a=est.account||{},rows=[];let score=0;
+  if(est.inventoryPublic){score+=25;rows.push(t('health_inv_public'));}else rows.push(t('health_inv_private'));
+  const years=a.created?Math.max(0,(Date.now()-new Date(a.created))/31557600000):0;
+  const agePts=Math.min(25,Math.round(years*2.5));score+=agePts;
+  rows.push(tf('health_age',{y:years.toFixed(1),n:agePts}));
+  const prev=a.previousNameCount||0,prevPts=prev===0?15:prev<=2?10:prev<=5?5:0;score+=prevPts;
+  rows.push(tf('health_prev',{n:prev,pts:'+'+prevPts}));
+  const risk=est.riskPct||0,riskPts=risk>=-5?20:risk>=-15?14:risk>=-30?8:2;score+=riskPts;
+  rows.push(tf('health_risk',{pct:risk,pts:'+'+riskPts}));
+  const fol=a.followers||0,folPts=fol>=10000?15:fol>=1000?12:fol>=100?8:fol>=10?4:0;score+=folPts;
+  rows.push(tf('health_followers',{n:fmt(fol),pts:'+'+folPts}));
+  return{score:Math.max(0,Math.min(100,score)),rows};
+}
+function adviceHtml(est,price){
+  if(!est||!est.ok||!est.estimateTwd)return'';
+  const bd=[...(est.breakdown||[])].sort((a,b)=>b.nt-a.nt);
+  const total=bd.reduce((s,x)=>s+Math.max(0,x.nt),0)||est.estimateTwd;
+  const lines=[];
+  if(bd[0]&&bd[0].nt>0)lines.push(tf('advice_top',{label:bd[0].label,nt:nt(bd[0].nt),pct:Math.round(bd[0].nt/total*100)}));
+  if(price>0){
+    const pct=Math.round((price/est.estimateTwd-1)*100);
+    lines.push(pct<-10?tf('advice_below',{pct:Math.abs(pct)}):pct>10?tf('advice_above',{pct}):t('advice_fair'));
+  }
+  return`<h5>${esc(t('advice_t'))}</h5><p class="small" style="margin:4px 0">${lines.map(esc).join('<br>')}<br><span class="muted">${esc(t('advice_note'))}</span></p>`;
+}
+function subTabsHtml(kind,items,active){
+  return`<nav class="subtabs" role="tablist" aria-label="${esc(kind)}">${items.map(([id,label,badge])=>
+    `<button type="button" role="tab" aria-selected="${active===id}" class="${active===id?'on':''}" data-subtab="${kind}:${id}">${esc(label)}${badge?` <span class="countbadge" ${badge} hidden></span>`:''}</button>`).join('')}</nav>`;
+}
+function findListing(id){
+  const pools=[mp?.listings,dashListings?.listings,mineData?.listings,
+    [...v4.favorites.values()].map(f=>f.listing).filter(Boolean)];
+  for(const pool of pools){const hit=(pool||[]).find(l=>String(l.id)===String(id));if(hit)return hit;}
+  return null;
+}
+
 const usd=n=>n==null||isNaN(n)?'—':'US$'+Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
 const dateOnly=s=>s?String(s).slice(0,10):'—';
 function robuxText(robux){
@@ -213,10 +525,29 @@ function indexCards(market){
 }
 /* ---- home dashboard ---- */
 let dashMarket=null,dashListings=null;
+function siteBannerHtml(){
+  const st=v4.siteSettings||{};
+  const ann=st.announcement||{},ad=st.ad||{};
+  let h='';
+  if(ann.enabled&&(ann.text||ann.title))h+=`<div class="announce" role="status"><b>${esc(t('announcement'))}</b>${ann.title?` <b>${esc(ann.title)}</b>`:''}<span>${esc(ann.text||'')}</span>${ann.url&&/^https:\/\//.test(ann.url)?` <a href="${esc(ann.url)}" target="_blank" rel="noopener noreferrer">${esc(t('ld_detail'))}</a>`:''}</div>`;
+  if(ad.enabled&&(ad.text||ad.title||ad.image_url||ad.imageUrl)){
+    const inner=`${ad.image_url||ad.imageUrl?`<img src="${esc(ad.image_url||ad.imageUrl)}" alt="" loading="lazy">`:''}<span>${esc(ad.title||ad.text||'')}</span>`;
+    h+=`<div class="adslot"><span class="adlabel">${esc(t('ad_label'))}</span>${ad.url&&/^https:\/\//.test(ad.url)?`<a href="${esc(ad.url)}" target="_blank" rel="noopener noreferrer sponsored">${inner}</a>`:inner}</div>`;
+  }
+  return h;
+}
+function sellerRankHtml(){
+  const r=v4.rankings||{};
+  const sellers=arrOf(r.rankings||r,['sellers','sellerRankings','topSellers']);
+  if(!sellers.length)return'';
+  return`<div class="card" style="max-width:920px;margin:18px auto 8px"><h3 style="margin-top:0">${esc(t('rank_sellers'))}</h3>${
+    sellers.slice(0,10).map((x,i)=>`<div class="rankrow"><span>${i+1}. <button type="button" data-seller="${esc(x.username||x.seller_username||'')}">${esc(x.username||x.seller_username||'—')}</button></span><span class="muted">${x.avg!=null?'★ '+Number(x.avg).toFixed(1):''}${x.tradeCount!=null?'・'+esc(tf('seller_trades',{n:x.tradeCount})):''}${x.positiveRate!=null?'・'+esc(tf('seller_positive',{n:Math.round(x.positiveRate)})):''}</span></div>`).join('')}</div>`;
+}
 function renderDashboard(){
   const el=$('#dashboard'),le=$('#dashListings');if(!el)return;
-  if(dashMarket)el.innerHTML=`<div class="dashwrap"><h3>${esc(t('dash_title'))}</h3>${indexCards(dashMarket)}</div>`;
-  else el.innerHTML='';
+  const banner=siteBannerHtml();
+  if(dashMarket)el.innerHTML=`<div class="dashwrap">${banner}<h3>${esc(t('dash_title'))}</h3>${indexCards(dashMarket)}</div>${sellerRankHtml()}`;
+  else el.innerHTML=banner?`<div class="dashwrap">${banner}</div>${sellerRankHtml()}`:'';
   if(!le)return;
   if(!dashListings||dashListings.configured===false){le.innerHTML='';return;}
   const items=(dashListings.listings||[]).slice(0,5);
@@ -227,12 +558,16 @@ function renderDashboard(){
   fillEstimates(le);
 }
 async function loadDashboard(){
-  const [m,l]=await Promise.allSettled([
+  const [m,l,st,rk]=await Promise.allSettled([
     cachedGet('/api/admin-records?action=market'),
-    cachedGet('/api/admin-records?action=listings&sort=new')]);
+    cachedGet('/api/admin-records?action=listings&sort=new'),
+    cachedGet('/api/admin-records?action=site-settings'),cachedGet('/api/admin-records?action=rankings')]);
   if(m.status==='fulfilled'&&m.value.ok)dashMarket=m.value.json;
   if(l.status==='fulfilled'&&l.value.ok)dashListings=l.value.json;
+  if(st.status==='fulfilled'&&st.value.ok)v4.siteSettings=st.value.json.settings||st.value.json;
+  if(rk.status==='fulfilled'&&rk.value.ok)v4.rankings=rk.value.json;
   renderDashboard();
+  maybeOpenListingParam();
 }
 /* ---- market tab ---- */
 let marketData=null,marketLoaded=false;
@@ -279,8 +614,9 @@ function renderMarket(){
     <p class="srcnote">${esc(date)}・${esc(t('listing_not_sale'))}</p></div>
   </div>
   <div class="card"><h3>${esc(t('market_coll'))}</h3>${collRows.length?table([t('col_name'),t('col_rap'),t('col_value')],collRows):`<p class="muted">${esc(t('no_data'))}</p>`}
-   <p class="srcnote">${esc(tf('src_date',{src,date}))}</p></div>`;
+   <p class="srcnote">${esc(tf('src_date',{src,date}))}</p></div>${marketExtraHtml()}`;
   requestAnimationFrame(()=>{
+    drawHistoryCharts();
     drawChart($('#ageChart'),[...(m.ageSeries||[])].sort((a,b)=>a.year-b.year).map(p=>({x:p.year,y:p.valueR})),v=>fmt(v));
     drawChart($('#actChart'),(m.activitySeries||[]).map(p=>({x:String(p.date).slice(5),y:p.avgEstimate})),v=>nt(v));
   });
@@ -290,11 +626,123 @@ async function loadMarket(){
   try{
     const res=await cachedGet('/api/admin-records?action=market');
     if(!res.ok)throw new Error(res.json?.error||('HTTP '+res.status));
-    marketData=res.json;marketLoaded=true;renderMarket();
+    marketData=res.json;marketLoaded=true;renderMarket();loadMarketExtra();
   }catch(e){const el=$('#marketRoot');if(el){el.innerHTML=`<div class="card"><h2>${esc(t('market_title'))}</h2>${errorHtml(t('load_fail'))}</div>`;const r=el.querySelector('[data-retry]');if(r)r.onclick=()=>{marketLoaded=false;loadMarket();};}}
 }
+/* v4 market center: price history / index movers / hot assets / forecast.
+   History shapes are normalized defensively; missing table -> hint only. */
+function historySeries(j){
+  if(!j||j.configured===false)return[];
+  const rows=arrOf(j,['rows']);
+  if(rows.length&&rows[0].kind){
+    const byDate=new Map();
+    for(const r of rows){
+      const d=String(r.date||'').slice(0,10);if(!d)continue;
+      const row=byDate.get(d)||{x:d,robux:null,coll:null,avg:null,value:null};
+      if(r.kind==='robux')row.robux=Number(r.value);
+      else if(r.kind==='collectible')row.coll=Number(r.value);
+      byDate.set(d,row);
+    }
+    return[...byDate.values()].sort((a,b)=>a.x.localeCompare(b.x));
+  }
+  const raw=arrOf(j,['history','series','points','items','records']);
+  const num=(o,keys)=>{for(const k of keys)if(o?.[k]!=null&&!isNaN(o[k]))return Number(o[k]);return null;};
+  let pts=raw.map(o=>({x:String(o.date||o.at||o.day||o.created_at||'').slice(0,10),
+    robux:num(o,['robux','robuxUsd','robux_usd','rate']),
+    coll:num(o,['collectibleMedian','collectible_median','medianValue','median_value','coll']),
+    avg:num(o,['avgEstimate','avg_estimate','average','avg']),
+    value:num(o,['value','price','index'])}))
+    .filter(p=>p.x&&(p.robux!=null||p.coll!=null||p.avg!=null||p.value!=null))
+    .sort((a,b)=>a.x.localeCompare(b.x));
+  if(!pts.length&&j.series&&typeof j.series==='object'&&!Array.isArray(j.series)){
+    const byDate=new Map();
+    for(const[key,arr]of Object.entries(j.series)){
+      if(!Array.isArray(arr))continue;
+      for(const o of arr){
+        const d=String(o.date||o.at||o.x||'').slice(0,10);if(!d)continue;
+        const row=byDate.get(d)||{x:d};row[key]=Number(o.value??o.y);byDate.set(d,row);
+      }
+    }
+    pts=[...byDate.values()].sort((a,b)=>a.x.localeCompare(b.x))
+      .map(p=>({x:p.x,robux:p.robux??null,coll:p.collectibleMedian??p.coll??null,avg:p.avgEstimate??p.avg??null,value:p.value??null}));
+  }
+  return pts;
+}
+function pctChange(a,b){return a>0&&b!=null?((b-a)/a*100):null;}
+function forecastOf(vals){
+  const ys=vals.filter(v=>v!=null&&v>0);
+  if(ys.length<3)return null;
+  const n=ys.length,mx=(n-1)/2,my=ys.reduce((s,v)=>s+v,0)/n;
+  let num=0,den=0;ys.forEach((y,i)=>{num+=(i-mx)*(y-my);den+=(i-mx)**2;});
+  const slope=den?num/den:0;
+  return Math.max(0,my+slope*(n-mx));
+}
+function marketExtraHtml(){
+  const ex=v4.marketExtra;
+  if(!ex)return`<div class="card"><h3>${esc(t('market_history'))}</h3>${skeletonHtml(2)}</div>`;
+  if(ex.configured===false)return`<div class="card"><h3>${esc(t('market_history'))}</h3><p class="muted">${esc(t('not_configured'))}</p></div>`;
+  const pts=historySeries(ex.history);
+  const seriesDef=[['coll',t('dash_coll'),v=>fmt(v)+' R$'],['avg',t('market_activity'),v=>nt(v)],['robux',t('dash_robux'),v=>'US$'+Number(v).toFixed(4)],['value',t('market_index'),v=>fmt(v)]];
+  const avail=seriesDef.filter(([k])=>pts.filter(p=>p[k]!=null).length>=2);
+  const movers=avail.map(([k,label,f])=>{
+    const vals=pts.map(p=>p[k]).filter(v=>v!=null);
+    const ch=pctChange(vals[0],vals[vals.length-1]);
+    return{label,last:vals[vals.length-1],ch,f,fc:forecastOf(vals)};
+  }).sort((a,b)=>Math.abs(b.ch||0)-Math.abs(a.ch||0));
+  const hot=arrOf(v4.rankings?.rankings||v4.rankings||{},['hotAssets','assets','hot','collectibles']);
+  const histRows=arrOf(ex.history,['rows']).filter(r=>r.kind==='toycode'||r.kind==='gamepass');
+  if(histRows.length){
+    const byKey=new Map();
+    for(const r of histRows){const k=r.kind+':'+r.item_key;if(!byKey.has(k))byKey.set(k,[]);byKey.get(k).push(r);}
+    for(const list of byKey.values()){
+      list.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+      if(list.length<2)continue;
+      const ch=pctChange(Number(list[0].value),Number(list[list.length-1].value));
+      if(ch!=null)movers.push({label:list[0].name,last:Number(list[list.length-1].value),ch,f:v=>'US$'+Number(v).toFixed(2),fc:forecastOf(list.map(x=>Number(x.value)))});
+    }
+    movers.sort((a,b)=>Math.abs(b.ch||0)-Math.abs(a.ch||0));
+  }
+  const hotRows=hot.slice(0,10).map(x=>`<tr><td>${esc(x.name||x.asset_name||x.username||'—')}</td><td class="num">${x.rap!=null?fmt(x.rap):x.value!=null?(x.unit&&String(x.unit).startsWith('USD')?'US$'+Number(x.value).toFixed(2):fmt(x.value)):x.count!=null?fmt(x.count):'—'}</td><td class="num">${x.changePct!=null||x.change!=null?((x.changePct??x.change)>=0?'+':'')+Number(x.changePct??x.change).toFixed(1)+'%':'—'}</td></tr>`);
+  return`<div class="grid g2">
+   <div class="card"><h3>${esc(t('market_history'))}</h3>
+    ${avail.length?avail.map(([k,label])=>`<p class="small muted" style="margin:10px 0 2px">${esc(label)}</p><div class="chartwrap"><canvas class="pchart" data-hist-chart="${k}"></canvas></div>`).join('')
+      :`<p class="muted">${esc(t('market_activity_none'))}</p>`}</div>
+   <div class="card"><h3>${esc(t('market_index'))}</h3>
+    ${movers.length?table([t('col_name'),t('col_price'),'+/−'],movers.map(m=>`<tr><td>${esc(m.label)}</td><td class="num">${esc(m.f(m.last))}</td><td class="num ${m.ch>=0?'ok':'err'}">${m.ch==null?'—':(m.ch>=0?'+':'')+m.ch.toFixed(1)+'%'}</td></tr>`))
+      :`<p class="muted">${esc(t('no_data'))}</p>`}
+    <h3>${esc(t('market_forecast'))}</h3>
+    ${movers.some(m=>m.fc!=null)?table([t('col_name'),t('forecast_next')],movers.filter(m=>m.fc!=null).map(m=>`<tr><td>${esc(m.label)}</td><td class="num">${esc(m.f(m.fc))}</td></tr>`))
+      :`<p class="muted">${esc(t('no_data'))}</p>`}
+    <p class="srcnote">${esc(t('forecast_note'))}</p></div>
+  </div>
+  <div class="card"><h3>${esc(t('market_hot'))}</h3>
+   ${hotRows.length?table([t('col_name'),'RAP / value','+/−'],hotRows):`<p class="muted">${esc(t('no_data'))}</p>`}</div>`;
+}
+function drawHistoryCharts(){
+  const pts=historySeries(v4.marketExtra?.history);
+  const fmts={coll:v=>fmt(v),avg:v=>nt(v),robux:v=>'US$'+Number(v).toFixed(3),value:v=>fmt(v)};
+  $$('[data-hist-chart]').forEach(cv=>{
+    const k=cv.dataset.histChart;
+    drawChart(cv,pts.filter(p=>p[k]!=null).map(p=>({x:p.x.slice(5),y:p[k]})),fmts[k]||(v=>fmt(v)));
+  });
+}
+async function loadMarketExtra(){
+  if(!v4.recordPricesSent){
+    v4.recordPricesSent=true;
+    fetchJson('/api/admin-records?action=record-prices',{method:'POST'}).catch(()=>{}); /* once per session */
+  }
+  try{
+    const[hist,rk]=await Promise.allSettled([adminGet('price-history'),cachedGet('/api/admin-records?action=rankings')]);
+    if(rk.status==='fulfilled'&&rk.value.ok)v4.rankings=rk.value.json;
+    v4.marketExtra=hist.status==='fulfilled'
+      ?(hist.value.configured===false?{configured:false}:{history:hist.value})
+      :{configured:false};
+  }catch{v4.marketExtra={configured:false};}
+  if(marketLoaded)renderMarket();
+}
 /* ---- marketplace ---- */
-const mp={loaded:false,listings:null,wants:null,configured:true,q:'',maxPrice:'',sort:'new',sellerPanel:null,msg:''};
+const mp={loaded:false,listings:null,wants:null,configured:true,q:'',minPrice:'',maxPrice:'',sort:'new',type:'',sellerPanel:null,msg:'',
+ ageMin:'',discount:'',hasHeadless:false,hasKorblox:false,advOpen:false,inboxLoaded:false,discLoaded:false};
 function captureForm(rootId){
   const vals={};const root=$(rootId);if(!root)return vals;
   root.querySelectorAll('input,textarea,select').forEach(el=>{if(el.id)vals[el.id]=el.value;});
@@ -362,16 +810,22 @@ function highlightTagsHtml(est){
   if(est.account?.created)tags.push(ageYearsText(est.account.created));
   return tags.slice(0,5).map(x=>`<span class="htag">${esc(x)}</span>`).join('');
 }
-function listingDetailHtml(est,price){
+function listingDetailHtml(est,price,listing){
   if(!est||!est.ok)return`<p class="small muted">${esc(t('mp_est_fail'))}</p>`;
   const a=est.account||{},h=est.highlights||{};
   const total=(est.breakdown||[]).reduce((sum,x)=>sum+x.nt,0)||est.estimateTwd||1;
   const bd=(est.breakdown||[]).map(x=>{const v=Math.max(0,Number(x.nt)||0);return `<div class="bdrow"><span>${esc(x.label)}</span><span class="bdbar"><i style="width:${Math.max(2,Math.round(v/total*100))}%"></i></span><b>${nt(v)}</b><span class="muted">${Math.round(v/total*100)}%</span></div>`;}).join('');
   const topColl=(h.topCollectibles||[]).map(x=>`<li>${esc(x.name)}${x.qty>1?' ×'+x.qty:''} <span class="muted">RAP ${fmt(x.rap)}${x.value?'・value '+fmt(x.value):''}</span></li>`).join('');
+  const collImgs=(h.topCollectibles||[]).slice(0,12).map(x=>x.thumb
+    ?`<figure class="collimg"><img src="${esc(x.thumb)}" alt="${esc(x.name||'')}" loading="lazy"><figcaption>${esc(x.name||'')}</figcaption></figure>`
+    :`<figure class="collimg"><span class="thumbph">${esc(t('no_official_img'))}</span><figcaption>${esc(x.name||'')}</figcaption></figure>`).join('');
+  const health=healthScore(est);
   const gps=(h.notableGamepasses||[]).map(x=>`<span class="htag">${esc(x.game?x.game+'・':'')}${esc(x.name)}${x.price?' ('+fmt(x.price)+' R$)':''}</span>`).join('');
   const bundles=(h.bundles||[]).map(x=>`<span class="htag">${esc(x)}</span>`).join('');
   const lo=Math.round(est.estimateTwd*0.68),hi=Math.round(est.estimateTwd*1.12);
   return`<div class="lddetail">
+   ${a.avatarFull?`<figure class="avatarfull"><img src="${esc(a.avatarFull)}" alt="${esc(t('avatar_full'))}" loading="lazy"><figcaption>${esc(t('avatar_full'))}</figcaption></figure>`:''}
+   ${listing?.video_url?safeVideoEmbed(listing.video_url):''}
    <div class="ldgrid">
     <div><span class="muted">${esc(t('ld_created'))}</span><b>${esc(dateOnly(a.created))}（${esc(ageYearsText(a.created))}）</b></div>
     <div><span class="muted">${esc(t('ld_followers'))}</span><b>${a.followers==null?'—':fmt(a.followers)}</b></div>
@@ -385,7 +839,14 @@ function listingDetailHtml(est,price){
    ${topColl?`<p class="small muted" style="margin:8px 0 2px">${esc(t('ld_top_coll'))}</p><ul class="ldlist">${topColl}</ul>`:''}
    ${gps?`<p class="small muted" style="margin:8px 0 4px">${esc(t('ld_notable_gp'))}（${esc(tf('ld_gp_count',{n:h.gamepassCount||0}))}）</p><div class="htagrow">${gps}</div>`:''}
    ${bundles?`<p class="small muted" style="margin:8px 0 4px">${esc(t('ld_bundles'))}（${esc(tf('ld_bundle_count',{n:h.bundleCount||0}))}）</p><div class="htagrow">${bundles}</div>`:''}
+   ${collImgs?`<h5>${esc(t('top_coll_imgs'))}</h5><div class="collimgrow">${collImgs}</div>`:''}
    <p class="small" style="margin:10px 0 0">${esc(t('ld_suggest'))}：${esc(t('ld_quick'))} ${nt(lo)}・${esc(t('ld_fair2'))} ${nt(est.estimateTwd)}・${esc(t('ld_opt'))} ${nt(hi)}</p>
+   ${adviceHtml(est,price)}
+   ${health?`<h5>${esc(t('health_t'))} <span class="badge ${health.score>=70?'good':health.score>=45?'warn':'bad'}">${health.score} / 100</span></h5><ul class="ldlist">${health.rows.map(r=>`<li>${esc(r)}</li>`).join('')}</ul><p class="small muted">${esc(t('health_note'))}</p>`:''}
+   ${listing?.id!=null?`<div data-similar-for="${esc(listing.id)}" data-similar-est="${est.estimateTwd||''}"></div>
+   <div data-offers-for="${esc(listing.id)}"></div>
+   ${offerFormHtml(listing)}`:''}
+   ${antifraudHtml()}
   </div>`;
 }
 /* v3.2.1：估價失敗/partial 自動重試一次（失敗結果後端不快取，
@@ -427,7 +888,7 @@ async function fillSellerReps(scope){
 }
 async function fillEstimates(root){
   const scope=root||document;
-  fillSellerReps(scope);
+  fillSellerReps(scope);fillSellerInfo(scope);
   const slots=[...scope.querySelectorAll('[data-est-for],[data-est-detail-for],[data-est-tags-for],[data-est-avatar-for]')];
   if(!slots.length)return;
   const names=[...new Set(slots.map(x=>x.dataset.estFor||x.dataset.estDetailFor||x.dataset.estTagsFor||x.dataset.estAvatarFor).filter(Boolean))];
@@ -440,37 +901,88 @@ async function fillEstimates(root){
       if(!name||!chunk.includes(name))continue;
       const est=estimates[name.toLowerCase()]||null;
       if(slot.dataset.estFor){slot.innerHTML=estimateHtml(est,Number(slot.dataset.estPrice)||0);slot.removeAttribute('data-est-for');}
-      else if(slot.dataset.estDetailFor){slot.innerHTML=listingDetailHtml(est,Number(slot.dataset.estPrice)||0);slot.removeAttribute('data-est-detail-for');}
+      else if(slot.dataset.estDetailFor){slot.innerHTML=listingDetailHtml(est,Number(slot.dataset.estPrice)||0,slot.dataset.listingId?findListing(slot.dataset.listingId):null);slot.removeAttribute('data-est-detail-for');}
       else if(slot.dataset.estTagsFor){slot.innerHTML=highlightTagsHtml(est);slot.removeAttribute('data-est-tags-for');}
       else if(slot.dataset.estAvatarFor){
         if(est?.account?.avatar)slot.innerHTML=`<img src="${esc(est.account.avatar)}" alt="" loading="lazy">`;
         slot.removeAttribute('data-est-avatar-for');
       }
     }
+    applyListingDomFilters();
   }
+}
+
+function isAuction(l){return l.listing_type==='auction'||!!l.auction_ends_at;}
+function isPromoted(l){return l.promoted_until&&new Date(l.promoted_until)>new Date();}
+function offerFormHtml(l){
+  if(l.id==null)return'';
+  const auction=isAuction(l);
+  return`<div class="offerbox"><label class="f" for="offer-${esc(l.id)}">${esc(auction?t('place_bid'):t('make_offer'))}</label>
+   <div class="controls" style="margin:6px 0 0"><input type="number" min="1" inputmode="numeric" id="offer-${esc(l.id)}" placeholder="${esc(t('offer_amount'))}">
+   <button class="btn small" type="button" data-offer-submit="${esc(l.id)}" data-offer-kind="${auction?'bid':'offer'}">${esc(auction?t('place_bid'):t('make_offer'))}</button></div></div>`;
+}
+function listingBadgesHtml(l){
+  const b=[];
+  if(isPromoted(l))b.push(`<span class="badge promoted">${esc(t('promoted'))}</span>`);
+  if(isAuction(l))b.push(`<span class="badge warn">${esc(t('auction'))}</span>`);
+  if(l.ownership_verified)b.push(`<span class="badge good">${esc(t('own_verified'))}</span>`);
+  else if(l.id!=null)b.push(`<span class="badge">${esc(t('own_unverified'))}</span>`);
+  if(l.anomaly)b.push(`<span class="badge bad" title="${esc(t('anomaly_note'))}">${esc(t('anomaly_warn'))}</span>`);
+  return b.length?`<div class="htagrow lbadges">${b.join(' ')}</div>`:'';
+}
+function listingMetaExtraHtml(l){
+  const rows=[];
+  if(isAuction(l)&&l.auction_ends_at)rows.push(`${esc(t('auction_ends'))}：${esc(dateOnly(l.auction_ends_at))} <span class="badge warn" data-countdown="${esc(l.auction_ends_at)}">${esc(countdownText(l.auction_ends_at))}</span> <span data-highest-bid="${esc(l.id??'')}">${l.highest_bid!=null||l.highestBid!=null?esc(t('highest_bid'))+' '+nt(l.highest_bid??l.highestBid):''}</span>`);
+  if(l.expires_at)rows.push(`${esc(t('expires'))}：${esc(dateOnly(l.expires_at))}${new Date(l.expires_at)<new Date()?' <span class="badge bad">'+esc(t('expired'))+'</span>':''}`);
+  if(l.anomaly)rows.push(`<span class="err">${esc(t('anomaly_note'))}</span>`);
+  return rows.length?`<div class="lmeta">${rows.join('<br>')}</div>`:'';
+}
+function listingActionsHtml(l){
+  if(l.id==null)return'';
+  const fav=v4.favorites.has(String(l.id));
+  const seller=l.seller_username||'';
+  const following=seller&&v4.follows.has(seller.toLowerCase());
+  return`<div class="controls lactions lactions2">
+    <button class="btn ghost small favbtn${fav?' on':''}" type="button" data-fav="${esc(l.id)}" aria-pressed="${fav}" aria-label="${esc(fav?t('fav_remove'):t('fav_add'))}"><span class="heart" aria-hidden="true">${fav?'♥':'♡'}</span> ${esc(t('fav_add'))}</button>
+    ${seller?`<button class="btn ghost small" type="button" data-msg-seller="${esc(seller)}" data-msg-listing="${esc(l.id)}">${esc(t('msg_seller'))}</button>
+    <button class="btn ghost small" type="button" data-follow="${esc(seller)}" aria-pressed="${!!following}">${esc(following?t('following'):t('follow_seller'))}</button>`:''}
+    <details class="reportfold"><summary>${esc(t('report'))}</summary>
+     <div class="reportbox">
+      <label class="f">${esc(t('report_reason'))}</label>
+      <select id="rep-reason-${esc(l.id)}">${['scam','fake','price','abuse','other'].map(r=>`<option value="${r}">${esc(t('report_'+r))}</option>`).join('')}</select>
+      <label class="f">${esc(t('report_detail'))}</label>
+      <input type="text" id="rep-detail-${esc(l.id)}" maxlength="500">
+      <div class="controls"><button class="btn small" type="button" data-report-submit="${esc(l.id)}">${esc(t('report_submit'))}</button></div>
+     </div></details>
+   </div>`;
 }
 function listingCard(l){
   const acc=l.account_username||'';
   const est=l._est||(acc?estStore.get(acc.toLowerCase()):null);
   const avatar=est?.account?.avatar?`<img src="${esc(est.account.avatar)}" alt="" loading="lazy">`:'';
-  return`<div class="listing">
+  const shareUrl=location.protocol.startsWith('http')?location.origin+location.pathname+'?listing='+encodeURIComponent(l.id??''):location.href;
+  return`<div class="listing${isPromoted(l)?' is-promoted':''}" ${l.id!=null?`data-listing-card="${esc(l.id)}" data-acc="${esc(acc)}" data-price="${Number(l.price_twd)||0}"`:''}>
    <div class="lhead"><span class="lavatar" ${acc&&!avatar?`data-est-avatar-for="${esc(acc)}"`:''}>${avatar}</span>
     <div class="lheadmain"><h4>${esc(l.title||acc||'')}</h4>
     <div class="lmeta">${esc(t('mp_account'))}：${esc(acc||'—')}${est?.account?.displayName&&est.account.displayName!==acc?'（'+esc(est.account.displayName)+'）':''}</div></div>
     <div class="lprice">${nt(l.price_twd)}</div></div>
+   ${listingBadgesHtml(l)}
    <div class="lmeta">${estSlotHtml(l)}</div>
    <div class="htagrow" ${acc&&!est?`data-est-tags-for="${esc(acc)}"`:''}>${est?highlightTagsHtml(est):''}</div>
+   ${listingMetaExtraHtml(l)}
    <div class="lmeta">${esc(t('mp_seller'))}：<button class="sellerbtn" type="button" data-seller="${esc(l.seller_username||'')}">${esc(l.seller_username||'—')}</button>
+    <span class="sellerbadges" ${l.seller_username?`data-seller-info-for="${esc(l.seller_username)}"`:''}></span>
     <span class="muted" ${l.seller_username?`data-rep-for="${esc(l.seller_username)}"`:''}></span>・${esc(relTime(l.created_at))}<br>
    ${esc(t('mp_contact'))}：${esc(l.contact||'—')}</div>
    ${l.description?`<p class="ldesc">${esc(l.description)}</p>`:''}
-   <details class="lddetails"><summary>${esc(t('ld_detail'))}</summary>
-    <div ${acc&&!est?`data-est-detail-for="${esc(acc)}" data-est-price="${Number(l.price_twd)||0}"`:''}>${est?listingDetailHtml(est,Number(l.price_twd)||0):`<p class="small muted"><span class="estskel">${esc(t('ld_loading_detail'))}</span></p>`}</div>
+   <details class="lddetails" ${l.id!=null?`data-detail-for="${esc(l.id)}"`:''}><summary>${esc(t('ld_detail'))}</summary>
+    <div ${acc&&!est?`data-est-detail-for="${esc(acc)}" data-est-price="${Number(l.price_twd)||0}" ${l.id!=null?`data-listing-id="${esc(l.id)}"`:''}`:''}>${est?listingDetailHtml(est,Number(l.price_twd)||0,l):`<p class="small muted"><span class="estskel">${esc(t('ld_loading_detail'))}</span></p>`}</div>
    </details>
+   ${listingActionsHtml(l)}
    <div class="controls lactions">
     ${acc?`<button class="btn small" type="button" data-listing-full="${esc(acc)}">${esc(t('ld_full'))}</button>`:''}
-    <button class="btn ghost small" type="button" data-listing-copy data-title="${esc(l.title||'')}" data-acc="${esc(acc)}" data-price="${Number(l.price_twd)||0}" data-seller="${esc(l.seller_username||'')}" data-contact="${esc(l.contact||'')}" data-desc="${esc(l.description||'')}">${esc(t('ld_copy'))}</button>
-    <button class="btn ghost small" type="button" data-listing-share data-title="${esc(l.title||'')}" data-acc="${esc(acc)}" data-price="${Number(l.price_twd)||0}" data-seller="${esc(l.seller_username||'')}" data-contact="${esc(l.contact||'')}" data-desc="${esc(l.description||'')}">${esc(t('ld_share'))}</button>
+    <button class="btn ghost small" type="button" data-listing-copy data-title="${esc(l.title||'')}" data-acc="${esc(acc)}" data-price="${Number(l.price_twd)||0}" data-seller="${esc(l.seller_username||'')}" data-contact="${esc(l.contact||'')}" data-desc="${esc(l.description||'')}" data-id="${esc(l.id??'')}">${esc(t('ld_copy'))}</button>
+    <button class="btn ghost small" type="button" data-listing-share data-title="${esc(l.title||'')}" data-acc="${esc(acc)}" data-price="${Number(l.price_twd)||0}" data-seller="${esc(l.seller_username||'')}" data-contact="${esc(l.contact||'')}" data-desc="${esc(l.description||'')}" data-id="${esc(l.id??'')}" data-url="${esc(shareUrl)}">${esc(t('ld_share'))}</button>
    </div></div>`;
 }
 function wantCard(w){
@@ -489,34 +1001,105 @@ function field(id,label,type,full){
 function textareaField(id,label,lim){
   return`<div class="full"><label class="f" for="${id}">${esc(label)} <span class="charcount" data-count-for="${id}">0/${lim}</span></label><textarea id="${id}" maxlength="${lim}"></textarea></div>`;
 }
+
+function listingMatchesFrontend(card){
+  const acc=(card.dataset.acc||'').toLowerCase(),price=Number(card.dataset.price)||0;
+  const est=acc?estStore.get(acc):null;
+  if(!mp.ageMin&&!mp.discount&&!mp.hasHeadless&&!mp.hasKorblox)return true;
+  if(!est||!est.ok)return true; /* estimate pending: show, re-apply when it lands */
+  if(mp.ageMin){
+    const created=est.account?.created;
+    const years=created?(Date.now()-new Date(created))/31557600000:0;
+    if(years<Number(mp.ageMin))return false;
+  }
+  if(mp.hasHeadless&&!est.highlights?.headless)return false;
+  if(mp.hasKorblox&&!est.highlights?.korblox)return false;
+  if(mp.discount&&est.estimateTwd>0&&price>0){
+    if((1-price/est.estimateTwd)*100<Number(mp.discount))return false;
+  }
+  return true;
+}
+function applyListingDomFilters(){
+  const grid=$('#mpListingGrid');if(!grid)return;
+  const cards=[...grid.querySelectorAll('[data-listing-card]')];
+  let visible=0;
+  for(const card of cards){
+    const show=listingMatchesFrontend(card);
+    card.hidden=!show;if(show)visible++;
+  }
+  if(mp.sort==='discount'||mp.sort==='estimate'){
+    const key=card=>{
+      const est=estStore.get((card.dataset.acc||'').toLowerCase());
+      if(!est?.ok||!est.estimateTwd)return -Infinity;
+      return mp.sort==='estimate'?est.estimateTwd:(1-(Number(card.dataset.price)||0)/est.estimateTwd);
+    };
+    cards.sort((a,b)=>key(b)-key(a)).forEach(c=>grid.appendChild(c));
+  }
+  const count=$('#mpCount');
+  if(count)count.textContent=tf('mp_count',{n:visible});
+  const pending=$('#mpFilterPending');
+  if(pending){
+    const anyPending=cards.some(c=>{const a=(c.dataset.acc||'').toLowerCase();return a&&!estStore.has(a);});
+    pending.hidden=!(anyPending&&(mp.ageMin||mp.discount||mp.hasHeadless||mp.hasKorblox||mp.sort==='discount'||mp.sort==='estimate'));
+  }
+}
+function mpPanel(id,html){
+  return`<div class="subpanel" data-subpanel="mp:${id}" ${v4.mpSub===id?'':'hidden'}>${html}</div>`;
+}
 function renderMarketplace(keepForm){
   const el=$('#marketplaceRoot');if(!el)return;
   const vals=keepForm?captureForm('#marketplaceRoot'):{};
   const disclaimer=`<div class="disclaimer"><b>${esc(t('mp_disclaimer_t'))}</b>${esc(t('mp_disclaimer'))}</div>`;
   if(!mp.loaded){el.innerHTML=`<div class="card"><h2>${esc(t('mp_title'))}</h2>${disclaimer}${skeletonHtml(4)}</div>`;return;}
-  if(!mp.configured){
-    el.innerHTML=`<div class="card"><h2>${esc(t('mp_title'))}</h2>${disclaimer}<p class="muted" style="text-align:center;padding:28px 0">${esc(t('mp_soon'))}</p></div>`;return;
-  }
+  const notConfigured=!mp.configured;
   const listings=mp.listings||[],wants=mp.wants||[];
-  el.innerHTML=`<div class="card"><h2>${esc(t('mp_title'))}</h2>${disclaimer}<details class="guide"><summary>${esc(t('mp_guide_t'))}</summary><div class="small"><p>${esc(t('mp_guide'))}</p></div></details>
-   ${mp.msg?`<p class="ok">${esc(mp.msg)}</p>`:''}
-   <h3>${esc(t('mp_listings'))}</h3>
-   <div class="controls"><input type="text" id="mpQ" placeholder="${esc(t('mp_search_ph'))}" value="${esc(mp.q)}">
+  const anyFilter=mp.q||mp.minPrice||mp.maxPrice||mp.type||mp.ageMin||mp.discount||mp.hasHeadless||mp.hasKorblox;
+  const listingsPanel=notConfigured?`<div class="card"><p class="muted" style="text-align:center;padding:28px 0">${esc(t('mp_soon'))}</p></div>`:`<div class="card">
+   <div class="controls"><input type="text" id="mpQ" list="mpSuggest" autocomplete="off" placeholder="${esc(t('mp_search_ph'))}" value="${esc(mp.q)}"><datalist id="mpSuggest"></datalist>
+    <input type="number" id="mpMin" placeholder="${esc(t('f_min_price'))}" value="${esc(mp.minPrice)}">
     <input type="number" id="mpMax" placeholder="${esc(t('mp_max_ph'))}" value="${esc(mp.maxPrice)}">
-    <select id="mpSort"><option value="new" ${mp.sort==='new'?'selected':''}>${esc(t('mp_sort_new'))}</option>
+    <select id="mpSort" aria-label="sort"><option value="new" ${mp.sort==='new'?'selected':''}>${esc(t('mp_sort_new'))}</option>
      <option value="priceAsc" ${mp.sort==='priceAsc'?'selected':''}>${esc(t('mp_sort_asc'))}</option>
-     <option value="priceDesc" ${mp.sort==='priceDesc'?'selected':''}>${esc(t('mp_sort_desc'))}</option></select>
-    <button class="btn" id="mpFilter" type="button">${esc(t('mp_filter'))}</button>${(mp.q||mp.maxPrice)?`<button class="btn ghost" id="mpClear" type="button">${esc(t('mp_clear'))}</button>`:''}</div><p class="small muted" style="margin:2px 0 10px">${esc(tf('mp_count',{n:listings.length}))}${mp.q||mp.maxPrice?'（已套用篩選）':''}</p>
-   <div id="sellerPanel">${mp.sellerPanel||''}</div>
-   ${listings.length?`<div class="listinggrid">${listings.map(listingCard).join('')}</div>`:`<div class="emptybox"><b>${esc(t('mp_empty_t'))}</b><p>${esc(t('mp_empty_p'))}</p><div class="controls" style="justify-content:center">${(mp.q||mp.maxPrice)?`<button class="btn ghost small" type="button" id="mpClear2">${esc(t('mp_clear'))}</button>`:''}<button class="btn small" type="button" id="mpGoPost">${esc(t('mp_post_first'))}</button></div></div>`}
-  </div>
-  <div class="card"><h3>${esc(t('mp_wants'))}</h3><p class="small muted">${esc(tf('mp_wants_count',{n:wants.length}))}</p>
-   ${wants.length?`<div class="listinggrid">${wants.map(wantCard).join('')}</div>`:`<div class="emptybox"><b>${esc(t('mp_want_empty_t'))}</b><p>${esc(t('mp_want_empty_p'))}</p></div>`}</div>
-  <div class="grid g2">
-   <div class="card"><h3>${esc(t('mp_post_listing'))}</h3>${loginHintHtml()}
+     <option value="priceDesc" ${mp.sort==='priceDesc'?'selected':''}>${esc(t('mp_sort_desc'))}</option>
+     <option value="discount" ${mp.sort==='discount'?'selected':''}>${esc(t('sort_discount'))}</option>
+     <option value="estimate" ${mp.sort==='estimate'?'selected':''}>${esc(t('sort_estimate'))}</option></select>
+    <button class="btn" id="mpFilter" type="button">${esc(t('mp_filter'))}</button>${anyFilter?`<button class="btn ghost" id="mpClear" type="button">${esc(t('mp_clear'))}</button>`:''}</div>
+   <details class="guide advfilter" id="mpAdv" ${mp.advOpen?'open':''}><summary>${esc(t('adv_filter'))}</summary>
     <div class="formgrid">
-     ${field('lfAccount',t('f_account'))}${field('lfTitle',t('f_title'))}
+     <div><label class="f" for="mpType">${esc(t('f_type'))}</label>
+      <select id="mpType"><option value="" ${!mp.type?'selected':''}>${esc(t('all_types'))}</option>
+       <option value="sale" ${mp.type==='sale'?'selected':''}>${esc(t('sale'))}</option>
+       <option value="auction" ${mp.type==='auction'?'selected':''}>${esc(t('auction'))}</option></select></div>
+     <div><label class="f" for="mpAgeMin">${esc(t('f_age_min'))}</label><input type="number" id="mpAgeMin" min="0" step="0.5" value="${esc(mp.ageMin)}"></div>
+     <div><label class="f" for="mpDiscount">${esc(t('f_discount'))}</label><input type="number" id="mpDiscount" min="0" max="95" value="${esc(mp.discount)}"></div>
+     <div class="checkrow">
+      <label class="checkitem"><input type="checkbox" id="mpHeadless" ${mp.hasHeadless?'checked':''}> ${esc(t('f_has_headless'))}</label>
+      <label class="checkitem"><input type="checkbox" id="mpKorblox" ${mp.hasKorblox?'checked':''}> ${esc(t('f_has_korblox'))}</label>
+     </div>
+    </div>
+    <p class="small muted" id="mpFilterPending" hidden>${esc(t('filter_pending'))}</p>
+   </details>
+   <p class="small muted" style="margin:2px 0 10px"><span id="mpCount">${esc(tf('mp_count',{n:listings.length}))}</span>${anyFilter?'（已套用篩選）':''}</p>
+   <div id="sellerPanel">${mp.sellerPanel||''}</div>
+   ${listings.length?`<div class="listinggrid" id="mpListingGrid">${listings.map(listingCard).join('')}</div>`:`<div class="emptybox"><b>${esc(t('mp_empty_t'))}</b><p>${esc(t('mp_empty_p'))}</p><div class="controls" style="justify-content:center">${anyFilter?`<button class="btn ghost small" type="button" id="mpClear2">${esc(t('mp_clear'))}</button>`:''}<button class="btn small" type="button" id="mpGoPost">${esc(t('mp_post_first'))}</button></div></div>`}
+  </div>`;
+  const wantsPanel=notConfigured?`<div class="card"><p class="muted" style="text-align:center;padding:28px 0">${esc(t('mp_soon'))}</p></div>`:`<div class="card"><h3 style="margin-top:0">${esc(t('mp_wants'))}</h3><p class="small muted">${esc(tf('mp_wants_count',{n:wants.length}))}</p>
+   ${wants.length?`<div class="listinggrid">${wants.map(wantCard).join('')}</div>`:`<div class="emptybox"><b>${esc(t('mp_want_empty_t'))}</b><p>${esc(t('mp_want_empty_p'))}</p><button class="btn small" type="button" data-subtab-go="mp:post">${esc(t('mp_post_want'))}</button></div>`}</div>`;
+  const locked=!!authUser;
+  const postPanel=`<div class="grid g2">
+   <div class="card"><h3 style="margin-top:0">${esc(t('mp_post_listing'))}</h3>${loginHintHtml()}
+    <div class="formgrid">
+     <div><label class="f" for="lfAccount">${esc(t('f_account'))} <span class="req">*</span></label>
+      <input type="text" id="lfAccount" maxlength="20" value="${esc(authUser?authUser.username:'')}" ${locked?'readonly aria-readonly="true"':''}>
+      <p class="small muted" style="margin:4px 0 0">${esc(locked?t('account_locked'):t('account_lock_hint'))}</p></div>
+     ${field('lfTitle',t('f_title'))}
      ${field('lfPrice',t('f_price'),'number')}${field('lfContact',t('f_contact'),'text')}
+     <div><label class="f" for="lfType">${esc(t('f_type'))}</label>
+      <select id="lfType"><option value="sale">${esc(t('sale'))}</option><option value="auction">${esc(t('auction'))}</option></select></div>
+     <div id="lfAuctionWrap" hidden><label class="f" for="lfAuctionEnd">${esc(t('f_auction_end'))}</label>
+      <input type="datetime-local" id="lfAuctionEnd"></div>
+     <div class="full"><label class="f" for="lfVideo">${esc(t('f_video'))}</label>
+      <input type="text" id="lfVideo" maxlength="300" placeholder="https://www.youtube.com/watch?v=…"></div>
      <div class="full"><label class="f">${esc(t('mp_estimate'))} <span class="muted">（${esc(t('mp_est_auto'))}）</span></label>
       <div class="estbox" id="lfEstimateBox"><span class="muted">${esc(t('mp_est_hint'))}</span></div></div>
     </div>
@@ -526,30 +1109,183 @@ function renderMarketplace(keepForm){
     <div id="lfSuggest"></div><div id="lfPreview"></div><p class="small muted" id="lfDraftNote"></p>
     <div class="controls"><button class="btn ghost" id="lfFill" type="button">${esc(t('mp_fill_current'))}</button>
      <button class="btn" id="lfSubmit" type="button">${esc(t('mp_submit_listing'))}</button></div></div>
-   <div class="card"><details class="plainfold"><summary>${esc(t('mp_more_actions'))}</summary>
-    <h3>${esc(t('mp_post_want'))}</h3>${loginHintHtml()}
+   <div class="card"><h3 style="margin-top:0">${esc(t('mp_post_want'))}</h3>${loginHintHtml()}
     <div class="formgrid">
      ${field('wfTitle',t('f_title'))}${field('wfBudget',t('f_budget'),'number')}
      ${field('wfContact',t('f_contact'),'text',true)}
     </div>
     <details class="guide"><summary>${esc(t('mp_optional'))}</summary><div class="formgrid">${textareaField('wfDesc',t('f_desc'),1000)}</div></details>
     <div class="controls"><button class="btn" id="wfSubmit" type="button">${esc(t('mp_submit_want'))}</button></div>
-    <h3>${esc(t('mp_trade'))}</h3>
+    <h3>${esc(t('mp_trade'))}</h3>${antifraudHtml()}
     <div class="formgrid">
      ${field('tfCounterparty',t('f_counterparty'))}${field('tfPrice',t('f_trade_price'),'number')}
      <div><label class="f" for="tfRating">${esc(t('f_rating'))}</label>
       <select id="tfRating">${[5,4,3,2,1].map(n=>`<option value="${n}">${'★'.repeat(n)} ${n}</option>`).join('')}</select></div>
      ${field('tfComment',t('f_comment'))}
     </div>
-    <div class="controls"><button class="btn" id="tfSubmit" type="button">${esc(t('mp_submit_trade'))}</button></div></details></div>
+    <div class="controls"><button class="btn" id="tfSubmit" type="button">${esc(t('mp_submit_trade'))}</button></div></div>
   </div>`;
+  el.innerHTML=`<div class="card"><h2>${esc(t('mp_title'))}</h2>${disclaimer}<details class="guide"><summary>${esc(t('mp_guide_t'))}</summary><div class="small"><p>${esc(t('mp_guide'))}</p></div></details>
+   ${mp.msg?`<p class="ok">${esc(mp.msg)}</p>`:''}
+   ${subTabsHtml('mp',[['listings',t('sub_listings')],['wants',t('sub_wants')],['post',t('sub_post')],['inbox',t('sub_inbox'),'data-msg-count'],['discuss',t('sub_discuss')]],v4.mpSub)}
+  </div>
+  ${mpPanel('listings',listingsPanel)}
+  ${mpPanel('wants',wantsPanel)}
+  ${mpPanel('post',postPanel)}
+  ${mpPanel('inbox',`<div id="inboxRoot">${inboxHtml()}</div>`)}
+  ${mpPanel('discuss',`<div id="discussRoot">${discussHtml()}</div>`)}`;
   restoreForm('#marketplaceRoot',vals);
+  if(authUser){const acc=$('#lfAccount');if(acc)acc.value=authUser.username;}
   bindMarketplace();
+  syncNotifBadge();
+  if(v4.mpSub==='inbox')loadInbox();
+  if(v4.mpSub==='discuss')loadDiscussions();
+}
+/* ---- v4 inbox: messages + offers ---- */
+function msgPeerOf(m){
+  const me=(authUser?.username||'').toLowerCase();
+  const from=m.sender_username||m.from_username||'',to=m.recipient_username||m.to_username||'';
+  return from.toLowerCase()===me?to:from;
+}
+function inboxHtml(){
+  if(!authUser)return`<div class="card"><h3 style="margin-top:0">${esc(t('sub_inbox'))}</h3>${loginHintHtml()}</div>`;
+  if(v4.configured.messages===false&&v4.configured.offers===false)
+    return`<div class="card"><h3 style="margin-top:0">${esc(t('sub_inbox'))}</h3><p class="muted">${esc(t('not_configured'))}</p></div>`;
+  if(v4.messages==null&&v4.offers==null)return`<div class="card"><h3 style="margin-top:0">${esc(t('sub_inbox'))}</h3>${skeletonHtml(3)}</div>`;
+  const msgs=v4.messages||[];
+  const byPeer=new Map();
+  for(const m of msgs){const peer=msgPeerOf(m)||'—';if(!byPeer.has(peer))byPeer.set(peer,[]);byPeer.get(peer).push(m);}
+  const peers=[...byPeer.entries()].sort((a,b)=>String(b[1][b[1].length-1]?.created_at||'').localeCompare(String(a[1][a[1].length-1]?.created_at||'')));
+  const convHtml=peers.length?peers.map(([peer,list])=>{
+    const unread=list.filter(isUnreadMsg).length;
+    const open=v4.msgPeer===peer;
+    return`<div class="conv"><button class="convhead" type="button" data-conv="${esc(peer)}" aria-expanded="${open}">
+      <b>${esc(peer)}</b>${unread?`<span class="countbadge">${unread}</span>`:''}
+      <span class="muted small">${esc(relTime(list[list.length-1]?.created_at))}</span></button>
+     ${open?`<div class="convbody">${list.map(m=>{
+        const mine=(m.sender_username||m.from_username||'').toLowerCase()===(authUser.username||'').toLowerCase();
+        return`<div class="msgbubble${mine?' mine':''}"><p>${esc(m.body||'')}</p><span class="small muted">${esc(relTime(m.created_at))}${m.listing_id?'・#'+esc(m.listing_id):''}</span></div>`;}).join('')}
+      <div class="controls"><input type="text" id="msgReply" maxlength="1000" placeholder="${esc(t('msg_reply_ph'))}">
+       <button class="btn small" type="button" data-msg-send="${esc(peer)}">${esc(t('msg_send'))}</button></div></div>`:''}
+    </div>`;}).join('')
+    :`<div class="emptybox"><p>${esc(t('msg_empty'))}</p></div>`;
+  const offers=v4.offers||[];
+  const me=(authUser.username||'').toLowerCase();
+  const received=(v4.offersReceived&&v4.offersReceived.length)||(v4.offersSent&&v4.offersSent.length)
+    ?(v4.offersReceived||[])
+    :offers.filter(o=>(o.seller_username||o.recipient_username||'').toLowerCase()===me||o.direction==='received');
+  const mine=(v4.offersReceived&&v4.offersReceived.length)||(v4.offersSent&&v4.offersSent.length)
+    ?(v4.offersSent||[]):offers.filter(o=>!received.includes(o));
+  const offerRow=(o,canRespond)=>{
+    const amt=o.amount_twd??o.amount??o.price_twd;
+    const who=o.bidder_username||o.buyer_username||o.sender_username||o.seller_username||'';
+    return`<div class="offerrow"><div><b>${nt(amt)}</b> <span class="badge">${esc(o.kind||'offer')}</span>
+      <span class="muted small">${esc(t('offer_status'))}：${esc(o.status||'pending')}${who?'・'+esc(who):''}${o.listing_id?'・#'+esc(o.listing_id):''}・${esc(relTime(o.created_at))}</span>
+      ${o.counter_amount?`<div class="small muted">${esc(t('offer_counter'))}：${nt(o.counter_amount)}</div>`:''}
+      ${o.listing?.title?`<div class="small muted">${esc(o.listing.title)}</div>`:''}</div>
+     ${canRespond&&(!o.status||o.status==='pending')?`<div class="controls offeracts">
+      <button class="btn small" type="button" data-offer-respond="accept" data-offer-id="${esc(o.id)}">${esc(t('offer_accept'))}</button>
+      <button class="btn ghost small" type="button" data-offer-respond="reject" data-offer-id="${esc(o.id)}">${esc(t('offer_reject'))}</button>
+      <input type="number" min="1" inputmode="numeric" id="counter-${esc(o.id)}" placeholder="${esc(t('offer_counter_ph'))}">
+      <button class="btn ghost small" type="button" data-offer-respond="counter" data-offer-id="${esc(o.id)}">${esc(t('offer_counter'))}</button></div>`:''}
+    </div>`;};
+  return`<div class="grid g2">
+   <div class="card"><h3 style="margin-top:0">${esc(t('msg_title'))}</h3>${convHtml}</div>
+   <div class="card"><h3 style="margin-top:0">${esc(t('offers_received'))}</h3>
+    ${received.length?received.map(o=>offerRow(o,true)).join(''):`<p class="muted">${esc(t('offers_empty'))}</p>`}
+    <h3>${esc(t('offers_mine'))}</h3>
+    ${mine.length?mine.map(o=>offerRow(o,false)).join(''):`<p class="muted">${esc(t('offers_empty'))}</p>`}</div>
+  </div>`;
+}
+async function loadInbox(force){
+  if(!authUser)return;
+  if(mp.inboxLoaded&&!force){const r=$('#inboxRoot');if(r)r.innerHTML=inboxHtml();return;}
+  try{
+    const[m,o]=await Promise.allSettled([userApi('messages'),userApi('offers')]);
+    v4.messages=m.status==='fulfilled'?arrOf(m.value,['messages','items']):[];
+    v4.offers=o.status==='fulfilled'?arrOf(o.value,['offers','items']):[];
+    v4.offersReceived=o.status==='fulfilled'?arrOf(o.value,['received']):[];
+    v4.offersSent=o.status==='fulfilled'?arrOf(o.value,['sent']):[];
+  }catch{v4.messages=v4.messages||[];v4.offers=v4.offers||[];}
+  mp.inboxLoaded=true;
+  const r=$('#inboxRoot');if(r)r.innerHTML=inboxHtml();
+  syncNotifBadge();
+}
+/* ---- v4 discussion ---- */
+const DISC_CATS=['general','trade','help','showcase'];
+function discussHtml(){
+  const posts=(v4.discussions||[]).filter(p=>v4.discCat==='all'||(p.category||'general')===v4.discCat);
+  const catBtns=[['all',t('disc_all')],...DISC_CATS.map(c=>[c,t('disc_'+c)])]
+    .map(([c,label])=>`<button type="button" class="btn ghost small${v4.discCat===c?' on':''}" data-disc-cat="${c}">${esc(label)}</button>`).join('');
+  const list=v4.discussions==null?skeletonHtml(3)
+    :v4.configured.discussions===false?`<p class="muted">${esc(t('not_configured'))}</p>`
+    :posts.length?posts.map(p=>`<div class="discpost">
+      <button class="convhead" type="button" data-disc-open="${esc(p.id)}" aria-expanded="${String(v4.discOpen)===String(p.id)}">
+       <b>${esc(p.title||'')}</b><span class="badge">${esc(t('disc_'+(p.category||'general'))||p.category||'')}</span>
+       <span class="muted small">${esc(p.author_username||p.username||'')}・${esc(relTime(p.created_at))}・${esc(tf('disc_replies',{n:p.replyCount??p.reply_count??p.replies_count??0}))}</span></button>
+      ${String(v4.discOpen)===String(p.id)?`<div class="discbody"><p>${esc(p.body||'')}</p>
+       <div id="discReplies-${esc(p.id)}">${p._replies?p._replies.map(r=>`<div class="msgbubble"><p>${esc(r.body||'')}</p><span class="small muted">${esc(r.author_username||r.username||'')}・${esc(relTime(r.created_at))}</span></div>`).join(''):skeletonHtml(1)}</div>
+       ${authUser?`<div class="controls"><input type="text" id="discReply-${esc(p.id)}" maxlength="1000" placeholder="${esc(t('disc_reply_ph'))}">
+        <button class="btn small" type="button" data-disc-reply="${esc(p.id)}">${esc(t('disc_reply'))}</button></div>`:loginHintHtml()}
+      </div>`:''}
+     </div>`).join('')
+    :`<div class="emptybox"><p>${esc(t('disc_empty'))}</p></div>`;
+  return`<div class="card"><h3 style="margin-top:0">${esc(t('disc_title'))}</h3>
+   <div class="controls discfilter">${catBtns}</div>
+   ${list}
+   <details class="guide"><summary>${esc(t('disc_new'))}</summary>
+    ${authUser?`<div class="formgrid">
+      ${field('discTitle',t('disc_post_title'))}
+      <div><label class="f" for="discCategory">${esc(t('ticket_category'))}</label>
+       <select id="discCategory">${DISC_CATS.map(c=>`<option value="${c}">${esc(t('disc_'+c))}</option>`).join('')}</select></div>
+      ${textareaField('discBody',t('disc_body'),2000)}
+     </div><div class="controls"><button class="btn" id="discSubmit" type="button">${esc(t('disc_submit'))}</button></div>`
+    :loginHintHtml()}
+   </details></div>`;
+}
+async function loadDiscussions(force){
+  if(mp.discLoaded&&!force){const r=$('#discussRoot');if(r)r.innerHTML=discussHtml();bindDiscuss();return;}
+  try{
+    const j=await adminGet('discussions');
+    v4.discussions=j.configured===false?[]:arrOf(j,['discussions','posts','items']);
+  }catch{v4.discussions=[];}
+  mp.discLoaded=true;
+  const r=$('#discussRoot');if(r){r.innerHTML=discussHtml();bindDiscuss();}
+}
+function bindDiscuss(){
+  const b=$('#discSubmit');
+  if(b)b.onclick=async()=>{
+    const title=$('#discTitle')?.value.trim(),body=$('#discBody')?.value.trim(),category=$('#discCategory')?.value;
+    if(!title||!body){toast(t('mp_required'),'err');return;}
+    b.disabled=true;
+    try{
+      await userApi('discussion',{title,body,category});
+      toast(t('disc_ok'));mp.discLoaded=false;clearCache('discussions');await loadDiscussions(true);
+    }catch(e){toast(e.message,'err');}
+    finally{if(document.contains(b))b.disabled=false;}
+  };
+}
+async function openDiscussion(id){
+  v4.discOpen=String(v4.discOpen)===String(id)?null:id;
+  const r=$('#discussRoot');if(r){r.innerHTML=discussHtml();bindDiscuss();}
+  if(v4.discOpen==null)return;
+  const post=(v4.discussions||[]).find(p=>String(p.id)===String(id));
+  if(!post||post._replies)return;
+  try{
+    const j=await adminGet('discussion','id='+encodeURIComponent(id));
+    post._replies=arrOf(j,['replies','items']);
+    if(j.post?.body)post.body=j.post.body;
+    if(j.discussion?.body)post.body=j.discussion.body;
+  }catch{post._replies=[];}
+  const r2=$('#discussRoot');if(r2&&String(v4.discOpen)===String(id)){r2.innerHTML=discussHtml();bindDiscuss();}
 }
 async function loadListings(){
-  const qs=new URLSearchParams({action:'listings',sort:mp.sort});
+  const serverSort=['new','priceAsc','priceDesc'].includes(mp.sort)?mp.sort:'new';
+  const qs=new URLSearchParams({action:'listings',sort:serverSort});
   if(mp.q)qs.set('q',mp.q);
+  if(mp.minPrice)qs.set('minPrice',mp.minPrice);
   if(mp.maxPrice)qs.set('maxPrice',mp.maxPrice);
+  if(mp.type)qs.set('type',mp.type);
   const res=await cachedGet('/api/admin-records?'+qs.toString());
   if(!res.ok)throw new Error(res.json?.error||('HTTP '+res.status));
   if(res.json?.configured===false){mp.configured=false;mp.listings=[];return;}
@@ -576,8 +1312,8 @@ async function postUserData(action,body,method){
     method:method||'POST',headers:{'content-type':'application/json'},
     body:body?JSON.stringify(body):undefined});
   if(res.status===401)throw new Error(t('mp_need_login'));
-  if(res.status===503||res.json?.configured===false){mp.configured=false;throw new Error(t('mp_soon'));}
-  if(!res.ok)throw new Error(res.json?.error||('HTTP '+res.status));
+  if(res.status===503||res.json?.configured===false){mp.configured=false;const e=new Error(t('mp_soon'));e.configured=false;throw e;}
+  if(!res.ok){const e=new Error(res.json?.error||('HTTP '+res.status));e.needPin=!!(res.json?.needPin||res.json?.need_pin);e.status=res.status;throw e;}
   return res.json;
 }
 function markInvalid(ids){
@@ -625,7 +1361,7 @@ function updateListingAssist(){
     prev.innerHTML=(title||acc||price)?`<p class="small muted" style="margin:14px 0 6px"><b>${esc(t('mp_preview'))}</b>・${esc(t('mp_preview_p'))}</p>`+listingCard({title:title||acc,account_username:acc,price_twd:price,_est:(lfEst&&acc&&lfEst.username.toLowerCase()===acc.toLowerCase())?lfEst:null,seller_username:authUser?authUser.username:'—',contact:$('#lfContact')?.value.trim(),description:$('#lfDesc')?.value.trim(),created_at:new Date().toISOString()}):'';
   }
 }
-const MP_DRAFT_IDS=['lfAccount','lfTitle','lfPrice','lfDesc','lfContact','wfTitle','wfBudget','wfDesc','wfContact'];
+const MP_DRAFT_IDS=['lfTitle','lfPrice','lfDesc','lfContact','lfVideo','wfTitle','wfBudget','wfDesc','wfContact'];
 function saveMpDraft(){
   const vals={};for(const id of MP_DRAFT_IDS){const e=$('#'+id);if(e)vals[id]=e.value;}
   try{localStorage.setItem('rv_mp_draft',JSON.stringify(vals));}catch{}
@@ -638,17 +1374,43 @@ function restoreMpDraft(){
 function bindMarketplace(){
   const on=(id,fn)=>{const e=$(id);if(e)e.onclick=fn;};
   const doFilter=async()=>{
-    mp.q=$('#mpQ').value.trim();mp.maxPrice=$('#mpMax').value.trim();mp.sort=$('#mpSort').value;
+    mp.q=$('#mpQ').value.trim();mp.minPrice=$('#mpMin')?.value.trim()||'';mp.maxPrice=$('#mpMax').value.trim();mp.sort=$('#mpSort').value;
+    mp.type=$('#mpType')?.value||'';mp.ageMin=$('#mpAgeMin')?.value.trim()||'';mp.discount=$('#mpDiscount')?.value.trim()||'';
+    mp.hasHeadless=!!$('#mpHeadless')?.checked;mp.hasKorblox=!!$('#mpKorblox')?.checked;mp.advOpen=!!$('#mpAdv')?.open;
     const btn=$('#mpFilter');if(btn){btn.disabled=true;btn.textContent=t('working');}
     try{await loadListings();}catch{toast(t('load_fail'),'err');}
     renderMarketplace(true);
   };
   on('#mpFilter',doFilter);
-  const doClear=async()=>{mp.q='';mp.maxPrice='';mp.sort='new';try{await loadListings();}catch{}renderMarketplace(true);};
+  const doClear=async()=>{mp.q='';mp.minPrice='';mp.maxPrice='';mp.sort='new';mp.type='';mp.ageMin='';mp.discount='';mp.hasHeadless=false;mp.hasKorblox=false;try{await loadListings();}catch{}renderMarketplace(true);};
   on('#mpClear',doClear);on('#mpClear2',doClear);
-  on('#mpGoPost',()=>{$('#lfAccount')?.scrollIntoView({behavior:'smooth',block:'center'});$('#lfAccount')?.focus();});
-  for(const id of['#mpQ','#mpMax'])$(id)?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();doFilter();}});
+  on('#mpGoPost',()=>switchSubTab('mp','post'));
+  for(const id of['#mpQ','#mpMin','#mpMax','#mpAgeMin','#mpDiscount'])$(id)?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();doFilter();}});
   $('#mpSort')?.addEventListener('change',doFilter);
+  $('#mpType')?.addEventListener('change',doFilter);
+  for(const id of['#mpHeadless','#mpKorblox'])$(id)?.addEventListener('change',()=>{
+    mp.hasHeadless=!!$('#mpHeadless')?.checked;mp.hasKorblox=!!$('#mpKorblox')?.checked;applyListingDomFilters();});
+  for(const id of['#mpAgeMin','#mpDiscount'])$(id)?.addEventListener('input',()=>{
+    mp.ageMin=$('#mpAgeMin')?.value.trim()||'';mp.discount=$('#mpDiscount')?.value.trim()||'';applyListingDomFilters();});
+  $('#mpAdv')?.addEventListener('toggle',e=>{mp.advOpen=e.target.open;});
+  let suggestTimer=null;
+  $('#mpQ')?.addEventListener('input',e=>{
+    clearTimeout(suggestTimer);
+    const q=e.target.value.trim();
+    if(q.length<2)return;
+    suggestTimer=setTimeout(async()=>{
+      try{
+        const j=await adminGet('suggest','q='+encodeURIComponent(q));
+        const items=j.configured===false?[]:arrOf(j,['suggestions','items','results']);
+        const dl=$('#mpSuggest');
+        if(dl)dl.innerHTML=items.slice(0,10).map(x=>`<option value="${esc(typeof x==='string'?x:x.username||x.title||x.name||'')}">`).join('');
+      }catch{}
+    },350);
+  });
+  const lfType=$('#lfType');
+  if(lfType){const syncType=()=>{const w=$('#lfAuctionWrap');if(w)w.hidden=lfType.value!=='auction';};
+    lfType.addEventListener('change',syncType);syncType();}
+  applyListingDomFilters();
   restoreMpDraft();
   $$('#marketplaceRoot input,#marketplaceRoot textarea').forEach(el=>{
     el.addEventListener('input',()=>{
@@ -666,16 +1428,20 @@ function bindMarketplace(){
   fillEstimates($('#marketplaceRoot'));
   on('#lfFill',()=>{
     if(!current){toast(t('mp_fill_none'));return;}
-    $('#lfAccount').value=current.profile.user.name;
+    if(!authUser)$('#lfAccount').value=current.profile.user.name;
     if(!$('#lfTitle').value)$('#lfTitle').value=current.profile.user.name;
     if(!$('#lfPrice').value)$('#lfPrice').value=Math.round(compute(current).prices['合理市場價']);
     scheduleLfEstimate();updateListingAssist();saveMpDraft();toast(t('mp_fill_current')+' ✓');
   });
   on('#lfSubmit',async()=>{const _btn=$('#lfSubmit');const _bt=_btn?_btn.textContent:'';if(_btn){_btn.disabled=true;_btn.textContent=t('working');}try{
-    const body={account_username:$('#lfAccount').value.trim(),title:$('#lfTitle').value.trim(),
+    const body={account_username:authUser?authUser.username:$('#lfAccount').value.trim(),title:$('#lfTitle').value.trim(),
       price_twd:Number($('#lfPrice').value),
-      description:$('#lfDesc').value.trim(),contact:$('#lfContact').value.trim()};
-    const badL=[!body.account_username&&'lfAccount',!body.title&&'lfTitle',!(body.price_twd>0)&&'lfPrice',!body.contact&&'lfContact'].filter(Boolean);if(badL.length)return markInvalid(badL);
+      description:$('#lfDesc').value.trim(),contact:$('#lfContact').value.trim(),
+      listing_type:$('#lfType')?.value||'sale',
+      auction_ends_at:$('#lfType')?.value==='auction'&&$('#lfAuctionEnd')?.value?new Date($('#lfAuctionEnd').value).toISOString():null,
+      video_url:$('#lfVideo')?.value.trim()||null};
+    const badL=[!body.account_username&&'lfAccount',!body.title&&'lfTitle',!(body.price_twd>0)&&'lfPrice',!body.contact&&'lfContact',
+      body.listing_type==='auction'&&!body.auction_ends_at&&'lfAuctionEnd'].filter(Boolean);if(badL.length)return markInvalid(badL);
     try{await postUserData('listing',body);mp.msg=t('mp_posted_ok');toast(t('mp_posted_ok'));try{localStorage.removeItem('rv_mp_draft');}catch{}clearCache('listings');await loadListings();renderMarketplace(false);}
     catch(e){toast(e.message,'err');if(!mp.configured)renderMarketplace(true);}
   }finally{if(_btn&&document.contains(_btn)){_btn.disabled=false;_btn.textContent=_bt;}}});
@@ -695,22 +1461,56 @@ function bindMarketplace(){
     catch(e){toast(e.message,'err');if(!mp.configured)renderMarketplace(true);}
   }finally{if(_btn&&document.contains(_btn)){_btn.disabled=false;_btn.textContent=_bt;}}});
 }
+function switchSubTab(kind,id){
+  if(kind==='mp'){v4.mpSub=id;localStorage.setItem('rv_mp_sub',id);}
+  else{v4.profSub=id;localStorage.setItem('rv_prof_sub',id);}
+  $$(`[data-subtab^="${kind}:"]`).forEach(b=>{
+    const on=b.dataset.subtab===kind+':'+id;
+    b.classList.toggle('on',on);b.setAttribute('aria-selected',on);
+  });
+  $$(`[data-subpanel^="${kind}:"]`).forEach(panel=>{panel.hidden=panel.dataset.subpanel!==kind+':'+id;});
+  if(kind==='mp'&&id==='inbox')loadInbox();
+  if(kind==='mp'&&id==='discuss')loadDiscussions();
+  if(kind==='prof')loadProfileExtras();
+  syncNotifBadge();
+}
 async function showSeller(username){
   if(!username)return;
-  mp.sellerPanel=`<div class="listing" style="margin:12px 0"><h4>${esc(t('mp_rep'))}：${esc(username)}</h4>${skeletonHtml(2)}</div>`;
+  if($('#tab-marketplace')?.hidden)gotoTab('marketplace');
+  switchSubTab('mp','listings');
+  mp.sellerPanel=`<div class="listing sellerpage" style="margin:12px 0"><h4>${esc(t('seller_page'))}：${esc(username)}</h4>${skeletonHtml(2)}</div>`;
   renderMarketplace(true);
-  try{
-    const res=await cachedGet('/api/admin-records?action=ratings&username='+encodeURIComponent(username));
-    const j=res.json||{},sum=j.summary||{count:0,avg:null};
-    mp.sellerPanel=`<div class="listing" style="margin:12px 0"><h4>${esc(t('mp_rep'))}：${esc(username)}</h4>
-     ${j.configured===false?`<p class="muted">${esc(t('mp_soon'))}</p>`
-       :sum.count?`<p><span class="stars">${'★'.repeat(Math.max(0,Math.min(5,Math.round(sum.avg||0))))}${'☆'.repeat(5-Math.max(0,Math.min(5,Math.round(sum.avg||0))))}</span>
-         ${esc(tf('mp_rep_summary',{count:sum.count,avg:sum.avg!=null?Number(sum.avg).toFixed(1):'—'}))}</p>
-         ${(j.recent||[]).map(r=>`<p class="small"><span class="stars">${'★'.repeat(Math.max(0,Math.min(5,Math.round(r.rating||0))))}</span> ${esc(r.comment||'')} <span class="muted">${esc(dateOnly(r.created_at))}</span></p>`).join('')}`
-       :`<p class="muted">${esc(t('mp_rep_none'))}</p>`}
-     <div class="controls"><button class="btn ghost small" type="button" id="sellerClose">${esc(t('mp_close'))}</button></div></div>`;
-  }catch{mp.sellerPanel=`<div class="listing" style="margin:12px 0">${errorHtml(t('load_fail'))}</div>`;}
+  const [page,ratings]=await Promise.allSettled([
+    adminGet('user-page','username='+encodeURIComponent(username)),
+    cachedGet('/api/admin-records?action=ratings&username='+encodeURIComponent(username))]);
+  const j=page.status==='fulfilled'?page.value:{};
+  const rj=ratings.status==='fulfilled'?ratings.value.json||{}:{};
+  const sum=rj.summary||j.ratings?.summary||j.summary||{count:0,avg:null};
+  const info=j.seller||v4.sellerInfo.get(username.toLowerCase());
+  if(j.seller)v4.sellerInfo.set(username.toLowerCase(),j.seller);
+  const listings=arrOf(j,['listings','items']);
+  const reviews=(j.ratings?.recent||[]).length?j.ratings.recent:(rj.recent||[]);
+  const stats=j.seller||j.stats||{};
+  const following=v4.follows.has(username.toLowerCase());
+  mp.sellerPanel=`<div class="listing sellerpage" style="margin:12px 0">
+   <div class="lhead"><span class="lavatar">${j.user?.avatar||j.avatar?`<img src="${esc(j.user?.avatar||j.avatar)}" alt="">`:''}</span>
+    <div class="lheadmain"><h4>${esc(t('seller_page'))}：${esc(username)}</h4>
+    <div class="sellerbadges" data-seller-info-for="${esc(username)}">${sellerBadgesHtml(info)}</div></div></div>
+   ${j.configured===false&&rj.configured===false?`<p class="muted">${esc(t('not_configured'))}</p>`:''}
+   <h5>${esc(t('seller_page_stats'))}</h5>
+   <p class="small">${esc(tf('seller_listings',{n:stats.listingCount??info?.listingCount??listings.length}))}・${esc(tf('seller_trades',{n:stats.tradeCount??info?.tradeCount??sum.count??0}))}${(stats.avg??sum.avg)!=null?'・★ '+Number(stats.avg??sum.avg).toFixed(1):''}${(stats.positiveRate??info?.positiveRate)!=null?'・'+esc(tf('seller_positive',{n:Math.round(stats.positiveRate??info.positiveRate)})):''}</p>
+   <h5>${esc(t('seller_page_ratings'))}</h5>
+   ${reviews.length?reviews.map(r=>`<p class="small"><span class="stars">${'★'.repeat(Math.max(0,Math.min(5,Math.round(r.rating||0))))}</span> ${esc(r.comment||'')} <span class="muted">${esc(dateOnly(r.created_at))}</span></p>`).join('')
+     :`<p class="muted">${esc(t('mp_rep_none'))}</p>`}
+   <h5>${esc(t('seller_page_listings'))}</h5>
+   ${listings.length?`<div class="listinggrid">${listings.map(listingCard).join('')}</div>`:`<p class="muted">${esc(t('mp_no_listings'))}</p>`}
+   <div class="controls">
+    <button class="btn ghost small" type="button" data-msg-seller="${esc(username)}">${esc(t('msg_seller'))}</button>
+    <button class="btn ghost small" type="button" data-follow="${esc(username)}" aria-pressed="${following}">${esc(following?t('following'):t('follow_seller'))}</button>
+    <button class="btn ghost small" type="button" id="sellerClose">${esc(t('mp_close'))}</button></div></div>`;
   renderMarketplace(true);
+  const panel=$('#sellerPanel');
+  if(panel){fillEstimates(panel);panel.scrollIntoView({behavior:'smooth',block:'start'});}
   const c=$('#sellerClose');if(c)c.onclick=()=>{mp.sellerPanel=null;renderMarketplace(true);};
 }
 /* ---- profile ---- */
@@ -724,63 +1524,320 @@ async function loadMine(){
     if(res.ok)mineData=res.json;
   }catch{mineConfigured=false;}
 }
+/* ---- v4 profile extras ---- */
+async function loadProfileExtras(force){
+  if(!authUser)return;
+  const key=authUser.username.toLowerCase();
+  if(v4.extrasLoadedFor===key&&!force)return;
+  v4.extrasLoadedFor=key;
+  const jobs={
+    points:userApi('points'),notifications:userApi('notifications'),
+    favorites:loadFavorites(true),follow:loadFollows(true),
+    tickets:userApi('tickets'),pin:userApi('pin-status'),
+    settings:fetchJson('/api/user-data'),
+  };
+  const settled=await Promise.allSettled(Object.values(jobs));
+  const val=(i)=>settled[i].status==='fulfilled'?settled[i].value:null;
+  v4.points=val(0);
+  v4.notifications=val(1)?arrOf(val(1),['notifications','items']):(v4.notifications||[]);
+  v4.tickets=val(4)?arrOf(val(4),['tickets','items']):[];
+  const pin=val(5);v4.pinSet=pin?!!(pin.hasPin??pin.has_pin??pin.set):null;
+  const all=val(6);
+  const st=all?.json?.data?.settings;
+  const payload=st?.payload||st||{};
+  v4.settings={...(payload.values||payload)};
+  if(v4.settings.discord_webhook==null)v4.settings.discord_webhook=v4.settings.discordWebhook||localStorage.getItem('rv_discord_webhook')||'';
+  syncNotifBadge();
+  if(!$('#tab-profile')?.hidden)renderProfile();
+}
+function achievementsHtml(mine){
+  const pts=v4.points||{};
+  const streak=pts.checkin_streak??pts.streak??pts.checkinStreak??
+    arrOf(pts,['events']).filter(ev=>String(ev.dedupe_key||'').startsWith('checkin:')).length;
+  const defs=[
+    ['ach_first_listing',(mine.listings||[]).length>0],
+    ['ach_first_trade',(mine.trades||[]).length>0],
+    ['ach_first_rating',(mine.trades||[]).some(x=>x.rating)],
+    ['ach_checkin7',streak>=7||(pts.checkin_total??0)>=7],
+    ['ach_fav10',v4.favorites.size>=10],
+    ['ach_follow',v4.follows.size>0],
+    ['ach_discuss',(v4.discussions||[]).some(p=>(p.author_username||'').toLowerCase()===(authUser?.username||'').toLowerCase())],
+    ['ach_offer',(v4.offers||[]).length>0],
+  ];
+  return`<div class="achgrid">${defs.map(([k,on])=>
+    `<div class="ach${on?' on':' locked'}" title="${esc(on?t(k):t(k)+'・'+t('ach_locked'))}"><span class="achicon" aria-hidden="true">${on?'★':'☆'}</span><span>${esc(t(k))}</span>${on?'':`<span class="small muted">${esc(t('ach_locked'))}</span>`}</div>`).join('')}</div>`;
+}
+function notificationsHtml(){
+  const cloud=(v4.notifications||[]).map(n=>({...n,_cloud:true}));
+  const all=[...cloud,...localNotifs()].sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')));
+  const unread=unreadCount();
+  return`<div class="card"><h3 style="margin-top:0">${esc(t('notif_title'))}${unread?` <span class="countbadge">${unread}</span>`:''}</h3>
+   ${all.length?`<div class="notiflist">${all.slice(0,50).map(n=>{
+      const read=n.read_at||n.is_read||n.read;
+      return`<div class="notif${read?'':' unread'}"><b>${esc(n.title||'')}</b><p>${esc(n.body||'')}</p>
+       <span class="small muted">${esc(relTime(n.created_at))}</span>
+       ${n.link_tab?`<button class="btn ghost small" type="button" data-goto-tab="${esc(n.link_tab)}">${esc(t('ld_detail'))}</button>`:''}</div>`;}).join('')}</div>
+    <div class="controls"><button class="btn ghost small" type="button" id="notifReadAll">${esc(t('notif_read_all'))}</button></div>`
+   :`<p class="muted">${esc(t('notif_empty'))}</p>`}</div>`;
+}
+function pointsHtml(){
+  const p=v4.points;
+  if(v4.configured.points===false)return`<div class="card"><h3 style="margin-top:0">${esc(t('points'))}</h3><p class="muted">${esc(t('not_configured'))}</p></div>`;
+  if(!p)return`<div class="card"><h3 style="margin-top:0">${esc(t('points'))}</h3>${skeletonHtml(2)}</div>`;
+  const balance=p.points??p.balance??0;
+  const checked=!!(p.checked_in_today??p.checkedInToday??p.checkin_done);
+  let streak=p.checkin_streak??p.streak??p.checkinStreak;
+  if(streak==null){
+    const days=new Set(arrOf(p,['events']).map(ev=>String(ev.dedupe_key||'').match(/^checkin:(\d{4}-\d{2}-\d{2})$/)?.[1]).filter(Boolean));
+    streak=0;const d=new Date(Date.now()+8*3600e3);
+    if(!days.has(d.toISOString().slice(0,10)))d.setUTCDate(d.getUTCDate()-1);
+    while(days.has(d.toISOString().slice(0,10))){streak++;d.setUTCDate(d.getUTCDate()-1);}
+  }
+  const events=arrOf(p,['events']);
+  const today=new Date(Date.now()+8*3600e3).toISOString().slice(0,10);
+  const taskLabels={valuation:rvLang==='en'?'Value an account today':'今日完成一次估價',
+    share:rvLang==='en'?'Share a valuation today':'今日分享估價',
+    listing:rvLang==='en'?'Post a listing today':'今日發布刊登'};
+  const tasks=arrOf(p,['tasks','daily_tasks']).length?arrOf(p,['tasks','daily_tasks'])
+    :['valuation','share','listing'].map(id=>({task:id,title:taskLabels[id],reward:5,
+      done:events.some(ev=>ev.dedupe_key==='task:'+id+':'+today)}));
+  const invite=p.invite_code||p.inviteCode||'';
+  return`<div class="card"><h3 style="margin-top:0">${esc(t('points'))} <span class="badge good">${fmt(balance)}</span></h3>
+   <div class="controls">
+    <button class="btn small" type="button" id="checkinBtn" ${checked?'disabled':''}>${esc(checked?t('checkin_done'):t('checkin'))}</button>
+    ${streak?`<span class="small muted">${esc(tf('checkin_streak',{n:streak}))}</span>`:''}
+   </div>
+   ${tasks.length?`<h4>${esc(t('tasks'))}</h4>${tasks.map(x=>{
+      const id=x.task||x.id||x.key||'';const done=!!(x.done??x.completed??x.claimed);
+      return`<div class="offerrow"><span>${esc(x.title||x.label||id)}${x.reward!=null?` <span class="muted small">+${fmt(x.reward)}</span>`:''}</span>
+       ${done?`<span class="badge good">${esc(t('task_done'))}</span>`:`<button class="btn ghost small" type="button" data-task="${esc(id)}">${esc(t('task_claim'))}</button>`}</div>`;}).join('')}`:''}
+   ${invite?`<h4>${esc(t('invite_code'))}</h4><div class="controls"><input type="text" id="myInvite" readonly value="${esc(invite)}">
+     <button class="btn ghost small" type="button" id="inviteCopy">${esc(t('invite_copy'))}</button></div>`:''}
+   <h4>${esc(t('invite_redeem'))}</h4>
+   <div class="controls"><input type="text" id="inviteInput" placeholder="${esc(t('invite_ph'))}" maxlength="40">
+    <button class="btn small" type="button" id="inviteRedeem">${esc(t('invite_redeem'))}</button></div>
+  </div>`;
+}
+function favoritesHtml(){
+  const favs=[...v4.favorites.values()];
+  if(!favs.length)return`<div class="card"><h3 style="margin-top:0">${esc(t('sub_favorites'))}</h3><div class="emptybox"><p>${esc(t('fav_empty'))}</p><button class="btn ghost small" type="button" data-goto-tab="marketplace">${esc(t('prof_goto_market'))}</button></div></div>`;
+  return`<div class="card"><h3 style="margin-top:0">${esc(t('sub_favorites'))}（${favs.length}）</h3>
+   <div class="listinggrid">${favs.map(f=>{
+     const l=f.listing||{id:f.listing_id,title:f.title||('#'+f.listing_id),account_username:f.account_username,price_twd:f.price_twd,seller_username:f.seller_username,created_at:f.created_at};
+     const now=Number(l.price_twd),was=Number(f.price_at_save);
+     const note=now>0&&was>0&&now!==was?`<p class="small ${now<was?'ok':'err'}">${esc(tf(now<was?'fav_price_drop':'fav_price_up',{old:nt(was),now:nt(now)}))}</p>`:'';
+     return`<div>${listingCard(l)}${note}</div>`;}).join('')}</div></div>`;
+}
+function settingsHtml(){
+  const wh=v4.settings.discord_webhook||'';
+  return`<div class="grid g2">
+   <div class="card"><h3 style="margin-top:0">${esc(t('pin_title'))}</h3>
+    <p class="small muted">${esc(v4.pinSet==null?t('loading'):v4.pinSet?t('pin_status_set'):t('pin_status_none'))}</p>
+    <div class="formgrid">
+     <div><label class="f" for="pinCurrent">${esc(t('pin_current'))}</label><input type="password" id="pinCurrent" inputmode="numeric" maxlength="8" autocomplete="off"></div>
+     <div><label class="f" for="pinNew">${esc(t('pin_new'))}</label><input type="password" id="pinNew" inputmode="numeric" maxlength="8" autocomplete="new-password"></div>
+    </div>
+    <div class="controls"><button class="btn small" type="button" id="pinSetBtn">${esc(t('pin_set'))}</button></div>
+    <h3>Discord</h3>
+    <label class="f" for="discordWebhook">${esc(t('discord_wh'))}</label>
+    <input type="text" id="discordWebhook" value="${esc(wh)}" placeholder="https://discord.com/api/webhooks/…" autocomplete="off">
+    <p class="small muted">${esc(t('discord_wh_hint'))}</p>
+    <div class="controls"><button class="btn small" type="button" id="discordSave">${esc(t('discord_save'))}</button>
+     <button class="btn ghost small" type="button" id="discordTest">${esc(t('discord_test'))}</button></div>
+   </div>
+   <div class="card"><h3 style="margin-top:0">${esc(t('ticket_title'))}</h3>
+    <div class="formgrid">
+     ${field('ticketSubject',t('ticket_subject'))}
+     <div><label class="f" for="ticketCategory">${esc(t('ticket_category'))}</label>
+      <select id="ticketCategory">${['general','trade','account','bug','other'].map(c=>`<option value="${c}">${esc(t('disc_'+c).startsWith('disc_')?c:t('disc_'+c))}</option>`).join('')}</select></div>
+     ${textareaField('ticketBody',t('ticket_body'),2000)}
+    </div>
+    <div class="controls"><button class="btn small" type="button" id="ticketSubmit">${esc(t('ticket_submit'))}</button></div>
+    ${v4.tickets==null?skeletonHtml(1):v4.tickets.length?v4.tickets.map(x=>
+      `<div class="offerrow"><span><b>${esc(x.subject||'')}</b><div class="small muted">${esc(x.category||'')}・${esc(relTime(x.created_at))}</div></span>
+       <span class="badge">${esc(t('ticket_status'))}：${esc(x.status||'open')}</span></div>`).join('')
+      :`<p class="muted">${esc(t('ticket_empty'))}</p>`}
+   </div>
+  </div>`;
+}
+function profPanel(id,html){
+  return`<div class="subpanel" data-subpanel="prof:${id}" ${v4.profSub===id?'':'hidden'}>${html}</div>`;
+}
 function renderProfile(){
   const el=$('#profileRoot');if(!el)return;
   if(!authUser){
     el.innerHTML=`<div class="card"><h2>${esc(t('prof_title'))}</h2><p class="muted">${esc(t('prof_need_login'))}</p>
-     <div class="controls"><button class="btn" type="button" data-verify>${esc(t('mp_verify'))}</button></div></div>`;return;
+     <div class="controls"><button class="btn" type="button" data-verify>${esc(t('mp_verify'))}</button></div></div>
+     ${localNotifs().length?notificationsHtml():''}`;
+    bindProfile();return;
   }
   const watch=watchlist(),snaps=snapshots();
   const hist=(typeof myHistory!=='undefined'&&Array.isArray(myHistory)&&myHistory.length)?myHistory:null;
-  const mine=mineData||{listings:[],wants:[],trades:[]};
-  el.innerHTML=`<div class="card"><div class="profilehead">
+  const mine=mineData||{listings:[],wants:[],trades:[],myReports:[]};
+  const head=`<div class="card"><div class="profilehead">
     ${authUser.avatar?`<img src="${esc(authUser.avatar)}" alt="">`:''}
     <div><h2 style="margin:0">${esc(authUser.username)} <span class="badge good">${esc(t('prof_verified'))}</span></h2>
     <p class="muted" style="margin:4px 0 0">${esc(t('prof_title'))}</p></div></div>
    <div class="statgrid">
     <div class="idxcard"><div class="ilabel">${esc(t('prof_my_listings'))}</div><div class="ivalue">${mineConfigured?(mine.listings||[]).length:'—'}</div></div>
+    <div class="idxcard"><div class="ilabel">${esc(t('points'))}</div><div class="ivalue">${v4.points?fmt(v4.points.points??v4.points.balance??0):'—'}</div></div>
+    <div class="idxcard"><div class="ilabel">${esc(t('sub_favorites'))}</div><div class="ivalue">${v4.favorites.size}</div></div>
     <div class="idxcard"><div class="ilabel">${esc(t('prof_watch'))}</div><div class="ivalue">${watch.length}</div></div>
-    <div class="idxcard"><div class="ilabel">${esc(t('prof_history'))}</div><div class="ivalue">${hist?hist.length:snaps.length}</div></div>
-    <div class="idxcard"><div class="ilabel">${esc(t('prof_snapshots'))}</div><div class="ivalue">${snaps.length}</div></div>
    </div>
-   ${mineConfigured?'':`<p class="small muted" style="margin-top:14px">${esc(t('prof_mine_soon'))}</p>`}<details class="guide"><summary>${esc(t('prof_guide_t'))}</summary><div class="small"><p>${esc(t('prof_guide'))}</p></div></details></div>
-  <div class="grid g2">
-   <div class="card"><h3>${esc(t('prof_my_listings'))}</h3>
-    ${(mine.listings||[]).length?`<div class="listinggrid" style="grid-template-columns:1fr">${mine.listings.map(l=>listingCard(l)+`<div class="controls"><button class="btn ghost small" type="button" data-del-listing="${esc(l.id)}">${esc(t('prof_delete'))}</button></div>`).join('')}</div>`:`<div class="emptybox"><p>${esc(t('prof_empty_listings'))}</p><button class="btn ghost small" type="button" data-goto-tab="marketplace">${esc(t('prof_goto_market'))}</button></div>`}
+   ${mineConfigured?'':`<p class="small muted" style="margin-top:14px">${esc(t('prof_mine_soon'))}</p>`}
+   ${subTabsHtml('prof',[['overview',t('sub_overview'),'data-notif-count'],['mine',t('sub_mine')],['favorites',t('sub_favorites')],['settings',t('sub_settings')]],v4.profSub)}
+   <details class="guide"><summary>${esc(t('prof_guide_t'))}</summary><div class="small"><p>${esc(t('prof_guide'))}</p></div></details></div>`;
+  const overview=`${pointsHtml()}
+   <div class="card"><h3 style="margin-top:0">${esc(t('achievements'))}</h3>${achievementsHtml(mine)}</div>
+   ${notificationsHtml()}
+   <div class="grid g2">
+    <div class="card"><h3 style="margin-top:0">${esc(t('prof_watch'))}</h3>
+     ${watch.length?table([t('col_account'),t('prof_last_price'),t('col_time')],
+       watch.map(w=>`<tr><td>${esc(w.username)}</td><td class="num">${w.lastNT?nt(w.lastNT):'—'}</td><td>${esc(dateOnly(w.at))}</td></tr>`))
+       :`<div class="emptybox"><p>${esc(t('prof_empty_watch'))}</p><button class="btn ghost small" type="button" data-goto-tab="tools">${esc(t('prof_goto_tools'))}</button></div>`}</div>
+    <div class="card"><h3 style="margin-top:0">${esc(t('prof_history'))}</h3>
+     ${hist?table([t('col_time'),t('col_account'),t('col_price')],
+         hist.slice(0,30).map(h=>`<tr><td>${esc(String(h.created_at||'').slice(0,16).replace('T',' '))}</td><td>${esc(h.username)}</td><td class="num">${h.success===false?'—':nt(h.estimate_twd)}</td></tr>`))
+       :snaps.length?table([t('col_time'),t('col_account'),t('col_price')],
+         snaps.slice(0,30).map(s=>`<tr><td>${esc(String(s.at||'').slice(0,16).replace('T',' '))}</td><td>${esc(s.username)}</td><td class="num">${nt(s.marketNT)}</td></tr>`))
+       :`<p class="muted">${esc(t('prof_no_history'))}</p>`}
+     <p class="small muted">${esc(t('prof_snapshots'))}：${snaps.length}</p></div>
+   </div>`;
+  const myListings=(mine.listings||[]);
+  const minePanel=`<div class="card"><h3 style="margin-top:0">${esc(t('prof_my_listings'))}</h3>
+    ${myListings.length?`<div class="controls batchbar">
+      <label class="checkitem"><input type="checkbox" id="batchAll"> ${esc(t('select_all'))}</label>
+      <button class="btn ghost small" type="button" data-batch="delete">${esc(t('batch_delete'))}</button>
+      <button class="btn ghost small" type="button" data-batch="renew">${esc(t('batch_renew'))}</button>
+      <button class="btn ghost small" type="button" data-batch="promote">${esc(t('batch_promote'))}</button></div>
+     <div class="listinggrid" style="grid-template-columns:1fr">${myListings.map(l=>
+       `<div class="myrow"><label class="checkitem batchcheck"><input type="checkbox" data-batch-id="${esc(l.id)}" aria-label="select"></label>
+        <div class="myrowmain">${listingCard(l)}
+        <div class="controls">
+         <button class="btn ghost small" type="button" data-renew="${esc(l.id)}">${esc(t('renew'))}</button>
+         <button class="btn ghost small" type="button" data-promote="${esc(l.id)}">${esc(t('promote'))}</button>
+         <button class="btn ghost small" type="button" data-del-listing="${esc(l.id)}">${esc(t('prof_delete'))}</button>
+        </div></div></div>`).join('')}</div>`
+     :`<div class="emptybox"><p>${esc(t('prof_empty_listings'))}</p><button class="btn ghost small" type="button" data-goto-tab="marketplace">${esc(t('prof_goto_market'))}</button></div>`}
     <h3>${esc(t('prof_my_wants'))}</h3>
     ${(mine.wants||[]).length?(mine.wants).map(w=>wantCard(w)+`<div class="controls"><button class="btn ghost small" type="button" data-del-want="${esc(w.id)}">${esc(t('prof_delete'))}</button></div>`).join(''):`<div class="emptybox"><p>${esc(t('prof_empty_wants'))}</p><button class="btn ghost small" type="button" data-goto-tab="marketplace">${esc(t('prof_goto_market'))}</button></div>`}
     <h3>${esc(t('prof_my_trades'))}</h3>
     ${(mine.trades||[]).length?table([t('col_time'),t('f_counterparty'),t('f_trade_price'),t('f_rating')],
       mine.trades.map(tr=>`<tr><td>${esc(dateOnly(tr.created_at))}</td><td>${esc(tr.counterparty_username||'')}</td><td class="num">${nt(tr.price_twd)}</td><td><span class="stars">${'★'.repeat(Math.max(0,Math.min(5,Math.round(tr.rating||0))))}</span> ${esc(tr.comment||'')}</td></tr>`))
-      :`<p class="muted">${esc(t('no_data'))}</p>`}</div>
-   <div class="card"><h3>${esc(t('prof_watch'))}</h3>
-    ${watch.length?table([t('col_account'),t('prof_last_price'),t('col_time')],
-      watch.map(w=>`<tr><td>${esc(w.username)}</td><td class="num">${w.lastNT?nt(w.lastNT):'—'}</td><td>${esc(dateOnly(w.at))}</td></tr>`))
-      :`<div class="emptybox"><p>${esc(t('prof_empty_watch'))}</p><button class="btn ghost small" type="button" data-goto-tab="tools">${esc(t('prof_goto_tools'))}</button></div>`}
-    <h3>${esc(t('prof_history'))}</h3>
-    ${hist?table([t('col_time'),t('col_account'),t('col_price')],
-        hist.slice(0,30).map(h=>`<tr><td>${esc(String(h.created_at||'').slice(0,16).replace('T',' '))}</td><td>${esc(h.username)}</td><td class="num">${h.success===false?'—':nt(h.estimate_twd)}</td></tr>`))
-      :snaps.length?table([t('col_time'),t('col_account'),t('col_price')],
-        snaps.slice(0,30).map(s=>`<tr><td>${esc(String(s.at||'').slice(0,16).replace('T',' '))}</td><td>${esc(s.username)}</td><td class="num">${nt(s.marketNT)}</td></tr>`))
-      :`<p class="muted">${esc(t('prof_no_history'))}</p>`}
-    <p class="small muted">${esc(t('prof_snapshots'))}：${snaps.length}</p></div>
-  </div>`;
+      :`<p class="muted">${esc(t('no_data'))}</p>`}
+    ${(mine.myReports||[]).length?`<h3>${esc(t('my_reports'))}</h3>${table([t('col_time'),t('report_reason'),t('report_status')],
+      mine.myReports.map(r=>`<tr><td>${esc(dateOnly(r.created_at))}</td><td>${esc(r.reason||'')}</td><td>${esc(r.status||'pending')}</td></tr>`))}`:''}
+   </div>`;
+  el.innerHTML=head
+    +profPanel('overview',overview)
+    +profPanel('mine',minePanel)
+    +profPanel('favorites',favoritesHtml())
+    +profPanel('settings',settingsHtml());
+  bindProfile();
+  fillEstimates(el);
+  syncNotifBadge();
+}
+function bindProfile(){
+  const on=(id,fn)=>{const e=$(id);if(e)e.onclick=fn;};
   const del=async(action,id)=>{
     if(!confirm(t('prof_del_confirm')))return;
     try{
-      const res=await fetchJson(`/api/user-data?action=${action}&id=${encodeURIComponent(id)}`,{method:'DELETE'});
-      if(!res.ok)throw new Error(res.json?.error||('HTTP '+res.status));
+      await withPin(async pin=>{
+        const res=await fetchJson(`/api/user-data?action=${action}&id=${encodeURIComponent(id)}${pin?'&pin='+encodeURIComponent(pin):''}`,{method:'DELETE'});
+        if(!res.ok){const e=new Error(res.json?.error||('HTTP '+res.status));e.needPin=!!(res.json?.needPin||res.json?.need_pin);throw e;}
+        return res.json;
+      });
       clearCache(action==='listing'?'listings':'wants');mp.loaded=false;
-      await loadMine();renderProfile();
+      await loadMine();renderProfile();toast(t('prof_delete')+' ✓');
     }catch(e){toast(e.message,'err');}
   };
   $$('#profileRoot [data-del-listing]').forEach(b=>b.onclick=()=>del('listing',b.dataset.delListing));
   $$('#profileRoot [data-del-want]').forEach(b=>b.onclick=()=>del('want',b.dataset.delWant));
-  fillEstimates(el);
+  const renewPromote=async(action,id)=>{
+    try{
+      await withPin(pin=>userApi(action,pin?{id,pin}:{id}));
+      clearCache('listings');mp.loaded=false;await loadMine();renderProfile();toast('✓');
+    }catch(e){toast(e.message,'err');}
+  };
+  $$('#profileRoot [data-renew]').forEach(b=>b.onclick=()=>renewPromote('listing-renew',b.dataset.renew));
+  $$('#profileRoot [data-promote]').forEach(b=>b.onclick=()=>renewPromote('listing-promote',b.dataset.promote));
+  const batchAll=$('#batchAll');
+  if(batchAll)batchAll.onchange=()=>$$('#profileRoot [data-batch-id]').forEach(c=>{c.checked=batchAll.checked;});
+  $$('#profileRoot [data-batch]').forEach(b=>b.onclick=async()=>{
+    const ids=$$('#profileRoot [data-batch-id]').filter(c=>c.checked).map(c=>c.dataset.batchId);
+    if(!ids.length){toast(t('mp_required'),'err');return;}
+    if(b.dataset.batch==='delete'&&!confirm(t('prof_del_confirm')))return;
+    b.disabled=true;
+    let ok=0;
+    for(const id of ids){
+      try{
+        if(b.dataset.batch==='delete'){
+          await withPin(async pin=>{
+            const res=await fetchJson(`/api/user-data?action=listing&id=${encodeURIComponent(id)}${pin?'&pin='+encodeURIComponent(pin):''}`,{method:'DELETE'});
+            if(!res.ok){const e=new Error(res.json?.error||('HTTP '+res.status));e.needPin=!!(res.json?.needPin||res.json?.need_pin);throw e;}
+          });
+        }else{
+          await withPin(pin=>userApi(b.dataset.batch==='renew'?'listing-renew':'listing-promote',pin?{id,pin}:{id}));
+        }
+        ok++;
+      }catch(e){toast(e.message,'err');break;}
+    }
+    clearCache('listings');mp.loaded=false;await loadMine();renderProfile();
+    if(ok)toast(ok+' ✓');
+  });
+  on('#checkinBtn',async()=>{
+    try{const j=await userApi('checkin',{});toast(t('checkin_ok')+(j.points_awarded||j.awarded?' +'+(j.points_awarded||j.awarded):''));
+      v4.extrasLoadedFor=null;await loadProfileExtras(true);}
+    catch(e){toast(e.message,'err');}
+  });
+  $$('#profileRoot [data-task]').forEach(b=>b.onclick=async()=>{
+    try{await userApi('task',{task:b.dataset.task});toast('✓');v4.extrasLoadedFor=null;await loadProfileExtras(true);}
+    catch(e){toast(e.message,'err');}
+  });
+  on('#inviteCopy',()=>copyText($('#myInvite')?.value||''));
+  on('#inviteRedeem',async()=>{
+    const code=$('#inviteInput')?.value.trim();if(!code)return;
+    try{await userApi('invite-redeem',{code});toast(t('invite_ok'));v4.extrasLoadedFor=null;await loadProfileExtras(true);}
+    catch(e){toast(e.message,'err');}
+  });
+  on('#notifReadAll',async()=>{
+    localNotifs().forEach(n=>{n.read=true;});saveLocalNotifs();
+    if(authUser){try{await userApi('notifications-read',{all:true});}catch{}}
+    v4.notifications=(v4.notifications||[]).map(n=>({...n,read_at:n.read_at||new Date().toISOString()}));
+    syncNotifBadge();renderProfile();
+  });
+  on('#pinSetBtn',async()=>{
+    const pin=$('#pinNew')?.value.trim(),current_pin=$('#pinCurrent')?.value.trim();
+    if(!/^\d{4,8}$/.test(pin||'')){toast(t('pin_new'),'err');return;}
+    try{await userApi('pin-set',{pin,current_pin:current_pin||undefined});toast(t('pin_ok'));v4.pinSet=true;renderProfile();}
+    catch(e){toast(e.message,'err');}
+  });
+  on('#discordSave',async()=>{
+    const url=$('#discordWebhook')?.value.trim()||'';
+    if(url&&!/^https:\/\/(discord\.com|discordapp\.com)\/api\/webhooks\//.test(url)){toast(t('discord_wh'),'err');return;}
+    try{
+      localStorage.setItem('rv_discord_webhook',url);
+      localStorage.setItem('rv_settings_updated_at',new Date().toISOString());
+      const res=await fetchJson('/api/user-data',{method:'PUT',headers:{'content-type':'application/json'},
+        body:JSON.stringify({kind:'settings',payload:{values:{...v4.settings,discord_webhook:url},updatedAt:new Date().toISOString()}})});
+      if(!res.ok)throw new Error(res.json?.error||('HTTP '+res.status));
+      v4.settings.discord_webhook=url;toast(t('discord_ok'));
+    }catch(e){toast(e.message,'err');}
+  });
+  on('#discordTest',async()=>{
+    try{await userApi('discord-test',{});toast(t('discord_test_ok'));}
+    catch(e){toast(e.message,'err');}
+  });
+  on('#ticketSubmit',async()=>{
+    const subject=$('#ticketSubject')?.value.trim(),body=$('#ticketBody')?.value.trim(),category=$('#ticketCategory')?.value;
+    if(!subject||!body){toast(t('mp_required'),'err');return;}
+    try{await userApi('ticket',{subject,body,category});toast(t('ticket_ok'));v4.extrasLoadedFor=null;await loadProfileExtras(true);}
+    catch(e){toast(e.message,'err');}
+  });
 }
 async function loadProfile(){
   renderProfile();
-  if(authUser){await loadMine();renderProfile();}
+  if(authUser){await Promise.allSettled([loadMine(),loadProfileExtras()]);renderProfile();}
 }
 /* ---- more tools: compare / W-F-L / name value / acquisition ---- */
 async function compareAccounts(){
@@ -964,6 +2021,197 @@ async function discordShare(btn){
     toast(t('discord_copied'));if(btn){const old=btn.textContent;btn.textContent=t('discord_copied');setTimeout(()=>{btn.textContent=old;},2000);}
   }catch{prompt(t('copy_fail'),text);}
 }
+/* ---- v4 global actions ---- */
+async function loadSimilarAndOffers(detailEl){
+  const sim=detailEl.querySelector('[data-similar-for]');
+  if(sim&&!sim.dataset.loaded){
+    sim.dataset.loaded='1';
+    sim.innerHTML=`<h5>${esc(t('similar_t'))}</h5>${skeletonHtml(1)}`;
+    try{
+      const est=sim.dataset.similarEst;
+      const j=await adminGet('similar',est?'estimate='+encodeURIComponent(est):'');
+      const items=j.configured===false?[]:[...arrOf(j,['trades']),...arrOf(j,['soldListings']),...arrOf(j,['similar','items'])];
+      sim.innerHTML=`<h5>${esc(t('similar_t'))}</h5>`+(items.length
+        ?table([t('col_account'),t('f_trade_price'),t('col_time')],items.slice(0,5).map(x=>`<tr><td>${esc(x.account_username||x.counterparty_username||x.username||x.title||'—')}</td><td class="num">${nt(x.price_twd??x.price??x.sold_price_twd)}</td><td>${esc(dateOnly(x.created_at||x.sold_at))}</td></tr>`))
+        :`<p class="small muted">${esc(t('similar_none'))}</p>`);
+    }catch{sim.innerHTML=`<h5>${esc(t('similar_t'))}</h5><p class="small muted">${esc(t('similar_none'))}</p>`;}
+  }
+  const off=detailEl.querySelector('[data-offers-for]');
+  const card=detailEl.closest('[data-listing-card]');
+  const listing=card?findListing(card.dataset.listingCard):null;
+  if(off&&listing&&isAuction(listing)&&!off.dataset.loaded){
+    off.dataset.loaded='1';
+    try{
+      if(!mp.inboxLoaded&&authUser)await loadInbox();
+      const bids=(v4.offers||[]).filter(o=>String(o.listing_id)===String(listing.id));
+      const top=bids.reduce((m,o)=>Math.max(m,Number(o.amount_twd??o.amount)||0),0);
+      off.innerHTML=`<p class="small">${esc(t('highest_bid'))}：<b>${top?nt(top):esc(t('no_bids'))}</b></p>`;
+      const slot=card.querySelector('[data-highest-bid]');
+      if(slot)slot.textContent=top?t('highest_bid')+' '+nt(top):t('no_bids');
+    }catch{off.innerHTML='';}
+  }
+}
+document.addEventListener('toggle',e=>{
+  const d=e.target.closest?.('[data-detail-for]');
+  if(d&&d.open)loadSimilarAndOffers(d);
+},true);
+document.addEventListener('click',async e=>{
+  const sub=e.target.closest('[data-subtab]');
+  if(sub){const[kind,id]=sub.dataset.subtab.split(':');switchSubTab(kind,id);return;}
+  const subGo=e.target.closest('[data-subtab-go]');
+  if(subGo){const[kind,id]=subGo.dataset.subtabGo.split(':');switchSubTab(kind,id);return;}
+  const fav=e.target.closest('[data-fav]');
+  if(fav){
+    if(needLogin())return;
+    const id=fav.dataset.fav,on=v4.favorites.has(String(id));
+    fav.disabled=true;
+    try{
+      if(on){await userApi('favorite',null,'DELETE','id='+encodeURIComponent(id));v4.favorites.delete(String(id));}
+      else{const j=await userApi('favorite',{listing_id:id});
+        v4.favorites.set(String(id),j.favorite||{listing_id:id,listing:findListing(id),price_at_save:findListing(id)?.price_twd});}
+      toast(on?t('fav_remove'):t('fav_add')+' ✓');
+      if(mp.loaded&&!$('#tab-marketplace').hidden)renderMarketplace(true);
+      if(!$('#tab-profile').hidden)renderProfile();
+      renderDashboard();
+    }catch(err){toast(err.message,'err');fav.disabled=false;}
+    return;
+  }
+  const rep=e.target.closest('[data-report-submit]');
+  if(rep){
+    if(needLogin())return;
+    const id=rep.dataset.reportSubmit;
+    const reason=$('#rep-reason-'+CSS.escape(id))?.value||'other';
+    const detail=$('#rep-detail-'+CSS.escape(id))?.value.trim()||'';
+    rep.disabled=true;
+    try{await userApi('report',{listing_id:id,reason,detail});toast(t('report_ok'));}
+    catch(err){toast(err.message,'err');}
+    finally{rep.disabled=false;}
+    return;
+  }
+  const msgBtn=e.target.closest('[data-msg-seller]');
+  if(msgBtn){
+    if(needLogin())return;
+    const seller=msgBtn.dataset.msgSeller;
+    const body=prompt(t('msg_seller')+'：'+seller);
+    if(!body||!body.trim())return;
+    try{
+      await userApi('message',{recipient_username:seller,body:body.trim(),listing_id:msgBtn.dataset.msgListing||null});
+      toast(t('msg_ok'));mp.inboxLoaded=false;v4.msgPeer=seller;
+      gotoTab('marketplace');switchSubTab('mp','inbox');
+    }catch(err){toast(err.message,'err');}
+    return;
+  }
+  const fol=e.target.closest('[data-follow]');
+  if(fol){
+    if(needLogin())return;
+    const seller=fol.dataset.follow,on=v4.follows.has(seller.toLowerCase());
+    fol.disabled=true;
+    try{
+      if(on){await userApi('follow',null,'DELETE','seller='+encodeURIComponent(seller));v4.follows.delete(seller.toLowerCase());}
+      else{await userApi('follow',{seller_username:seller});v4.follows.add(seller.toLowerCase());}
+      toast(on?t('unfollow'):t('following')+' ✓');
+      if(mp.loaded&&!$('#tab-marketplace').hidden)renderMarketplace(true);
+      if(!$('#tab-profile').hidden)renderProfile();
+    }catch(err){toast(err.message,'err');fol.disabled=false;}
+    return;
+  }
+  const offerBtn=e.target.closest('[data-offer-submit]');
+  if(offerBtn){
+    if(needLogin())return;
+    const id=offerBtn.dataset.offerSubmit;
+    const amount=Number($('#offer-'+CSS.escape(id))?.value);
+    if(!(amount>0)){toast(t('mp_required'),'err');return;}
+    offerBtn.disabled=true;
+    try{
+      await userApi('offer',{listing_id:id,amount,kind:offerBtn.dataset.offerKind||'offer'});
+      toast(offerBtn.dataset.offerKind==='bid'?t('bid_ok'):t('offer_ok'));
+      mp.inboxLoaded=false;
+    }catch(err){toast(err.message,'err');}
+    finally{offerBtn.disabled=false;}
+    return;
+  }
+  const respond=e.target.closest('[data-offer-respond]');
+  if(respond){
+    const id=respond.dataset.offerId,decision=respond.dataset.offerRespond;
+    const counter=decision==='counter'?Number($('#counter-'+CSS.escape(id))?.value):null;
+    if(decision==='counter'&&!(counter>0)){toast(t('mp_required'),'err');return;}
+    respond.disabled=true;
+    try{
+      await userApi('offer-respond',{id,decision,counter_amount:counter||undefined});
+      toast('✓');mp.inboxLoaded=false;await loadInbox(true);
+    }catch(err){toast(err.message,'err');respond.disabled=false;}
+    return;
+  }
+  const conv=e.target.closest('[data-conv]');
+  if(conv){v4.msgPeer=v4.msgPeer===conv.dataset.conv?null:conv.dataset.conv;
+    const r=$('#inboxRoot');if(r)r.innerHTML=inboxHtml();
+    if(v4.msgPeer){
+      const ids=(v4.messages||[]).filter(m=>msgPeerOf(m)===v4.msgPeer&&isUnreadMsg(m)).map(m=>m.id).filter(Boolean);
+      if(ids.length)userApi('messages-read',{ids}).then(()=>{
+        (v4.messages||[]).forEach(m=>{if(ids.includes(m.id))m.is_read=true;});
+        syncNotifBadge();const r2=$('#inboxRoot');if(r2)r2.innerHTML=inboxHtml();
+      }).catch(()=>{});
+    }
+    return;}
+  const send=e.target.closest('[data-msg-send]');
+  if(send){
+    const body=$('#msgReply')?.value.trim();if(!body)return;
+    send.disabled=true;
+    try{await userApi('message',{recipient_username:send.dataset.msgSend,body});
+      mp.inboxLoaded=false;await loadInbox(true);}
+    catch(err){toast(err.message,'err');send.disabled=false;}
+    return;
+  }
+  const discCat=e.target.closest('[data-disc-cat]');
+  if(discCat){v4.discCat=discCat.dataset.discCat;
+    const r=$('#discussRoot');if(r){r.innerHTML=discussHtml();bindDiscuss();}return;}
+  const discOpen=e.target.closest('[data-disc-open]');
+  if(discOpen){openDiscussion(discOpen.dataset.discOpen);return;}
+  const discReply=e.target.closest('[data-disc-reply]');
+  if(discReply){
+    if(needLogin())return;
+    const id=discReply.dataset.discReply;
+    const body=$('#discReply-'+CSS.escape(id))?.value.trim();if(!body)return;
+    discReply.disabled=true;
+    try{await userApi('discussion-reply',{post_id:id,body});toast(t('disc_reply_ok'));
+      const post=(v4.discussions||[]).find(p=>String(p.id)===String(id));
+      if(post)post._replies=null;
+      v4.discOpen=null;await openDiscussion(id);}
+    catch(err){toast(err.message,'err');discReply.disabled=false;}
+    return;
+  }
+});
+/* SEO share deep link: ?listing=id opens marketplace and expands it.
+   Note: this is client-side only — crawlers that don't run JS will see
+   the generic og tags from index.html; true per-listing OG needs SSR. */
+let listingParamHandled=false;
+async function maybeOpenListingParam(){
+  if(listingParamHandled)return;
+  const id=new URLSearchParams(location.search).get('listing');
+  if(!id)return;
+  listingParamHandled=true;v4.highlightListing=id;
+  gotoTab('marketplace');switchSubTab('mp','listings');
+  await loadMarketplace(false);
+  let card=document.querySelector(`[data-listing-card="${CSS.escape(id)}"]`);
+  if(!card){
+    /* not in current page of listings: fetch unfiltered once */
+    try{mp.q='';mp.minPrice='';mp.maxPrice='';mp.type='';await loadListings();renderMarketplace(true);}catch{}
+    card=document.querySelector(`[data-listing-card="${CSS.escape(id)}"]`);
+  }
+  const listing=findListing(id);
+  if(listing){
+    document.title=(listing.title||listing.account_username||'')+'・'+nt(listing.price_twd)+' | Roblox 帳號一鍵估價';
+    const setMeta=(sel,val)=>{const m=document.querySelector(sel);if(m)m.setAttribute('content',val);};
+    setMeta('meta[property="og:title"]',document.title);
+    setMeta('meta[property="og:description"]',(listing.description||'').slice(0,180)||document.title);
+    setMeta('meta[property="og:url"]',location.href);
+  }
+  if(card){
+    card.classList.add('highlight');
+    const det=card.querySelector('[data-detail-for]');if(det)det.open=true;
+    card.scrollIntoView({behavior:'smooth',block:'center'});
+  }
+}
 /* ---- wiring ---- */
 function gotoTab(tab){
   const b=$$('#mainTabs button').find(x=>x.dataset.tab===tab);
@@ -990,9 +2238,9 @@ document.addEventListener('click',e=>{
     if(d.seller)lines.push('賣家：'+d.seller);
     if(d.contact)lines.push('聯絡方式：'+d.contact);
     if(d.desc)lines.push(d.desc);
-    lines.push(site);
+    lines.push(d.id?site+'?listing='+encodeURIComponent(d.id):site);
     const text=lines.join('\n');
-    if(lc.hasAttribute('data-listing-share')&&navigator.share){navigator.share({title:d.title||d.acc,text}).catch(()=>{});}
+    if(lc.hasAttribute('data-listing-share')&&navigator.share){navigator.share({title:d.title||d.acc,text,url:d.url||undefined}).catch(()=>{});}
     else copyText(text,true).then(()=>toast(t('ld_copied')));
     return;
   }
@@ -1003,8 +2251,12 @@ document.addEventListener('click',e=>{
   }
 });
 const langSel=$('#langSel');
+if(langSel&&!langSel.querySelector('option[value="zh-CN"]')){
+  langSel.insertAdjacentHTML('beforeend','<option value="zh-CN">简体中文</option><option value="ja">日本語</option>');
+  langSel.value=rvLang;
+}
 if(langSel)langSel.onchange=()=>{
-  rvLang=langSel.value==='en'?'en':'zh';
+  rvLang=['en','zh-CN','ja'].includes(langSel.value)?langSel.value:'zh';
   localStorage.setItem('rv_lang',rvLang);
   applyI18n();renderDashboard();
   if(marketLoaded)renderMarket();
@@ -1074,6 +2326,8 @@ bindTool('#acqGo',acquireEval);
 const authArea=$('#authArea');
 if(authArea&&window.MutationObserver){
   new MutationObserver(()=>{
+    v4.extrasLoadedFor=null;v4.favLoaded=false;v4.followLoaded=false;mp.inboxLoaded=false;
+    loadFavorites(true);loadFollows(true);loadNotifications();
     if(!$('#tab-profile').hidden)loadProfile();
     if(mp.loaded&&!$('#tab-marketplace').hidden)renderMarketplace(true);
   }).observe(authArea,{childList:true,subtree:true});
@@ -1086,8 +2340,11 @@ window.Platform={
     if(tab==='marketplace')loadMarketplace(false);
     if(tab==='profile')loadProfile();
   },
-  t,applyI18n,
+  t,applyI18n,notify:platformNotify,
+  openListing(id){listingParamHandled=false;const u=new URL(location.href);u.searchParams.set('listing',id);history.replaceState(null,'',u);maybeOpenListingParam();},
 };
 applyI18n();
 initToolUx();
 loadDashboard();
+loadFavorites();loadFollows();loadNotifications();
+if(new URLSearchParams(location.search).get('listing'))maybeOpenListingParam();

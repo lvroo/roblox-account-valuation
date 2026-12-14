@@ -10,6 +10,14 @@
 <meta property="og:url" content="https://roblox-account-value-tw.vercel.app/">
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#173f5f">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="帳號估價">
+<link rel="preconnect" href="https://tr.rbxcdn.com" crossorigin>
+<link rel="dns-prefetch" href="https://tr.rbxcdn.com">
 <script>try{var _t=localStorage.getItem('rv_theme')||'system';document.documentElement.dataset.theme=(_t==='dark'||(_t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))?'dark':'light';}catch(e){}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23173f5f'/%3E%3Ctext x='50' y='68' font-size='56' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3ER%3C/text%3E%3C/svg%3E">
 <style>
@@ -205,14 +213,27 @@ footer .flinks{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margi
 canvas.trend{width:100%;height:220px;display:block}
 .riskbig{font-size:26px;font-weight:850}
 @media(max-width:760px){.rankgrid,.toolgrid{grid-template-columns:1fr}}
-@media print{header.top,.tabs,.controls,.btn,.no-print,.features,footer .flinks{display:none!important}body{background:#fff}.card{box-shadow:none;break-inside:avoid}.tblwrap{max-height:none;overflow:visible}.hero{padding:12px}}
+@media print{header.top,.tabs,.controls,.btn,.no-print,.features,footer .flinks,.invguide,.skiplink,#suggestBox{display:none!important}body{background:#fff;color:#000}.wrap{max-width:none;padding:0}.card{box-shadow:none;border:1px solid #ccc;break-inside:avoid}.tblwrap{max-height:none;overflow:visible}.hero{padding:12px}.rtab[hidden]{display:none!important}thead{display:table-header-group}tr{break-inside:avoid}@page{margin:14mm}}
+.skiplink{position:absolute;left:-9999px;top:0;background:var(--btn);color:var(--btn-text);padding:10px 18px;border-radius:0 0 12px 0;z-index:100;font-weight:700}
+.skiplink:focus{left:0}
+.searchwrap{position:relative;max-width:680px;margin:0 auto}
+.searchwrap .searchrow{max-width:none;margin:0}
+#suggestBox{position:absolute;left:0;right:0;top:calc(100% + 6px);background:var(--surface);border:1px solid var(--border2);border-radius:14px;box-shadow:var(--shadow);z-index:40;overflow:hidden;text-align:left}
+.suggestitem{display:flex;justify-content:space-between;gap:10px;width:100%;border:0;background:transparent;padding:11px 16px;cursor:pointer;font-weight:650;color:var(--text)}
+.suggestitem:hover,.suggestitem.on{background:var(--surface3)}
+.subTabs{justify-content:flex-start;width:fit-content;max-width:100%;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:5px;box-shadow:var(--shadow);flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:16px 0 4px}
+.subTabs::-webkit-scrollbar{display:none}
+.subTabs button{padding:8px 16px;font-size:14px}
+.toolpanel{margin-top:6px}
+input[type=date]{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-s);padding:11px 14px;width:100%}
 </style>
 <link rel="stylesheet" href="/platform.css">
 </head>
 <body>
-<div class="wrap">
+<a class="skiplink" href="#mainContent">跳到主要內容</a>
+<div class="wrap" id="mainContent" tabindex="-1">
 <header class="top"><div class="logo"><span class="mark">R</span><span style="color:var(--text)">Roblox <span data-i18n="logo">帳號一鍵估價</span></span></div>
-<div class="headright"><div class="autharea" id="authArea"></div><select id="langSel" aria-label="Language / 語言"><option value="zh">繁體中文</option><option value="en">English</option></select><select id="currencySel" aria-label="幣別" style="width:auto;padding:8px 32px 8px 14px;border-radius:999px;background:var(--surface);border:1px solid var(--border);font-size:14px;font-weight:600;cursor:pointer"><option value="TWD">NT$ 台幣</option><option value="USD">US$ 美金</option><option value="HKD">HK$ 港幣</option></select><select id="themeSel" aria-label="主題"><option value="system">跟隨系統</option><option value="light">淺色</option><option value="dark">深色</option></select></div></header>
+<div class="headright"><button class="authbtn" id="installBtn" type="button" hidden>安裝 App</button><div class="autharea" id="authArea"></div><select id="langSel" aria-label="Language / 語言"><option value="zh">繁體中文</option><option value="zh-CN">简体中文</option><option value="en">English</option><option value="ja">日本語</option></select><select id="currencySel" aria-label="幣別" style="width:auto;padding:8px 32px 8px 14px;border-radius:999px;background:var(--surface);border:1px solid var(--border);font-size:14px;font-weight:600;cursor:pointer"><option value="TWD">NT$ 台幣</option><option value="USD">US$ 美金</option><option value="HKD">HK$ 港幣</option></select><select id="themeSel" aria-label="主題"><option value="system">跟隨系統</option><option value="light">淺色</option><option value="dark">深色</option></select></div></header>
 <div id="loginNotice"></div>
 <nav class="tabs mainTabs" id="mainTabs">
 <button data-tab="single" class="on"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg><span data-i18n="tab_single">單一估價</span></button><button data-tab="batch"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg><span data-i18n="tab_batch">批次估價</span></button><button data-tab="snapshots"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-i18n="tab_snapshots">快照紀錄</span></button><button data-tab="params"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg><span data-i18n="tab_params">估價參數</span></button><button data-tab="tools"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7Z"/></svg><span data-i18n="tab_tools">更多工具</span></button>
@@ -223,11 +244,11 @@ canvas.trend{width:100%;height:220px;display:block}
     <p class="eyebrow">ROBLOX ACCOUNT VALUATION</p>
     <h1 data-i18n="hero_title">輸入 username，一鍵完整估價</h1>
     <p class="sub" data-i18n="hero_sub">只用公開資料：Roblox 官方 API ＋ Rolimons 第三方價格。檢測收藏品、飾品、角色禮包、Game Pass、庫存、社群與名字，逐項列出明細，抓不到的項目會明示原因，不會編數字。</p>
-    <form class="searchrow" id="searchForm">
+    <div class="searchwrap"><form class="searchrow" id="searchForm">
       <span class="sicon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></span>
-      <input type="text" id="username" placeholder="Roblox username，或貼上 profile 連結" data-i18n-ph="search_ph" autocomplete="off" required>
+      <label class="sr-only" for="username" style="position:absolute;left:-9999px">Roblox username</label><input type="text" id="username" placeholder="Roblox username，或貼上 profile 連結" data-i18n-ph="search_ph" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="suggestBox" aria-autocomplete="list" required>
       <button class="btn" id="goBtn" type="submit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg><span data-i18n="search_btn">開始估價</span></button>
-    </form>
+    </form><div id="suggestBox" role="listbox" aria-label="搜尋建議" hidden></div></div>
     <p class="note" data-i18n="hero_note">只查公開資料，不需要密碼，也不會儲存密碼。</p>
     <div class="invguide" id="inventoryGuide">
       <span class="tag" data-i18n="guide_tag">估價前必看</span>
@@ -264,15 +285,15 @@ canvas.trend{width:100%;height:220px;display:block}
   <div id="result"></div>
 </section>
 <section id="tab-batch" hidden>
-  <div class="card"><h2>批次估價</h2><p class="muted">一行一個 username，依序完整估價。帳號越多越久，請耐心等候。</p>
-  <textarea id="batchInput" placeholder="builderman&#10;Roblox"></textarea>
+  <div class="card"><h2 data-i18n="tab_batch">批次估價</h2><p class="muted">一行一個 username，依序完整估價。帳號越多越久，請耐心等候。</p>
+  <textarea id="batchInput" aria-label="批次 username，一行一個" placeholder="builderman&#10;Roblox"></textarea>
   <div class="controls"><button class="btn" id="batchGo">開始批次估價</button><button class="btn ghost" id="batchCsv" disabled>匯出 CSV</button></div>
   <div id="batchProgress" class="muted"></div><div id="batchResult"></div></div>
 </section>
-<section id="tab-snapshots" hidden><div class="card"><h2>快照紀錄</h2><p class="muted" id="snapNote">快照存在你自己的瀏覽器（localStorage）。驗證你的 Roblox 帳號後會自動同步到雲端，換裝置也看得到。</p><p class="syncstatus" data-sync-status></p><div id="snapList"></div></div>
+<section id="tab-snapshots" hidden><div class="card"><h2 data-i18n="tab_snapshots">快照紀錄</h2><p class="muted" id="snapNote">快照存在你自己的瀏覽器（localStorage）。驗證你的 Roblox 帳號後會自動同步到雲端，換裝置也看得到。</p><p class="syncstatus" data-sync-status></p><div id="snapList"></div></div>
 <div class="card"><h2>估價趨勢圖</h2><p class="muted">依你的快照紀錄繪製同一帳號的價格變化。至少儲存 2 次快照才會出現曲線。</p><div class="controls"><select id="trendUser" aria-label="選擇帳號"></select></div><div class="trendwrap"><canvas class="trend" id="trendCanvas" width="960" height="440"></canvas></div><div id="trendNote" class="small muted"></div></div>
 <div class="card"><h2>我的搜尋紀錄</h2><p class="muted" id="historyNote">驗證你的 Roblox 帳號後，你估價過的帳號會記錄在這裡。</p><div id="historyList"></div></div></section>
-<section id="tab-params" hidden><div class="card"><h2>估價參數</h2><p class="muted">調整後重新估價即可套用。參數存在瀏覽器，驗證帳號後同步到雲端。</p><p class="syncstatus" data-sync-status></p><div id="paramForm"></div>
+<section id="tab-params" hidden><div class="card"><h2 data-i18n="tab_params">估價參數</h2><p class="muted">調整後重新估價即可套用。參數存在瀏覽器，驗證帳號後同步到雲端。</p><p class="syncstatus" data-sync-status></p><div id="paramForm"></div>
 <div class="controls"><button class="btn" id="paramSave">儲存參數</button><button class="btn ghost" id="paramReset">恢復預設</button></div>
 <details><summary>計價規則說明</summary><div class="small">
 <p>收藏品：Rolimons value 為主（無 value 用 RAP）× 變現率。官方飾品：售價 ×0.9，已下架再加 35% 稀缺溢價。UGC 飾品：0.1 低折算、依價格遞減、合計封頂 4,000 R$。</p>
@@ -283,10 +304,10 @@ canvas.trend{width:100%;height:220px;display:block}
 <section id="tab-tools" hidden>
 <div class="toolgrid">
 <div class="card"><h2>交易安全檢查</h2><p class="muted">輸入賣家 username，檢測公開資料中的風險訊號。查不到的訊號會明示，不編造。</p>
-<div class="controls"><input type="text" id="safetyInput" placeholder="賣家 Roblox username"><button class="btn" id="safetyGo">開始檢查</button></div>
+<div class="controls"><input type="text" id="safetyInput" aria-label="賣家 username" placeholder="賣家 Roblox username"><button class="btn" id="safetyGo">開始檢查</button></div>
 <div class="toolfoot"><button class="btn ghost small" type="button" data-example="safety">範例一鍵帶入</button><span class="small muted">Enter 直接檢查</span></div><details class="guide"><summary>怎麼用？注意事項</summary><div class="small"><p><b>用途：</b>交易前先看賣家帳號的公開風險訊號（封禁、帳齡、曾用名、道具欄公開、追蹤者異常、驗證徽章）。</p><p><b>步驟：</b>輸入賣家 username → 開始檢查 → 看風險分數與逐項評估。</p><p><b>注意：</b>收藏品轉移紀錄與信箱綁定狀態公開資料查不到，會明示「無法檢測」；分數低不代表絕對安全，帳號買賣違反 Roblox 條款，請自行評估。</p></div></details><div id="safetyResult"></div></div>
 <div class="card"><h2>價格變動提醒</h2><p class="muted">追蹤帳號後，回訪本站會在這裡顯示與上次估價的漲跌（站內提醒，無推播）。驗證帳號後追蹤清單同步到雲端。</p>
-<div class="controls"><input type="text" id="watchInput" placeholder="要追蹤的 username"><button class="btn" id="watchAdd">加入追蹤</button><button class="btn ghost" id="watchRefresh">重新估價比對</button></div>
+<div class="controls"><input type="text" id="watchInput" aria-label="要追蹤的 username" placeholder="要追蹤的 username"><button class="btn" id="watchAdd">加入追蹤</button><button class="btn ghost" id="watchRefresh">重新估價比對</button></div>
 <details class="guide"><summary>怎麼用？注意事項</summary><div class="small"><p><b>用途：</b>追蹤感興趣的帳號，回訪時一鍵重新估價比對漲跌（站內提醒，無推播）。</p><p><b>步驟：</b>輸入 username 加入追蹤（Enter 也可以）→ 之後按「重新估價比對」。</p><p><b>注意：</b>第一次加入若還沒估價過，會顯示「尚未估價」，比對後才有基準價；驗證帳號後清單同步雲端。</p></div></details><div id="watchList"></div></div>
 </div>
 <div class="card"><h2>遊戲內資產估價器</h2><p class="muted">勾選持有的 Blox Fruits 永久果實、MM2 刀具／槍、Adopt Me 寵物，依第三方市場價加總，可一鍵加進目前估價的補填。價格為第三方刊登價查證（2026-12-14），非成交價。</p>
@@ -296,7 +317,7 @@ canvas.trend{width:100%;height:220px;display:block}
 <p class="small muted" id="assetNote"></p><details class="guide"><summary>怎麼用？價格怎麼來的？</summary><div class="small"><p><b>用途：</b>把 Blox Fruits 永久果實、MM2 刀具、Adopt Me 寵物等遊戲內資產加進帳號估價。</p><p><b>步驟：</b>先在單一估價查好帳號 → 回來勾選持有物品（可跨遊戲勾選）→「加進目前估價補填」自動重算。</p><p><b>價格：</b>第三方市場刊登價查證（2026-12-14），非成交價；高端品項刊登區間寬，僅供參考。勾選會記住，切換遊戲分頁不會消失。</p></div></details></div>
 <div class="toolgrid">
 <div class="card"><h2 data-i18n="cmp_t">帳號比較</h2><p class="muted" data-i18n="cmp_p">輸入兩個 username，平行完整估價並排比較。</p>
-<div class="controls"><input type="text" id="cmpA" data-i18n-ph="cmp_a" placeholder="帳號 A username"><input type="text" id="cmpB" data-i18n-ph="cmp_b" placeholder="帳號 B username"><button class="btn" id="cmpGo" data-i18n="cmp_go">開始比較</button></div>
+<div class="controls"><input type="text" id="cmpA" aria-label="帳號 A username" data-i18n-ph="cmp_a" placeholder="帳號 A username"><input type="text" id="cmpB" aria-label="帳號 B username" data-i18n-ph="cmp_b" placeholder="帳號 B username"><button class="btn" id="cmpGo" data-i18n="cmp_go">開始比較</button></div>
 <div class="toolfoot"><button class="btn ghost small" type="button" data-example="cmp">範例一鍵帶入</button><span class="small muted">Enter 直接比較</span></div><details class="guide"><summary>怎麼用？注意事項</summary><div class="small"><p><b>用途：</b>兩個帳號平行完整估價並排比較，談判或挑帳號直接看差異，▲ 為該項較高的一邊。</p><p><b>步驟：</b>輸入兩個 username → 開始比較。兩邊用同一組估價參數與補填設定。</p><p><b>注意：</b>道具欄未公開的帳號會被低估，比較前先確認兩邊都公開。</p></div></details><div class="histrow" data-hist="cmp"></div><div id="cmpResult"></div></div>
 <div class="card"><h2 data-i18n="wfl_t">限量交易 W/F/L</h2><p class="muted" data-i18n="wfl_p">兩邊各一行一件：填 asset ID（查 Rolimons value/RAP）或「名稱:價值R$」。差異在 ±5% 內為 Fair。</p>
 <label class="f" data-i18n="wfl_mine">我給出</label><textarea id="wflMine" placeholder="1234567&#10;Dominus Empyreus:900000"></textarea>
@@ -306,11 +327,11 @@ canvas.trend{width:100%;height:220px;display:block}
 </div>
 <div class="toolgrid">
 <div class="card"><h2 data-i18n="nv_t">名字價值估價</h2><p class="muted" data-i18n="nv_p">一行一個名字，批次查可用性並估名字價值。</p>
-<textarea id="nvInput" placeholder="CoolName&#10;abcd"></textarea>
+<textarea id="nvInput" aria-label="名字，一行一個" placeholder="CoolName&#10;abcd"></textarea>
 <div class="controls"><button class="btn" id="nvGo" data-i18n="nv_go">查詢名字</button></div>
 <div class="toolfoot"><button class="btn ghost small" type="button" data-example="nv">範例一鍵帶入</button><span class="small muted">Ctrl+Enter 查詢</span></div><details class="guide"><summary>怎麼用？注意事項</summary><div class="small"><p><b>用途：</b>批次查名字是否可用，並依長度與分類估名字價值（結果依價值排序）。</p><p><b>步驟：</b>一行一個名字（最多 100 個）→ 查詢名字。</p><p><b>注意：</b>可用性以 Roblox 公開介面即時查詢，可能因過濾規則與實際註冊結果不同；價值為本站模型推估，未計改名次數。</p></div></details><div class="histrow" data-hist="nv"></div><div id="nvResult"></div></div>
 <div class="card"><h2 data-i18n="acq_t">收購評估器</h2><p class="muted" data-i18n="acq_p">貼上賣家刊登文字，自動解析帳號、售價與關鍵資產，給合理價與建議出價。</p>
-<textarea id="acqInput" data-i18n-ph="acq_ph" placeholder="貼上刊登文字…"></textarea>
+<textarea id="acqInput" aria-label="刊登文字" data-i18n-ph="acq_ph" placeholder="貼上刊登文字…"></textarea>
 <div class="controls"><button class="btn" id="acqGo" data-i18n="acq_go">評估收購</button></div>
 <div class="toolfoot"><button class="btn ghost small" type="button" data-example="acq">範例一鍵帶入</button><span class="small muted">Ctrl+Enter 評估</span></div><details class="guide"><summary>怎麼用？注意事項</summary><div class="small"><p><b>用途：</b>貼上賣家刊登文字，自動解析帳號、售價、Headless／Korblox／Robux／年份，完整估價後給合理價、建議出價與議價話術。</p><p><b>步驟：</b>整段刊登文字貼上 → 評估收購。刊登裡有 username 時最準。</p><p><b>注意：</b>建議出價＝合理價 ×0.85 且不超過售價；售價異常便宜會提醒留意盜號或詐騙。解析不到 username 時只能粗估。</p></div></details><div class="histrow" data-hist="acq"></div><div id="acqResult"></div></div>
 </div>
@@ -376,6 +397,6 @@ canvas.trend{width:100%;height:220px;display:block}
 <p class="verifyok" id="verifyOk" hidden></p>
 </div></div>
 <div class="modal" id="changelogModal"><div class="box wide"><h2 style="margin:0 0 4px">更新紀錄</h2><p class="small muted" style="margin:0 0 8px">本站的版本更新與修正，最新在最上面。</p><div id="changelogBody"></div><div style="text-align:center;margin-top:22px"><button class="btn ghost" id="changelogClose" type="button">關閉</button></div></div></div>
-<script src="/app.js"></script>
-<script src="/platform.js"></script>
+<script src="/app.js" defer></script>
+<script src="/platform.js" defer></script>
 </body></html>
