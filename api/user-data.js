@@ -93,6 +93,23 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 const MAX_PRICE_TWD = 100000000;
 const NOT_READY = { configured: false, error: '資料表尚未建立，請站長執行 supabase-v4.sql' };
 const notReady = res => sendJson(res, 503, NOT_READY);
+// 只有「表真的不存在」才算未設定（PostgREST PGRST205 / PG 42P01）；
+// 其他 DB 錯誤（權限、約束、逾時等）回可重試的 502 並記錄，
+// 不再一律誤報「資料庫尚未設定」（v4.0.1）。
+function isMissingTable(r) {
+  const code = r?.body?.code;
+  if (code === 'PGRST205' || code === '42P01') return true;
+  const msg = String(r?.body?.message || '');
+  return r?.status === 404 && /schema cache|relation .* does not exist|could not find the table/i.test(msg);
+}
+function dbFail(res, r, ctx) {
+  console.error('[user-data]', ctx || 'db', 'status=' + (r?.status ?? '?'),
+    'code=' + (r?.body?.code || '-'), String(r?.body?.message || '').slice(0, 200));
+  if (isMissingTable(r)) return notReady(res);
+  return sendJson(res, 502, { error: '操作失敗，請稍後再試', retryable: true });
+}
+// helper 回傳分類：{notReady:true} 或 {error:true, db:r}
+const classify = r => (isMissingTable(r) ? { notReady: true } : { error: true, db: r });
 const lower = s => String(s || '').trim().toLowerCase();
 const nowIso = () => new Date().toISOString();
 const taipeiDate = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
@@ -140,22 +157,37 @@ function publicListing(l) {
 async function fetchListing(id) {
   if (!UUID_RE.test(String(id || ''))) return { bad: true };
   const r = await sbGet(`/rest/v1/listings?select=*&id=eq.${id}&limit=1`);
-  if (!r.ok) return { notReady: true };
+  if (!r.ok) return classify(r);
   return { row: (r.body || [])[0] || null };
 }
 
-// 通知（best effort，失敗不影響主流程；dedupe unique 忽略重複）
+// 通知（best effort，失敗不影響主流程；dedupe 重複忽略）
+// v4.0.1：notifications 的 dedupe unique 是 partial index
+// (where dedupe_key is not null)，PostgREST on_conflict 無法推斷
+// partial index 會整筆失敗，改先查後插，409 視為已存在。
+async function insertNotification(row) {
+  if (row.dedupe_key) {
+    const exist = await sbGet('/rest/v1/notifications?select=id' +
+      `&recipient_roblox_user_id=eq.${row.recipient_roblox_user_id}` +
+      `&dedupe_key=eq.${encodeURIComponent(row.dedupe_key)}&limit=1`);
+    if (!exist.ok) return exist;
+    if ((exist.body || []).length) return { ok: true, created: false, body: [] };
+  }
+  const r = await sbInsert('notifications', row);
+  if (!r.ok && r.status === 409) return { ok: true, created: false, body: [] };
+  return { ...r, created: r.ok && (r.body || []).length > 0 };
+}
 async function notify(recipientId, recipientUsername, { type, title, body = '', dedupe_key = null, link_tab = null }) {
   try {
     if (!recipientId) return;
-    await supabase('/rest/v1/notifications?on_conflict=recipient_roblox_user_id,dedupe_key', {
-      method: 'POST',
-      headers: { prefer: 'resolution=ignore-duplicates,return=minimal' },
-      body: JSON.stringify({
-        recipient_roblox_user_id: recipientId, recipient_username: recipientUsername || null,
-        type, title, body, dedupe_key, link_tab,
-      }),
+    const r = await insertNotification({
+      recipient_roblox_user_id: recipientId, recipient_username: recipientUsername || null,
+      type, title, body, dedupe_key, link_tab,
     });
+    if (!r.ok) {
+      console.error('[user-data] notify status=' + r.status,
+        'code=' + (r.body?.code || '-'), String(r.body?.message || '').slice(0, 200));
+    }
   } catch {}
 }
 
@@ -165,7 +197,7 @@ function pinHash(salt, pin) {
 }
 async function pinRow(userId) {
   const r = await sbGet(`/rest/v1/user_security?select=*&roblox_user_id=eq.${userId}&limit=1`);
-  if (!r.ok) return { notReady: true };
+  if (!r.ok) return classify(r);
   return { row: (r.body || [])[0] || null };
 }
 // 有設定 PIN 時驗證；表未建視為未設定（不擋既有功能）。回 true 表示放行。
@@ -189,7 +221,7 @@ function makeInviteCode() {
 }
 async function ensurePoints(user) {
   const r = await sbGet(`/rest/v1/user_points?select=*&roblox_user_id=eq.${user.id}&limit=1`);
-  if (!r.ok) return { notReady: true };
+  if (!r.ok) return classify(r);
   if ((r.body || [])[0]) return { row: r.body[0] };
   for (let i = 0; i < 5; i++) {
     const ins = await sbInsert('user_points', {
@@ -199,27 +231,48 @@ async function ensurePoints(user) {
     // invite_code 撞號或併發建立：重查一次
     const again = await sbGet(`/rest/v1/user_points?select=*&roblox_user_id=eq.${user.id}&limit=1`);
     if (again.ok && (again.body || [])[0]) return { row: again.body[0] };
-    if (!ins.ok && ins.status !== 409) return { notReady: true };
+    if (!ins.ok && ins.status !== 409) return classify(ins);
   }
-  return { notReady: true };
+  return { error: true, db: { status: 409, body: { code: 'points_ensure_conflict', message: 'user_points 建立衝突重試耗盡' } } };
 }
-// 發點（dedupe_key 有值時重複回 awarded:false）。回 {notReady} 或 {awarded, points}
+// 發點（dedupe_key 有值時重複回 awarded:false）。
+// 回 {notReady} / {error,db} / {awarded, points}
+// v4.0.1：point_events 的 dedupe unique 是 partial index
+// (where dedupe_key is not null)，PostgREST on_conflict 無法推斷
+// partial index，簽到/任務/邀請全數失敗被誤報未設定。
+// 改先查 dedupe_key、不存在再 insert，409（併發）視為已領取。
 async function awardPoints(user, kind, pts, dedupeKey) {
   const ensured = await ensurePoints(user);
-  if (ensured.notReady) return { notReady: true };
-  const ev = await supabase('/rest/v1/point_events?on_conflict=roblox_user_id,dedupe_key', {
-    method: 'POST',
-    headers: { prefer: 'resolution=ignore-duplicates,return=representation' },
-    body: JSON.stringify({ roblox_user_id: user.id, kind, points: pts, dedupe_key: dedupeKey }),
+  if (ensured.notReady || ensured.error) return ensured;
+  if (dedupeKey) {
+    const exist = await sbGet('/rest/v1/point_events?select=id' +
+      `&roblox_user_id=eq.${user.id}&dedupe_key=eq.${encodeURIComponent(dedupeKey)}&limit=1`);
+    if (!exist.ok) return classify(exist);
+    if ((exist.body || []).length) return { awarded: false, points: ensured.row.points };
+  }
+  const ev = await sbInsert('point_events', {
+    roblox_user_id: user.id, kind, points: pts, dedupe_key: dedupeKey,
   });
-  if (!ev.ok) return { notReady: true };
-  if (dedupeKey && !(ev.body || []).length) {
-    return { awarded: false, points: ensured.row.points };
+  if (!ev.ok) {
+    if (ev.status === 409 && dedupeKey) {
+      const cur = await sbGet(`/rest/v1/user_points?select=points&roblox_user_id=eq.${user.id}&limit=1`);
+      return { awarded: false, points: cur.ok ? ((cur.body || [])[0]?.points ?? ensured.row.points) : ensured.row.points };
+    }
+    return classify(ev);
   }
   const next = Math.max(0, Number(ensured.row.points || 0) + pts);
   const upd = await sbPatch(`/rest/v1/user_points?roblox_user_id=eq.${user.id}`,
     { points: next, username: user.username, updated_at: nowIso() });
-  if (!upd.ok) return { notReady: true };
+  if (!upd.ok) {
+    // 餘額更新失敗：撤銷剛寫入的事件，避免重試時被 dedupe 擋住永遠領不到
+    const evId = (ev.body || [])[0]?.id;
+    if (evId) {
+      await supabase(`/rest/v1/point_events?id=eq.${evId}`, {
+        method: 'DELETE', headers: { prefer: 'return=minimal' },
+      }).catch(() => {});
+    }
+    return classify(upd);
+  }
   return { awarded: true, points: next };
 }
 
@@ -238,7 +291,7 @@ async function handleMine(res, user) {
     sbGet(`/rest/v1/trades?select=*&reporter_roblox_user_id=eq.${user.id}&order=created_at.desc&limit=100`),
     sbGet(`/rest/v1/reports?select=*&reporter_roblox_user_id=eq.${user.id}&order=created_at.desc&limit=100`),
   ]);
-  if (!listR.ok || !wantR.ok || !tradeR.ok) return notReady(res);
+  if (!listR.ok || !wantR.ok || !tradeR.ok) return dbFail(res, !listR.ok ? listR : !wantR.ok ? wantR : tradeR, 'mine');
   const listings = (listR.body || []).map(l => ({
     ...publicListing(l), seller_roblox_user_id: l.seller_roblox_user_id,
   }));
@@ -337,7 +390,7 @@ async function handleListingCreate(res, user, b) {
     ins = await sbInsert('listings', baseRow);
     degraded = ins.ok;
   }
-  if (!ins.ok) return notReady(res);
+  if (!ins.ok) return dbFail(res, ins, 'listing');
   const saved = (ins.body || [])[0] || null;
   // 通知追蹤此賣家者（best effort）
   if (saved?.id) {
@@ -345,16 +398,28 @@ async function handleListingCreate(res, user, b) {
       const fol = await sbGet('/rest/v1/follows?select=follower_roblox_user_id,follower_username' +
         `&seller_username_lower=eq.${encodeURIComponent(lower(user.username))}&limit=500`);
       if (fol.ok && (fol.body || []).length) {
-        await supabase('/rest/v1/notifications?on_conflict=recipient_roblox_user_id,dedupe_key', {
-          method: 'POST',
-          headers: { prefer: 'resolution=ignore-duplicates,return=minimal' },
-          body: JSON.stringify(fol.body.map(f => ({
+        // 先查已通知者再批次 insert（partial index 不能用 on_conflict）
+        const dedupeKey = `listing:${saved.id}`;
+        const exist = await sbGet('/rest/v1/notifications?select=recipient_roblox_user_id' +
+          `&dedupe_key=eq.${encodeURIComponent(dedupeKey)}&limit=500`);
+        const done = new Set(exist.ok ? (exist.body || []).map(n => Number(n.recipient_roblox_user_id)) : []);
+        const rows = fol.body
+          .filter(f => !done.has(Number(f.follower_roblox_user_id)))
+          .map(f => ({
             recipient_roblox_user_id: f.follower_roblox_user_id,
             recipient_username: f.follower_username,
             type: 'listing', title: `${user.username} 發布了新刊登`,
-            body: title.value, dedupe_key: `listing:${saved.id}`, link_tab: 'market',
-          }))),
-        });
+            body: title.value, dedupe_key: dedupeKey, link_tab: 'market',
+          }));
+        if (rows.length) {
+          const ins = await sbInsert('notifications', rows, 'return=minimal');
+          if (!ins.ok && ins.status === 409) {
+            for (const row of rows) await insertNotification(row).catch(() => {});
+          } else if (!ins.ok) {
+            console.error('[user-data] notify-followers status=' + ins.status,
+              'code=' + (ins.body?.code || '-'), String(ins.body?.message || '').slice(0, 200));
+          }
+        }
       }
     } catch {}
   }
@@ -385,12 +450,12 @@ async function handleTradeCreate(res, user, b) {
     counterparty_username: counterparty, price_twd: price.value,
     rating, comment: comment.value, status: 'active',
   });
-  if (!tradeR.ok) return notReady(res);
+  if (!tradeR.ok) return dbFail(res, tradeR, 'trade');
   const ratingR = await sbInsert('ratings', {
     seller_username: counterparty, rater_roblox_user_id: user.id,
     rater_username: user.username, rating, comment: comment.value, status: 'active',
   }, 'return=minimal');
-  if (!ratingR.ok) return notReady(res);
+  if (!ratingR.ok) return dbFail(res, ratingR, 'trade-rating');
   const saved = (tradeR.body || [])[0] || null;
   // 通知對方收到評價（解析 userId，失敗不影響主流程）
   try {
@@ -468,6 +533,7 @@ async function handleV4(req, res, user, q) {
     }
     if (action === 'points') {
       const ensured = await ensurePoints(user);
+      if (ensured.error) return dbFail(res, ensured.db, 'points');
       if (ensured.notReady) {
         return sendJson(res, 200, {
           configured: false, points: 0, invite_code: null, checked_in_today: false, events: [],
@@ -494,7 +560,8 @@ async function handleV4(req, res, user, q) {
       return sendJson(res, 200, { configured: true, tickets: r.body || [] });
     }
     if (action === 'pin-status') {
-      const { row, notReady: nr } = await pinRow(user.id);
+      const { row, notReady: nr, error: dbErr, db } = await pinRow(user.id);
+      if (dbErr) return dbFail(res, db, 'pin-status');
       return sendJson(res, 200, { configured: !nr, hasPin: !!row });
     }
     return sendJson(res, 405, { error: 'method not allowed' });
@@ -516,7 +583,7 @@ async function handleV4(req, res, user, q) {
       const r = await supabase(`/rest/v1/${table}?id=eq.${id}&${ownerCol}=eq.${user.id}`, {
         method: 'DELETE', headers: { prefer: 'return=representation' },
       });
-      if (!r.ok) return notReady(res);
+      if (!r.ok) return dbFail(res, r, action);
       if (!(r.body || []).length) return sendJson(res, 404, { error: '找不到，或不是你自己的刊登' });
       return sendJson(res, 200, { ok: true });
     }
@@ -526,7 +593,7 @@ async function handleV4(req, res, user, q) {
       const r = await supabase(`/rest/v1/favorites?roblox_user_id=eq.${user.id}&listing_id=eq.${id}`, {
         method: 'DELETE', headers: { prefer: 'return=minimal' },
       });
-      if (!r.ok) return notReady(res);
+      if (!r.ok) return dbFail(res, r, action);
       return sendJson(res, 200, { ok: true });
     }
     if (action === 'follow') {
@@ -536,7 +603,7 @@ async function handleV4(req, res, user, q) {
         `&seller_username_lower=eq.${encodeURIComponent(seller)}`, {
         method: 'DELETE', headers: { prefer: 'return=minimal' },
       });
-      if (!r.ok) return notReady(res);
+      if (!r.ok) return dbFail(res, r, action);
       return sendJson(res, 200, { ok: true });
     }
     return sendJson(res, 405, { error: 'method not allowed' });
@@ -559,7 +626,7 @@ async function handleV4(req, res, user, q) {
       title: title.value, budget_twd: budget.value,
       description: description.value, contact: contact.value, status: 'active',
     });
-    if (!r.ok) return notReady(res);
+    if (!r.ok) return dbFail(res, r, action);
     return sendJson(res, 200, { ok: true, id: (r.body || [])[0]?.id ?? null });
   }
 
@@ -570,9 +637,10 @@ async function handleV4(req, res, user, q) {
     }
     const detail = textField(b.detail, 1000, false);
     if (detail.error) return sendJson(res, 400, { error: detail.error });
-    const { row, bad, notReady: nr } = await fetchListing(b.listing_id);
+    const { row, bad, notReady: nr, error: dbErr, db } = await fetchListing(b.listing_id);
     if (bad) return sendJson(res, 400, { error: '缺少有效 listing_id' });
     if (nr) return notReady(res);
+    if (dbErr) return dbFail(res, db, action);
     if (!row) return sendJson(res, 404, { error: '刊登不存在' });
     if (Number(row.seller_roblox_user_id) === user.id) {
       return sendJson(res, 400, { error: '不能檢舉自己的刊登' });
@@ -587,14 +655,15 @@ async function handleV4(req, res, user, q) {
       listing_id: row.id, seller_username: row.seller_username,
       reason, detail: detail.value, status: 'open',
     });
-    if (!r.ok) return notReady(res);
+    if (!r.ok) return dbFail(res, r, action);
     return sendJson(res, 200, { ok: true, id: (r.body || [])[0]?.id ?? null });
   }
 
   if (action === 'favorite') {
-    const { row, bad, notReady: nr } = await fetchListing(b.listing_id);
+    const { row, bad, notReady: nr, error: dbErr, db } = await fetchListing(b.listing_id);
     if (bad) return sendJson(res, 400, { error: '缺少有效 listing_id' });
     if (nr) return notReady(res);
+    if (dbErr) return dbFail(res, db, action);
     if (!row) return sendJson(res, 404, { error: '刊登不存在' });
     const r = await supabase('/rest/v1/favorites?on_conflict=roblox_user_id,listing_id', {
       method: 'POST',
@@ -603,7 +672,7 @@ async function handleV4(req, res, user, q) {
         roblox_user_id: user.id, listing_id: row.id, price_at_save: row.price_twd,
       }),
     });
-    if (!r.ok) return notReady(res);
+    if (!r.ok) return dbFail(res, r, action);
     return sendJson(res, 200, { ok: true, price_at_save: row.price_twd });
   }
 
@@ -616,17 +685,13 @@ async function handleV4(req, res, user, q) {
     const linkTab = textField(b.link_tab, 40, false);
     const bad = [type, title, body, dedupe, linkTab].find(x => x.error);
     if (bad) return sendJson(res, 400, { error: bad.error });
-    const r = await supabase('/rest/v1/notifications?on_conflict=recipient_roblox_user_id,dedupe_key', {
-      method: 'POST',
-      headers: { prefer: 'resolution=ignore-duplicates,return=representation' },
-      body: JSON.stringify({
-        recipient_roblox_user_id: user.id, recipient_username: user.username,
-        type: type.value || 'info', title: title.value, body: body.value,
-        dedupe_key: dedupe.value || null, link_tab: linkTab.value || null,
-      }),
+    const r = await insertNotification({
+      recipient_roblox_user_id: user.id, recipient_username: user.username,
+      type: type.value || 'info', title: title.value, body: body.value,
+      dedupe_key: dedupe.value || null, link_tab: linkTab.value || null,
     });
-    if (!r.ok) return notReady(res);
-    return sendJson(res, 200, { ok: true, created: (r.body || []).length > 0 });
+    if (!r.ok) return dbFail(res, r, 'notification');
+    return sendJson(res, 200, { ok: true, created: !!r.created });
   }
 
   if (action === 'notifications-read') {
@@ -637,7 +702,7 @@ async function handleV4(req, res, user, q) {
       path += `&id=in.(${ids.join(',')})`;
     }
     const r = await sbPatch(path, { is_read: true });
-    if (!r.ok) return notReady(res);
+    if (!r.ok) return dbFail(res, r, action);
     return sendJson(res, 200, { ok: true, updated: (r.body || []).length });
   }
 
@@ -661,7 +726,7 @@ async function handleV4(req, res, user, q) {
       recipient_username_lower: lower(other.username),
       listing_id: listingId, body: body.value,
     });
-    if (!r.ok) return notReady(res);
+    if (!r.ok) return dbFail(res, r, action);
     await notify(other.id, other.username, {
       type: 'message', title: '你收到一則私訊',
       body: `${user.username}：${body.value.slice(0, 80)}`,
@@ -678,7 +743,7 @@ async function handleV4(req, res, user, q) {
       path += `&id=in.(${ids.join(',')})`;
     }
     const r = await sbPatch(path, { is_read: true });
-    if (!r.ok) return notReady(res);
+    if (!r.ok) return dbFail(res, r, action);
     return sendJson(res, 200, { ok: true, updated: (r.body || []).length });
   }
 
@@ -687,9 +752,10 @@ async function handleV4(req, res, user, q) {
     if (!['offer', 'bid'].includes(kind)) return sendJson(res, 400, { error: 'kind 須為 offer 或 bid' });
     const amount = priceField(b.amount, true);
     if (amount.error) return sendJson(res, 400, { error: amount.error });
-    const { row, bad, notReady: nr } = await fetchListing(b.listing_id);
+    const { row, bad, notReady: nr, error: dbErr, db } = await fetchListing(b.listing_id);
     if (bad) return sendJson(res, 400, { error: '缺少有效 listing_id' });
     if (nr) return notReady(res);
+    if (dbErr) return dbFail(res, db, action);
     if (!row || row.status !== 'active') return sendJson(res, 404, { error: '刊登不存在或已下架' });
     if (Number(row.seller_roblox_user_id) === user.id) {
       return sendJson(res, 400, { error: '不能對自己的刊登出價' });
@@ -706,7 +772,7 @@ async function handleV4(req, res, user, q) {
       }
       const top = await sbGet('/rest/v1/offers?select=amount&kind=eq.bid' +
         `&listing_id=eq.${row.id}&order=amount.desc&limit=1`);
-      if (!top.ok) return notReady(res);
+      if (!top.ok) return dbFail(res, top, action);
       const highest = Number((top.body || [])[0]?.amount || 0);
       if (amount.value <= highest) {
         return sendJson(res, 400, { error: `出價須高於目前最高價 NT$ ${highest.toLocaleString('zh-TW')}`, highest });
@@ -717,7 +783,7 @@ async function handleV4(req, res, user, q) {
       seller_roblox_user_id: row.seller_roblox_user_id, seller_username: row.seller_username,
       amount: amount.value, kind, status: 'pending',
     });
-    if (!r.ok) return notReady(res);
+    if (!r.ok) return dbFail(res, r, action);
     await notify(row.seller_roblox_user_id, row.seller_username, {
       type: 'offer', title: kind === 'bid' ? '你的拍賣有新出價' : '你的刊登收到新出價',
       body: `${user.username} 出價 NT$ ${amount.value.toLocaleString('zh-TW')}（${row.title}）`,
@@ -740,7 +806,7 @@ async function handleV4(req, res, user, q) {
       counterAmount = c.value;
     }
     const cur = await sbGet(`/rest/v1/offers?select=*&id=eq.${id}&limit=1`);
-    if (!cur.ok) return notReady(res);
+    if (!cur.ok) return dbFail(res, cur, action);
     const offer = (cur.body || [])[0];
     if (!offer) return sendJson(res, 404, { error: '出價不存在' });
     if (Number(offer.seller_roblox_user_id) !== user.id) {
@@ -750,7 +816,7 @@ async function handleV4(req, res, user, q) {
     const status = decision === 'accept' ? 'accepted' : decision === 'reject' ? 'rejected' : 'countered';
     const r = await sbPatch(`/rest/v1/offers?id=eq.${id}&seller_roblox_user_id=eq.${user.id}&status=eq.pending`,
       { status, counter_amount: counterAmount, updated_at: nowIso() });
-    if (!r.ok) return notReady(res);
+    if (!r.ok) return dbFail(res, r, action);
     if (!(r.body || []).length) return sendJson(res, 409, { error: '此出價已處理過' });
     await notify(offer.bidder_roblox_user_id, offer.bidder_username, {
       type: 'offer', title: '你的出價有回應',
@@ -765,8 +831,9 @@ async function handleV4(req, res, user, q) {
   if (action === 'listing-renew' || action === 'listing-promote') {
     const id = String(b.id || '');
     if (!UUID_RE.test(id)) return sendJson(res, 400, { error: '缺少有效 id' });
-    const { row, notReady: nr } = await fetchListing(id);
+    const { row, notReady: nr, error: dbErr, db } = await fetchListing(id);
     if (nr) return notReady(res);
+    if (dbErr) return dbFail(res, db, action);
     if (!row) return sendJson(res, 404, { error: '刊登不存在' });
     if (Number(row.seller_roblox_user_id) !== user.id) {
       return sendJson(res, 403, { error: '只能管理自己的刊登' });
@@ -776,18 +843,21 @@ async function handleV4(req, res, user, q) {
       const expiresAt = new Date(base + 30 * 86400e3).toISOString();
       const r = await sbPatch(`/rest/v1/listings?id=eq.${id}&seller_roblox_user_id=eq.${user.id}`,
         { expires_at: expiresAt });
-      if (!r.ok || !(r.body || []).length) return notReady(res);
+      if (!r.ok) return dbFail(res, r, action);
+      if (!(r.body || []).length) return sendJson(res, 404, { error: '刊登不存在或不是你自己的刊登' });
       return sendJson(res, 200, { ok: true, expires_at: expiresAt });
     }
     // listing-promote：敏感操作 PIN + 扣 50 點，promoted_until +3 天
     if (!(await pinOk(res, user, b.pin))) return;
     const ensured = await ensurePoints(user);
     if (ensured.notReady) return notReady(res);
+    if (ensured.error) return dbFail(res, ensured.db, action);
     if (Number(ensured.row.points || 0) < 50) {
       return sendJson(res, 400, { error: '點數不足（推廣需 50 點）', points: ensured.row.points });
     }
     const spent = await awardPoints(user, 'promote', -50, `promote:${id}:${Date.now()}`);
     if (spent.notReady) return notReady(res);
+    if (spent.error) return dbFail(res, spent.db, action);
     const base = Math.max(Date.now(), Date.parse(row.promoted_until || '') || 0);
     const promotedUntil = new Date(base + 3 * 86400e3).toISOString();
     const r = await sbPatch(`/rest/v1/listings?id=eq.${id}&seller_roblox_user_id=eq.${user.id}`,
@@ -795,7 +865,7 @@ async function handleV4(req, res, user, q) {
     if (!r.ok || !(r.body || []).length) {
       // 推廣寫入失敗時退回點數（best effort）
       await awardPoints(user, 'promote-refund', 50, `promote-refund:${id}:${Date.now()}`).catch(() => {});
-      return notReady(res);
+      return r.ok ? sendJson(res, 404, { error: '刊登不存在或不是你自己的刊登' }) : dbFail(res, r, action);
     }
     return sendJson(res, 200, { ok: true, promoted_until: promotedUntil, points: spent.points });
   }
@@ -803,6 +873,7 @@ async function handleV4(req, res, user, q) {
   if (action === 'checkin') {
     const r = await awardPoints(user, 'checkin', 10, `checkin:${taipeiDate()}`);
     if (r.notReady) return notReady(res);
+    if (r.error) return dbFail(res, r.db, action);
     return sendJson(res, 200, {
       ok: true, awarded: r.awarded, points: r.points,
       ...(r.awarded ? {} : { message: '今天已簽到過' }),
@@ -815,6 +886,7 @@ async function handleV4(req, res, user, q) {
     }
     const r = await awardPoints(user, 'task:' + task, 5, `task:${task}:${taipeiDate()}`);
     if (r.notReady) return notReady(res);
+    if (r.error) return dbFail(res, r.db, action);
     return sendJson(res, 200, { ok: true, awarded: r.awarded, points: r.points });
   }
   if (action === 'invite-redeem') {
@@ -822,14 +894,16 @@ async function handleV4(req, res, user, q) {
     if (!/^[A-Z0-9]{4,16}$/.test(code)) return sendJson(res, 400, { error: '邀請碼格式不正確' });
     const ensured = await ensurePoints(user);
     if (ensured.notReady) return notReady(res);
+    if (ensured.error) return dbFail(res, ensured.db, action);
     if (ensured.row.invite_code === code) return sendJson(res, 400, { error: '不能使用自己的邀請碼' });
     const inv = await sbGet(`/rest/v1/user_points?select=*&invite_code=eq.${encodeURIComponent(code)}&limit=1`);
-    if (!inv.ok) return notReady(res);
+    if (!inv.ok) return dbFail(res, inv, action);
     const inviter = (inv.body || [])[0];
     if (!inviter) return sendJson(res, 404, { error: '邀請碼不存在' });
     if (Number(inviter.roblox_user_id) === user.id) return sendJson(res, 400, { error: '不能使用自己的邀請碼' });
     const mine = await awardPoints(user, 'invite-redeem', 30, 'invite-redeem');
     if (mine.notReady) return notReady(res);
+    if (mine.error) return dbFail(res, mine.db, action);
     if (!mine.awarded) return sendJson(res, 409, { error: '你已兌換過邀請碼' });
     await sbPatch(`/rest/v1/user_points?roblox_user_id=eq.${user.id}`,
       { invited_by: inviter.roblox_user_id, updated_at: nowIso() }).catch(() => {});
@@ -841,7 +915,7 @@ async function handleV4(req, res, user, q) {
       body: `${user.username} 使用了你的邀請碼`,
       dedupe_key: `invite-reward-notify:${user.id}`, link_tab: 'points',
     });
-    return sendJson(res, 200, { ok: true, points: mine.points, inviterAwarded: !theirs.notReady && theirs.awarded });
+    return sendJson(res, 200, { ok: true, points: mine.points, inviterAwarded: !!theirs.awarded });
   }
 
   if (action === 'follow') {
@@ -858,7 +932,7 @@ async function handleV4(req, res, user, q) {
         seller_roblox_user_id: other?.id ?? null,
       }),
     });
-    if (!r.ok) return notReady(res);
+    if (!r.ok) return dbFail(res, r, action);
     return sendJson(res, 200, { ok: true });
   }
 
@@ -872,7 +946,7 @@ async function handleV4(req, res, user, q) {
       author_roblox_user_id: user.id, author_username: user.username,
       title: title.value, body: body.value, category: category.value || 'general', status: 'active',
     });
-    if (!r.ok) return notReady(res);
+    if (!r.ok) return dbFail(res, r, action);
     return sendJson(res, 200, { ok: true, id: (r.body || [])[0]?.id ?? null });
   }
   if (action === 'discussion-reply') {
@@ -881,14 +955,14 @@ async function handleV4(req, res, user, q) {
     const body = textField(b.body, 2000, true);
     if (body.error) return sendJson(res, 400, { error: body.error });
     const post = await sbGet(`/rest/v1/discussions?select=id,author_roblox_user_id,author_username,title,status&id=eq.${postId}&limit=1`);
-    if (!post.ok) return notReady(res);
+    if (!post.ok) return dbFail(res, post, action);
     const p = (post.body || [])[0];
     if (!p || p.status !== 'active') return sendJson(res, 404, { error: '討論不存在' });
     const r = await sbInsert('discussion_replies', {
       post_id: postId, author_roblox_user_id: user.id,
       author_username: user.username, body: body.value, status: 'active',
     });
-    if (!r.ok) return notReady(res);
+    if (!r.ok) return dbFail(res, r, action);
     if (Number(p.author_roblox_user_id) !== user.id) {
       await notify(p.author_roblox_user_id, p.author_username, {
         type: 'discussion', title: '你的討論有新回覆',
@@ -910,15 +984,16 @@ async function handleV4(req, res, user, q) {
       roblox_user_id: user.id, username: user.username, subject: subject.value,
       body: body.value, category: category.value || 'general', status: 'open',
     });
-    if (!r.ok) return notReady(res);
+    if (!r.ok) return dbFail(res, r, action);
     return sendJson(res, 200, { ok: true, id: (r.body || [])[0]?.id ?? null });
   }
 
   if (action === 'pin-set') {
     const pin = String(b.pin ?? '');
     if (!/^\d{4,8}$/.test(pin)) return sendJson(res, 400, { error: '交易 PIN 須為 4–8 位數字' });
-    const { row, notReady: nr } = await pinRow(user.id);
+    const { row, notReady: nr, error: dbErr, db } = await pinRow(user.id);
     if (nr) return notReady(res);
+    if (dbErr) return dbFail(res, db, action);
     if (row) {
       const cur = String(b.current_pin ?? '');
       const a = Buffer.from(pinHash(row.pin_salt, cur));
@@ -936,7 +1011,7 @@ async function handleV4(req, res, user, q) {
         pin_salt: salt, pin_hash: pinHash(salt, pin), updated_at: nowIso(),
       }),
     });
-    if (!r.ok) return notReady(res);
+    if (!r.ok) return dbFail(res, r, action);
     return sendJson(res, 200, { ok: true, hasPin: true });
   }
 
@@ -1029,7 +1104,8 @@ export default async function handler(req, res) {
     return sendJson(res, 405, { error: 'method not allowed' });
   } catch (e) {
     if (e.message === 'payload too large') return sendJson(res, 413, { error: 'payload too large' });
-    if (isV4) return notReady(res);
+    console.error('[user-data] unhandled', String(e?.message || e).slice(0, 200));
+    if (isV4) return sendJson(res, 502, { error: '操作失敗，請稍後再試', retryable: true });
     return sendJson(res, 502, { error: '雲端同步失敗' });
   }
 }
