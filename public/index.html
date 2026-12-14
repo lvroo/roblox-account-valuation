@@ -283,35 +283,35 @@ canvas.trend{width:100%;height:220px;display:block}
 <div class="toolgrid">
 <div class="card"><h2>交易安全檢查</h2><p class="muted">輸入賣家 username，檢測公開資料中的風險訊號。查不到的訊號會明示，不編造。</p>
 <div class="controls"><input type="text" id="safetyInput" placeholder="賣家 Roblox username"><button class="btn" id="safetyGo">開始檢查</button></div>
-<div id="safetyResult"></div></div>
+<div class="toolfoot"><button class="btn ghost small" type="button" data-example="safety">範例一鍵帶入</button><span class="small muted">Enter 直接檢查</span></div><details class="guide"><summary>怎麼用？注意事項</summary><div class="small"><p><b>用途：</b>交易前先看賣家帳號的公開風險訊號（封禁、帳齡、曾用名、道具欄公開、追蹤者異常、驗證徽章）。</p><p><b>步驟：</b>輸入賣家 username → 開始檢查 → 看風險分數與逐項評估。</p><p><b>注意：</b>收藏品轉移紀錄與信箱綁定狀態公開資料查不到，會明示「無法檢測」；分數低不代表絕對安全，帳號買賣違反 Roblox 條款，請自行評估。</p></div></details><div id="safetyResult"></div></div>
 <div class="card"><h2>價格變動提醒</h2><p class="muted">追蹤帳號後，回訪本站會在這裡顯示與上次估價的漲跌（站內提醒，無推播）。驗證帳號後追蹤清單同步到雲端。</p>
 <div class="controls"><input type="text" id="watchInput" placeholder="要追蹤的 username"><button class="btn" id="watchAdd">加入追蹤</button><button class="btn ghost" id="watchRefresh">重新估價比對</button></div>
-<div id="watchList"></div></div>
+<details class="guide"><summary>怎麼用？注意事項</summary><div class="small"><p><b>用途：</b>追蹤感興趣的帳號，回訪時一鍵重新估價比對漲跌（站內提醒，無推播）。</p><p><b>步驟：</b>輸入 username 加入追蹤（Enter 也可以）→ 之後按「重新估價比對」。</p><p><b>注意：</b>第一次加入若還沒估價過，會顯示「尚未估價」，比對後才有基準價；驗證帳號後清單同步雲端。</p></div></details><div id="watchList"></div></div>
 </div>
 <div class="card"><h2>遊戲內資產估價器</h2><p class="muted">勾選持有的 Blox Fruits 永久果實、MM2 刀具／槍、Adopt Me 寵物，依第三方市場價加總，可一鍵加進目前估價的補填。價格為第三方刊登價查證（2026-12-14），非成交價。</p>
 <div class="tabs" id="assetTabs"><button data-game="blox-fruits" class="on">Blox Fruits 果實</button><button data-game="mm2">MM2 刀具</button><button data-game="adopt-me">Adopt Me 寵物</button></div>
 <div id="assetGrid"><p class="muted">載入價格資料中…</p></div>
 <div class="controls"><b id="assetTotal">已選 0 件，合計 NT$0</b><button class="btn" id="assetApply">加進目前估價補填</button><button class="btn ghost" id="assetClear">清除勾選</button></div>
-<p class="small muted" id="assetNote"></p></div>
+<p class="small muted" id="assetNote"></p><details class="guide"><summary>怎麼用？價格怎麼來的？</summary><div class="small"><p><b>用途：</b>把 Blox Fruits 永久果實、MM2 刀具、Adopt Me 寵物等遊戲內資產加進帳號估價。</p><p><b>步驟：</b>先在單一估價查好帳號 → 回來勾選持有物品（可跨遊戲勾選）→「加進目前估價補填」自動重算。</p><p><b>價格：</b>第三方市場刊登價查證（2026-12-14），非成交價；高端品項刊登區間寬，僅供參考。勾選會記住，切換遊戲分頁不會消失。</p></div></details></div>
 <div class="toolgrid">
 <div class="card"><h2 data-i18n="cmp_t">帳號比較</h2><p class="muted" data-i18n="cmp_p">輸入兩個 username，平行完整估價並排比較。</p>
 <div class="controls"><input type="text" id="cmpA" data-i18n-ph="cmp_a" placeholder="帳號 A username"><input type="text" id="cmpB" data-i18n-ph="cmp_b" placeholder="帳號 B username"><button class="btn" id="cmpGo" data-i18n="cmp_go">開始比較</button></div>
-<div id="cmpResult"></div></div>
+<div class="toolfoot"><button class="btn ghost small" type="button" data-example="cmp">範例一鍵帶入</button><span class="small muted">Enter 直接比較</span></div><details class="guide"><summary>怎麼用？注意事項</summary><div class="small"><p><b>用途：</b>兩個帳號平行完整估價並排比較，談判或挑帳號直接看差異，▲ 為該項較高的一邊。</p><p><b>步驟：</b>輸入兩個 username → 開始比較。兩邊用同一組估價參數與補填設定。</p><p><b>注意：</b>道具欄未公開的帳號會被低估，比較前先確認兩邊都公開。</p></div></details><div class="histrow" data-hist="cmp"></div><div id="cmpResult"></div></div>
 <div class="card"><h2 data-i18n="wfl_t">限量交易 W/F/L</h2><p class="muted" data-i18n="wfl_p">兩邊各一行一件：填 asset ID（查 Rolimons value/RAP）或「名稱:價值R$」。差異在 ±5% 內為 Fair。</p>
 <label class="f" data-i18n="wfl_mine">我給出</label><textarea id="wflMine" placeholder="1234567&#10;Dominus Empyreus:900000"></textarea>
 <label class="f" data-i18n="wfl_theirs">對方給出</label><textarea id="wflTheirs" placeholder="7654321"></textarea>
 <div class="controls"><button class="btn" id="wflGo" data-i18n="wfl_go">計算 W/F/L</button></div>
-<div id="wflResult"></div></div>
+<div class="toolfoot"><button class="btn ghost small" type="button" data-example="wfl">範例一鍵帶入</button><span class="small muted">Ctrl+Enter 計算</span></div><details class="guide"><summary>怎麼用？格式說明</summary><div class="small"><p><b>用途：</b>限量物品交換前算 Win／Fair／Lose，差異在 ±5% 內為 Fair。</p><p><b>格式：</b>一行一件。填 asset ID 會即時查 Rolimons value／RAP；或填「名稱:價值R$」手動估值，例如 Dominus Empyreus:900000。</p><p><b>注意：</b>查無價格的物品以 0 計並標示，結果會失真，請改用手動價值補上。</p></div></details><div class="histrow" data-hist="wfl"></div><div id="wflResult"></div></div>
 </div>
 <div class="toolgrid">
 <div class="card"><h2 data-i18n="nv_t">名字價值估價</h2><p class="muted" data-i18n="nv_p">一行一個名字，批次查可用性並估名字價值。</p>
 <textarea id="nvInput" placeholder="CoolName&#10;abcd"></textarea>
 <div class="controls"><button class="btn" id="nvGo" data-i18n="nv_go">查詢名字</button></div>
-<div id="nvResult"></div></div>
+<div class="toolfoot"><button class="btn ghost small" type="button" data-example="nv">範例一鍵帶入</button><span class="small muted">Ctrl+Enter 查詢</span></div><details class="guide"><summary>怎麼用？注意事項</summary><div class="small"><p><b>用途：</b>批次查名字是否可用，並依長度與分類估名字價值（結果依價值排序）。</p><p><b>步驟：</b>一行一個名字（最多 100 個）→ 查詢名字。</p><p><b>注意：</b>可用性以 Roblox 公開介面即時查詢，可能因過濾規則與實際註冊結果不同；價值為本站模型推估，未計改名次數。</p></div></details><div class="histrow" data-hist="nv"></div><div id="nvResult"></div></div>
 <div class="card"><h2 data-i18n="acq_t">收購評估器</h2><p class="muted" data-i18n="acq_p">貼上賣家刊登文字，自動解析帳號、售價與關鍵資產，給合理價與建議出價。</p>
 <textarea id="acqInput" data-i18n-ph="acq_ph" placeholder="貼上刊登文字…"></textarea>
 <div class="controls"><button class="btn" id="acqGo" data-i18n="acq_go">評估收購</button></div>
-<div id="acqResult"></div></div>
+<div class="toolfoot"><button class="btn ghost small" type="button" data-example="acq">範例一鍵帶入</button><span class="small muted">Ctrl+Enter 評估</span></div><details class="guide"><summary>怎麼用？注意事項</summary><div class="small"><p><b>用途：</b>貼上賣家刊登文字，自動解析帳號、售價、Headless／Korblox／Robux／年份，完整估價後給合理價、建議出價與議價話術。</p><p><b>步驟：</b>整段刊登文字貼上 → 評估收購。刊登裡有 username 時最準。</p><p><b>注意：</b>建議出價＝合理價 ×0.85 且不超過售價；售價異常便宜會提醒留意盜號或詐騙。解析不到 username 時只能粗估。</p></div></details><div class="histrow" data-hist="acq"></div><div id="acqResult"></div></div>
 </div>
 </section>
 <section id="tab-market" hidden><div id="marketRoot"></div></section>

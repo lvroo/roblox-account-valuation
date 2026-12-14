@@ -5,6 +5,10 @@ const fmt=n=>n==null||isNaN(n)?'—':Math.round(n).toLocaleString('en-US');
 const CURRENCIES={TWD:{sym:'NT$',per:1},USD:{sym:'US$',per:32},HKD:{sym:'HK$',per:4.1}};
 let currency=localStorage.getItem('rv_currency')||'TWD';if(!CURRENCIES[currency])currency='TWD';
 let fxNote='固定匯率（US$1≈NT$32、HK$1≈NT$4.1，2026-12-14）';
+function toast(msg,type){let box=document.getElementById('toastBox');if(!box){box=document.createElement('div');box.id='toastBox';box.setAttribute('aria-live','polite');document.body.appendChild(box);}const el=document.createElement('div');el.className='toast'+(type==='err'?' err':'');el.textContent=msg;box.appendChild(el);requestAnimationFrame(()=>el.classList.add('show'));setTimeout(()=>{el.classList.remove('show');setTimeout(()=>el.remove(),250);},3200);}
+function skeletonHtml(n){return '<div class="skelwrap" aria-label="載入中">'+Array.from({length:n||3},()=>'<div class="skel skelrow"></div>').join('')+'</div>';}
+function errorHtml(msg){return '<div class="emptybox errbox"><b>發生錯誤</b><p>'+esc(msg||'請稍後再試')+'</p><button class="btn ghost small" type="button" data-retry>重試</button></div>';}
+async function copyText(text){try{await navigator.clipboard.writeText(text);toast('已複製');}catch{prompt('請手動複製：',text);}}
 const nt=n=>CURRENCIES[currency].sym+fmt(n/CURRENCIES[currency].per);
 const DEFAULT_PARAMS={rate:0.30,collectibleRate:0.85,officialRate:0.9,offSalePremium:0.35,ugcRate:0.1,ugcCap:4000,bundleMarketRate:0.85,bundleEstimateRate:0.3,gamepassRate:0.3};
 let params={...DEFAULT_PARAMS,...JSON.parse(localStorage.getItem('rv_params')||'{}')};
@@ -18,6 +22,7 @@ const DISCORD_INVITE_URL='https://discord.gg/6nHcaTSxsa';
 
 // 更新紀錄：新版本往陣列最前面加一筆即可（version / date / tag 可選 / items 條列）。
 const CHANGELOG=[
+ {version:'v3.1',date:'2026-12-14',tag:'體驗打磨',items:['介面再升級：專業儀表板質感、視覺層級與數字對齊、卡片陰影圓角一致、間距留白與平順過渡，淺色深色與手機版逐頁打磨','內容更詳細：每個工具附用途、步驟、範例與注意事項（可摺疊展開，不塞滿頁面），價格來源與查核日期標示更清楚','操作更少步：工具記住上次輸入、範例一鍵帶入、Enter 直接送出、刊登表單自動存草稿','市集更好用：結果數量、清除篩選、必填標示與字數提示、即時驗證、估價帶入後給建議售價區間與刊登預覽','空狀態有引導、載入骨架屏不跳動、錯誤可一鍵重試、成功改用 toast 提示不再跳彈窗','比較／W-F-L／名字／收購／安全檢查可複製結果，並保留最近查詢紀錄一鍵重跑']},
  {version:'v3.0',date:'2026-12-14',tag:'平台升級',items:['中英雙語介面：頁首切換繁體中文／English（估價結果明細維持中文）','首頁市場儀表板：Robux 行情、收藏品中位 value、熱門 Game Pass、老帳號價與最新刊登','新增「市場行情」分頁：老帳號價值曲線、站內估價活躍走勢、熱門 Game Pass／toy code／收藏品 Top RAP 價格表（標來源與查核日期，刊登價非成交價）','新增「市集」分頁：刊登、買家需求牆、成交回報與賣家信譽評分（本站僅資訊媒合、不經手金流）','新增「個人頁」：我的刊登／需求／成交、追蹤清單、估價歷史與快照','更多工具新增帳號比較、限量交易 W/F/L、名字價值估價、收購評估器','估價結果新增「複製 Discord 分享文」一鍵複製']},
  {version:'v2.4',date:'2026-12-14',tag:'新功能',items:['新增估價趨勢圖：快照紀錄頁依多次快照繪製價格變化曲線','首頁新增熱門搜尋與最高估價排行榜（只顯示聚合統計）','新增分享估價卡：一鍵產生估價結果圖片下載 PNG','新增價格變動提醒：更多工具頁追蹤帳號，回訪顯示漲跌（站內提醒）','新增交易安全檢查：檢測賣家帳號公開風險訊號與風險等級','新增多幣別顯示：台幣／美金／港幣切換，匯率來源標示','新增遊戲內資產估價器：Blox Fruits 果實、MM2 刀具、Adopt Me 寵物勾選估價（第三方市場價，2026-12-14 查核）','次要功能收納在「更多工具」分頁，首頁維持簡潔']},
  {version:'v2.3',date:'2026-12-14',tag:'教學修正',items:['公開道具欄教學依最新版 App 實機介面修正：手機版改為左上角三條線選單 → Settings → Privacy & content restrictions → Trading & inventory → Inventory visibility 選 Everyone','可見範圍選項名稱修正為實際五個選項：Everyone／Friends, followers & people I follow／Friends & people I follow／Friends／No one，必須選 Everyone','結果頁未公開警告文字同步修正']},
@@ -63,7 +68,7 @@ $$('#mainTabs button').forEach(b=>b.onclick=()=>{$$('#mainTabs button').forEach(
 const PARAM_LABELS={rate:'Robux → NT$ 匯率（每 1 R$）',collectibleRate:'收藏品變現率（Rolimons value ×）',officialRate:'官方飾品折算率',offSalePremium:'官方下架飾品稀缺溢價',ugcRate:'UGC 飾品折算率',ugcCap:'UGC 合計封頂（R$）',bundleMarketRate:'角色禮包市場價變現率',bundleEstimateRate:'無市場價禮包推估率（原價 ×）',gamepassRate:'Game Pass 推估率（官方價 ×）'};
 function renderParams(){$('#paramForm').innerHTML=Object.keys(DEFAULT_PARAMS).map(k=>`<label class="f">${PARAM_LABELS[k]}</label><input type="number" step="any" id="p_${k}" value="${params[k]}">`).join('');}
 renderParams();
-$('#paramSave').onclick=()=>{for(const k of Object.keys(DEFAULT_PARAMS)){const v=parseFloat($('#p_'+k).value);if(!isNaN(v))params[k]=v;}localStorage.setItem('rv_params',JSON.stringify(params));localStorage.setItem('rv_params_updated_at',new Date().toISOString());queueSync('params');alert('參數已儲存');if(current)renderResult();};
+$('#paramSave').onclick=()=>{for(const k of Object.keys(DEFAULT_PARAMS)){const v=parseFloat($('#p_'+k).value);if(!isNaN(v))params[k]=v;}localStorage.setItem('rv_params',JSON.stringify(params));localStorage.setItem('rv_params_updated_at',new Date().toISOString());queueSync('params');toast('參數已儲存');if(current)renderResult();};
 $('#paramReset').onclick=()=>{params={...DEFAULT_PARAMS};localStorage.removeItem('rv_params');localStorage.setItem('rv_params_updated_at',new Date().toISOString());queueSync('params');renderParams();if(current)renderResult();};
 
 async function api(path){const r=await fetch(path);const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('HTTP '+r.status));return j;}
@@ -327,7 +332,7 @@ function renderHistory(){
       const r=await fetch('/api/user-data?action=history',{method:'DELETE'});
       if(!r.ok)throw new Error('HTTP '+r.status);
       myHistory=[];renderHistory();
-    }catch{alert('清除失敗，請稍後再試');}
+    }catch{toast('清除失敗，請稍後再試');}
   };
 }
 async function refreshHistory(){
@@ -609,7 +614,7 @@ function renderResult(){
   const sa=$('#supApply');if(sa)sa.onclick=()=>{readSupplement();renderResult();$$('#resultTabs button').find(b=>b.dataset.rt==='補填・模型').click();};
   $('#saveSnap').onclick=()=>saveSnapshot(v);
   const sc=$('#shareCard');if(sc)sc.onclick=()=>shareCard(v);
-  const wt=$('#watchThis');if(wt)wt.onclick=()=>{addWatch(u.name,u.id,Math.round(v.marketNT));alert('已加入追蹤，到「更多工具」看價格變動');};
+  const wt=$('#watchThis');if(wt)wt.onclick=()=>{addWatch(u.name,u.id,Math.round(v.marketNT));toast('已加入追蹤，到「更多工具」看價格變動');};
   $('#copyReport').onclick=()=>copyReport(v,chk);
   showSnapDiff(v);
 }
@@ -627,7 +632,7 @@ function saveSnapshot(v){
   const u=current.profile.user;const list=snapshots();
   const id=(crypto.randomUUID?crypto.randomUUID():'s'+Date.now()+'-'+Math.random().toString(36).slice(2,10));
   list.unshift({id,username:u.name,userId:u.id,at:new Date().toISOString(),marketNT:Math.round(v.marketNT),groups:Object.fromEntries(Object.entries(v.groups).map(([k,val])=>[k,Math.round(val*params.rate)]))});
-  localStorage.setItem('rv_snapshots',JSON.stringify(list.slice(0,100)));queueSync('snapshots');alert('快照已儲存'+(authUser?'，並同步到雲端':''));showSnapDiff(v);
+  localStorage.setItem('rv_snapshots',JSON.stringify(list.slice(0,100)));queueSync('snapshots');toast('快照已儲存'+(authUser?'，並同步到雲端':''));showSnapDiff(v);
 }
 function showSnapDiff(v){
   const u=current.profile.user;const prev=snapshots().find(s=>s.userId===u.id);
@@ -642,7 +647,7 @@ window.delSnap=i=>{const l=snapshots();const removed=l.splice(i,1)[0];localStora
 async function copyReport(v,chk){
   const u=current.profile.user;
   const txt=`Roblox 帳號估價報告\n帳號：${u.name}（${u.displayName}）帳齡 ${v.ageYears.toFixed(1)} 年\n合理市場價：${nt(v.prices['合理市場價'])}\n保守 ${nt(v.prices['保守價'])}／樂觀 ${nt(v.prices['樂觀價'])}／快速成交 ${nt(v.prices['快速成交價'])}／刊登 ${nt(v.prices['刊登參考價'])}\n組成：${Object.entries(v.groups).filter(([,x])=>x>0).map(([k,x])=>k+' '+nt(x*params.rate)).join('、')}\n信心分數 ${chk.score}/100\n估價僅供參考，資料來源 Roblox 公開 API 與 Rolimons。`;
-  try{await navigator.clipboard.writeText(txt);alert('報告已複製');}catch{prompt('複製以下報告',txt);}
+  try{await navigator.clipboard.writeText(txt);toast('報告已複製');}catch{prompt('複製以下報告',txt);}
 }
 
 // single search
@@ -667,7 +672,7 @@ $('#searchForm').onsubmit=async e=>{
 let batchRows=[];
 $('#batchGo').onclick=async()=>{
   const names=$('#batchInput').value.split('\n').map(s=>s.trim()).filter(Boolean).slice(0,50);
-  if(!names.length)return alert('請輸入至少一個 username');
+  if(!names.length)return toast('請輸入至少一個 username');
   $('#batchGo').disabled=true;batchRows=[];
   for(let i=0;i<names.length;i++){
     $('#batchProgress').textContent=`估價中 ${i+1}/${names.length}：${names[i]}`;
@@ -774,11 +779,11 @@ function addWatch(username,userId,lastNT){
 function renderWatch(){
   const el=$('#watchList');if(!el)return;const list=watchlist();
   el.innerHTML=list.length?table(['帳號','上次估價','上次時間','操作'],list.map((w,i)=>`<tr><td>${esc(w.username)}</td><td class="num">${w.lastNT?nt(w.lastNT):'尚未估價'}</td><td>${String(w.at||'').slice(0,10)}</td><td><button class="btn ghost small" data-watch-del="${i}">移除</button></td></tr>`))
-    :'<p class="muted" style="text-align:center;padding:22px 0">尚無追蹤帳號。加入後按「重新估價比對」看漲跌。</p>';
+    :'<div class="emptybox"><b>尚無追蹤帳號</b><p>輸入 username 加入追蹤，之後按「重新估價比對」就能看價格漲跌；驗證帳號後清單會同步到雲端。</p><button class="btn ghost small" type="button" id="watchExample">範例：追蹤 builderman</button></div>';const we=el.querySelector('#watchExample');if(we)we.onclick=()=>{addWatch('builderman',null,0);toast('已加入範例追蹤');};
   el.querySelectorAll('[data-watch-del]').forEach(b=>b.onclick=()=>{const l=watchlist();l.splice(+b.dataset.watchDel,1);saveWatch(l);renderWatch();});
 }
 async function refreshWatch(){
-  const list=watchlist();if(!list.length)return alert('先加入追蹤帳號');
+  const list=watchlist();if(!list.length)return toast('先加入追蹤帳號','err');
   const btn=$('#watchRefresh');btn.disabled=true;btn.textContent='估價比對中…';
   const out=[];
   for(const w of list){
@@ -796,7 +801,7 @@ async function refreshWatch(){
 // safety check
 async function safetyCheck(){
   const name=$('#safetyInput').value.trim();const el=$('#safetyResult');if(!name)return;
-  el.innerHTML='<p class="muted">檢測中…</p>';
+  el.innerHTML=skeletonHtml(3);
   try{
     const d=await fetchAll(name);const prof=d.profile,u=prof.user;
     const ageYears=(Date.now()-new Date(u.created))/31557600000;
@@ -819,15 +824,16 @@ async function safetyCheck(){
     const level=score>=50?'高風險':score>=25?'中風險':score>=10?'低風險':'低風險';
     el.innerHTML=`<p class="riskbig">${esc(u.name)}：${level}（風險分數 ${score}/100）</p>`
       +table(['訊號','評估'],signals.map(s=>`<tr><td>${esc(s.label)}</td><td><span class="badge ${s.level==='高風險'?'bad':s.level==='注意'?'warn':s.level==='無法檢測'?'':'good'}">${s.level}</span></td></tr>`))
-      +'<p class="small muted">僅依公開資料檢測，不保證交易安全。帳號買賣違反 Roblox 條款，交易有被找回或封禁風險，請自行評估。</p>';
-  }catch(e){el.innerHTML='<p class="err">'+esc(e.message)+'</p>';}
+      +'<div class="controls"><button class="btn ghost small" type="button" id="safetyCopy">複製檢查結果</button></div><p class="small muted">僅依公開資料檢測，不保證交易安全。帳號買賣違反 Roblox 條款，交易有被找回或封禁風險，請自行評估。</p>';
+  const sc=el.querySelector('#safetyCopy');if(sc)sc.onclick=()=>copyText(u.name+' 交易安全檢查：'+level+'（風險分數 '+score+'/100）\n'+signals.map(x=>'・'+x.label+'（'+x.level+'）').join('\n'));
+  }catch(e){el.innerHTML=errorHtml(e.message);const r=el.querySelector('[data-retry]');if(r)r.onclick=safetyCheck;}
 }
 // game assets estimator
 let assetData=null,assetGame='blox-fruits';const assetPicked=new Set();
 async function loadAssets(){
   if(assetData){renderAssets();return;}
   try{assetData=await api('/game-assets.json');renderAssets();}
-  catch{$('#assetGrid').innerHTML='<p class="err">價格資料載入失敗</p>';}
+  catch{$('#assetGrid').innerHTML=errorHtml('價格資料載入失敗');const r=$('#assetGrid [data-retry]');if(r)r.onclick=()=>{assetData=null;loadAssets();};}
 }
 function assetNT(x){return x.usd*32;}
 function renderAssets(){
@@ -853,15 +859,15 @@ document.addEventListener('DOMContentLoaded',()=>{
   $$('#assetTabs button').forEach(b=>b.onclick=()=>{assetGame=b.dataset.game;$$('#assetTabs button').forEach(x=>x.classList.toggle('on',x===b));renderAssets();});
   const ac=$('#assetClear');if(ac)ac.onclick=()=>{assetPicked.clear();renderAssets();};
   const aa=$('#assetApply');if(aa)aa.onclick=()=>{
-    const items=pickedAssets();if(!items.length)return alert('先勾選資產');
-    if(!current)return alert('先在單一估價查一個帳號，再把資產加進補填');
+    const items=pickedAssets();if(!items.length)return toast('先勾選資產','err');
+    if(!current)return toast('先在單一估價查一個帳號，再把資產加進補填','err');
     readSupplement();
     for(const x of items)supplement.manual.push({name:x.name+'（遊戲內資產）',value:Math.round(assetNT(x))});
     localStorage.setItem('rv_supplement',JSON.stringify(supplement));
     localStorage.setItem('rv_supplement_updated_at',new Date().toISOString());queueSync('supplement');
     assetPicked.clear();renderAssets();renderResult();
     $$('#mainTabs button').find(b=>b.dataset.tab==='single').click();
-    alert('已加進補填並重新估價');
+    toast('已加進補填並重新估價');
   };
   renderWatch();
 });
