@@ -349,8 +349,9 @@ kbd{
 .msgreact button.on{background:var(--x-accent-soft);color:var(--accent);
   border-color:color-mix(in srgb,var(--accent2) 40%,transparent);font-weight:700}
 .msgreact button:active{transform:scale(.94)}
-.compbar{
-  background:color-mix(in srgb,var(--surface) 94%,transparent);
+.comparebar{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;
+  background:transparent;
   -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
   border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow);
   padding:12px 16px}
@@ -506,8 +507,7 @@ html[data-theme=dark] .countbadge{background:var(--bad);color:#2a1710}
   to{opacity:0;transform:translate(calc(-50% + var(--x-dx,30px)),calc(-50% + var(--x-dy,-24px))) scale(.5)}}
 .achieve-unlock{
   border:1px solid color-mix(in srgb,var(--warn) 42%,transparent);
-  background:var(--x-warn-soft);border-radius:var(--radius);
-  padding:20px 22px;display:flex;gap:16px;align-items:center;
+  background:var(--x-warn-soft);
   box-shadow:0 12px 32px -16px color-mix(in srgb,var(--warn) 45%,transparent);
   animation:x-achieve .7s var(--x-ease) both}
 .achieve-unlock .achicon{animation:x-heart .7s var(--x-ease) .15s both;flex:none}
@@ -807,3 +807,138 @@ html[data-motion=reduce] .activitywall .actrow{animation:none;opacity:1;transfor
   .clamp{-webkit-line-clamp:unset;line-clamp:unset;display:block}
   [data-tip]::after{display:none}
 }
+
+/* ============================================================
+   v5.0 全站翻新 — 視覺層（extreme.css，載入於 platform.css 後）
+   護眼：非純白/非純黑、低飽和、柔影；不亂：間距節奏一致。
+   ============================================================ */
+:root{--x-radius:20px;--x-radius-s:14px}
+body{letter-spacing:.005em}
+.wrap{max-width:1240px}
+@media(min-width:1600px){.wrap{max-width:1340px}}
+[id]{scroll-margin-top:148px}
+@media(max-width:1100px){[id]{scroll-margin-top:84px}}
+/* 卡片與區塊層級 */
+.card{border-radius:var(--x-radius);padding:26px}
+.card h2{font-size:22px;line-height:1.35}
+.card h3{font-size:17px;line-height:1.45}
+.feature,.idxcard,.pricecard,.itemcard,.emptybox,.empty-state,.loading-state{
+  border-radius:16px}
+.emptybox,.empty-state,.loading-state{
+  background:var(--surface2);border:1px dashed var(--border2);
+  color:var(--muted);line-height:1.75}
+.emptybox .btn,.empty-state .btn{margin-top:14px}
+/* 提示/說明文字：好讀不擠（白話提示統一規格） */
+.hint,.field-hint,.guide p,.guide li,.setrow p,.tourcard p{
+  color:var(--muted);font-size:14.5px;line-height:1.75}
+details.guide{border-radius:14px;padding:13px 17px;background:var(--surface2)}
+details.guide summary{font-weight:750;cursor:pointer;min-height:32px}
+details.guide .small{font-size:14px;line-height:1.8}
+/* 導航 */
+header.top{gap:14px}
+.logo{font-size:18px;white-space:nowrap}
+.headsearch{min-height:46px}
+.headright select,.authbtn{min-height:44px}
+.mainTabs,.subTabs,.subtabs,.tabs{box-shadow:var(--shadow)}
+.mainTabs button,.subTabs button,.subtabs button,.tabs button{min-height:44px}
+.bottomnav button{font-size:12.5px;gap:3px}
+.bottomnav button svg{width:21px;height:21px}
+/* 表單：標籤、提示、觸控目標 */
+label.f{font-size:14.5px}
+input[type=text],input[type=number],input[type=search],input[type=email],
+input[type=password],input[type=url],input[type=date],select,textarea{
+  border-radius:var(--x-radius-s)}
+.btn{min-height:46px;border-radius:var(--x-radius-s)}
+.btn.small{min-height:42px}
+@media(max-width:760px){.btn.small{min-height:44px;padding:9px 16px}}
+.clamp-toggle{min-height:42px;padding:8px 4px}
+.histchip,.searchhist .histchip{min-height:42px}
+.presetrow button{min-height:42px}
+.linkbtn{min-height:42px}
+/* 刊登卡：封面與內距對齊（修正負 margin 不一致） */
+.listing{padding:18px;border-radius:18px}
+.listing .lcover{margin:-18px -18px 14px;border-radius:0;border:0;border-bottom:1px solid var(--border)}
+.sellercover{margin:-18px -18px 0}
+.listing h4{font-size:17px}
+.lprice{font-size:23px}
+.lactions,.lactions2{gap:8px}
+.lactions .btn,.lactions2 .btn{flex:1 1 auto}
+/* 表格 */
+.tblwrap{border-radius:16px}
+th{font-size:13px}
+td{line-height:1.6}
+/* 彈窗/抽屜/導覽 */
+.modal{padding:16px}
+.modal .box,.uimodal-box{border-radius:22px}
+@media(max-width:640px){
+  .modal{padding:10px}
+  .modal .box{max-height:calc(100dvh - 20px);padding:22px 18px}
+}
+.settings-panel .setrow{align-items:flex-start}
+.settings-panel .setrow select{flex:none;width:auto;min-width:132px}
+.settings-panel input[type=checkbox]{width:24px;height:24px;flex:none;margin-top:4px}
+.tour .tourcard{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+@media(min-width:761px){.tour .tourcard{bottom:36px}}
+/* 離線橫幅改底部膠囊，不遮黏性 header */
+#offlineBar{
+  top:auto;left:50%;right:auto;transform:translate(-50%,140%);
+  bottom:calc(84px + env(safe-area-inset-bottom,0px));
+  width:min(560px,calc(100vw - 24px));border-radius:16px;
+  border:1px solid color-mix(in srgb,var(--warn) 40%,transparent);
+  background:var(--surface);color:var(--text);box-shadow:var(--shadow);
+  padding:13px 16px;text-align:left;font-weight:650}
+#offlineBar.show{transform:translate(-50%,0)}
+@media(min-width:761px){#offlineBar{bottom:22px}}
+/* 聊天 */
+.msgbubble{max-width:min(76%,540px)}
+@media(max-width:760px){.msgbubble{max-width:84%}}
+.msgreact{font-size:15px}
+span.msgreact{display:inline-flex;margin-top:6px}
+.chatcomposer textarea{font-size:16px}
+/* 圖表/骨架/載入 */
+.chartwrap{border-radius:16px}
+.skel,.skeleton-card{border-radius:16px;min-height:18px}
+.spin{width:16px;height:16px}
+/* 比較托盤/回頂/同步膠囊不互相遮擋 */
+#compareTray{max-width:min(720px,calc(100vw - 20px))}
+@media(max-width:760px){
+  #compareTray{bottom:calc(82px + env(safe-area-inset-bottom,0px))}
+  #toTop{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+}
+/* 手機 320–430：不溢出、不擠 */
+@media(max-width:430px){
+  .card{padding:20px 16px;border-radius:18px}
+  .hero{padding-top:30px}
+  .hero h1{font-size:clamp(26px,8vw,32px)}
+  .invguide{padding:18px 16px}
+  .controls{gap:8px}
+  .controls>*{min-width:min(140px,100%)}
+  .settings-panel{width:calc(100vw - 16px)}
+  .settings-panel .setrow{flex-direction:column;gap:10px}
+  .settings-panel .setrow select{width:100%}
+  .tour .tourcard{width:calc(100vw - 24px);padding:20px}
+  th,td{padding:9px 10px}
+  .big{font-size:clamp(34px,11vw,44px)}
+  .summaryHead{gap:14px}
+  .avatar{width:84px;height:84px}
+}
+/* 桌機 1024–1920：呼吸感 */
+@media(min-width:1024px){
+  .card{padding:28px 30px}
+  .hero{padding-top:52px}
+  .features{gap:16px}
+}
+@media(min-width:1600px){body{font-size:16.5px}}
+/* 列印補充 */
+@media print{.mainTabs,.bottomnav,header.top .headright{display:none!important}}
+#tab-single:has(#result:not(:empty)) #glossaryBox,
+#tab-single:has(#progress:not(:empty)) #glossaryBox{display:none}
+
+/* v5.0 整合：前端新增語意 class 對齊 */
+.pagehead{margin:0 0 14px}
+.pagehead h2,.pagehead h3{margin:0 0 6px;line-height:1.35}
+.pagelead{color:var(--muted);font-size:15px;line-height:1.75;margin:0;max-width:72ch}
+.stepnote{display:block;color:var(--muted);font-size:14.5px;line-height:1.75;margin:8px 0}
+.fieldhint{display:block;color:var(--muted);font-size:13.5px;line-height:1.7;margin-top:4px}
+.toolcard{border-radius:20px}
+@media (max-width:430px){.pagelead{font-size:14.5px}.stepnote{font-size:14px}}

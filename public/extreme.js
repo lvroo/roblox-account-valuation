@@ -1,4 +1,4 @@
-/* extreme.js — v4.3 極致打磨增強層
+/* extreme.js — v5.0 全站翻新增強層
    defer 載入於 app.js、platform.js 之後；只做前端行為與 DOM 注入，不改估價邏輯。
    原則：資料取自既有 DOM／既有 API；查不到或推估的項目一律誠實標示，不編造。
    每個模組以 try/catch 包覆，任一模組失敗不影響主站。 */
@@ -16,6 +16,8 @@ const copyX=async text=>{try{if(typeof copyText==='function'){await copyText(tex
   try{await navigator.clipboard.writeText(text);toastX('已複製');}catch(e){toastX('複製失敗，請手動複製','err');}};
 const lsGet=(k,f)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?f:v;}catch(e){return f;}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+const lsArr=(k,f)=>{const v=lsGet(k,f);return Array.isArray(v)?v:(f||[]);};
+const lsObj=(k,f)=>{const v=lsGet(k,f);return(v&&typeof v==='object'&&!Array.isArray(v))?v:(f||{});};
 const debounce=(fn,ms)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms);};};
 const clampN=(v,a,b)=>Math.max(a,Math.min(b,v));
 const hashStr=s=>{let h=0;const str=String(s||'');for(let i=0;i<str.length;i++)h=((h<<5)-h+str.charCodeAt(i))|0;return 'h'+(h>>>0).toString(36);};
@@ -33,8 +35,12 @@ function relTimeX(iso){const d=new Date(iso);if(isNaN(d))return'';
 const ACCENTS={blue:{label:'藍',color:'#4a7fb5'},teal:{label:'青',color:'#3d8a7d'},
   amber:{label:'琥珀',color:'#b07d3c'},rose:{label:'玫瑰',color:'#b45a6d'},violet:{label:'紫',color:'#7a6aa8'}};
 const prefs=Object.assign({vibrate:true,motion:'follow',font:'standard',theme:'follow',accent:'blue',notif:true},
-  lsGet('rv_prefs',{})||{});
+  lsObj('rv_prefs',{}));
 if(!ACCENTS[prefs.accent])prefs.accent='blue';
+if(!['follow','light','dark','scheduled'].includes(prefs.theme))prefs.theme='follow';
+if(!['standard','large'].includes(prefs.font))prefs.font='standard';
+if(!['follow','reduce'].includes(prefs.motion))prefs.motion='follow';
+prefs.vibrate=prefs.vibrate!==false;prefs.notif=prefs.notif!==false;
 function savePrefs(){lsSet('rv_prefs',prefs);}
 function scheduledDark(){const h=new Date().getHours();return h>=19||h<7;}
 function applyPrefs(){
@@ -50,6 +56,7 @@ function applyPrefs(){
     if(sel)sel.value=dark?'dark':'light';       /* 只同步顯示，不觸發 app 的 onchange */
   }else{
     const v=prefs.theme==='follow'?'system':prefs.theme;
+    try{if(localStorage.getItem('rv_theme')!==v)localStorage.setItem('rv_theme',v);}catch(e){}
     if(sel&&sel.value!==v){sel.value=v;sel.dispatchEvent(new Event('change',{bubbles:true}));}
     else if(sel){const dark=v==='dark'||(v==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);
       root.dataset.theme=dark?'dark':'light';}
@@ -81,24 +88,24 @@ function buildSettings(){
   panel.innerHTML=
     '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px">'+
     '<h3>設定</h3><button type="button" class="btn ghost small" data-ext-settings-close>關閉</button></div>'+
-    '<p class="small muted">偏好存在這台裝置的瀏覽器（本機），不會上傳。</p>'+
-    '<div class="setrow"><div><b>主題</b><p>定時深色為 19:00–07:00 自動深色</p></div>'+
+    '<p class="small muted">這裡改的是「看起來、用起來」的感覺，不會影響估價結果。設定只存在這台裝置的瀏覽器，不會上傳，換裝置要重新設定。</p>'+
+    '<div class="setrow"><div><b>畫面明暗（主題）</b><p>淺色像白天、深色像夜間模式，晚上看比較不刺眼。「跟隨系統」會跟著手機／電腦的設定走；「定時深色」是每天 19:00 到隔天 07:00 自動變深色。</p></div>'+
       '<select data-ext-set="theme" style="max-width:190px">'+
       '<option value="follow">跟隨系統</option><option value="light">淺色</option>'+
       '<option value="dark">深色</option><option value="scheduled">定時深色</option></select></div>'+
-    '<div class="setrow" style="flex-direction:column;align-items:stretch"><div><b>強調色</b><p>低飽和配色，點選即時預覽</p></div>'+
+    '<div class="setrow" style="flex-direction:column;align-items:stretch"><div><b>強調色（按鈕和重點文字的顏色）</b><p>選一個你看得舒服的顏色，點了馬上生效。只是換顏色，不影響任何功能或價格。</p></div>'+
       '<div class="controls" style="flex-wrap:wrap">'+swatches+'</div></div>'+
-    '<div class="setrow"><div><b>字體大小</b><p>放大後字級與行高一起增加</p></div>'+
+    '<div class="setrow"><div><b>字體大小</b><p>選「放大」後，全站的字和行距都會變大一級，看起來比較不吃力；手機上版面會自動調整，不會擠成一團。</p></div>'+
       '<select data-ext-set="font" style="max-width:150px">'+
       '<option value="standard">標準</option><option value="large">放大</option></select></div>'+
-    '<div class="setrow"><div><b>動畫</b><p>減少動畫可降低閃爍與位移</p></div>'+
+    '<div class="setrow"><div><b>動畫效果</b><p>選「減少動畫」後，畫面切換幾乎不再滑動、放大或閃爍，眼睛比較不累，也比較省電。</p></div>'+
       '<select data-ext-set="motion" style="max-width:150px">'+
       '<option value="follow">跟隨系統</option><option value="reduce">減少動畫</option></select></div>'+
-    '<div class="setrow"><div><b>震動回饋</b><p>收藏、送出、切分頁時輕震</p></div>'+
+    '<div class="setrow"><div><b>震動回饋（手機）</b><p>打開時，收藏、送出、切換分頁等操作會輕輕震一下，讓你知道有按到。不喜歡就關掉，電腦上沒有作用。</p></div>'+
       '<input type="checkbox" data-ext-set="vibrate" aria-label="震動回饋"></div>'+
-    '<div class="setrow"><div><b>通知紅點</b><p>關閉後不顯示通知數量紅點</p></div>'+
+    '<div class="setrow"><div><b>通知紅點</b><p>打開時，右上角鈴鐺會顯示未讀通知的數字。關掉只是不顯示數字，通知本身還在，點鈴鐺一樣看得到。</p></div>'+
       '<input type="checkbox" data-ext-set="notif" aria-label="通知紅點"></div>'+
-    '<p class="small muted" style="margin-top:14px">快捷鍵：/ 搜尋、1–8 切分頁、? 說明、Esc 關閉。</p>';
+    '<p class="small muted" style="margin-top:14px">電腦鍵盤快捷鍵（打字時不會觸發）：按 / 直接跳到搜尋框、按 1–8 切換分頁、按 ? 看說明、按 Esc 關閉彈窗。</p>';
   document.body.appendChild(panel);
   const setSettingsOpen=open=>{
     if(open){panel.hidden=false;void panel.offsetWidth;panel.classList.add('open');}
@@ -140,7 +147,11 @@ function buildChrome(){
       window.scrollTo({top:0,behavior:prefs.motion==='reduce'?'auto':'smooth'});});
     document.body.appendChild(b);}
   if(!q('#offlineBar')){const d=document.createElement('div');d.id='offlineBar';
-    d.setAttribute('role','status');document.body.appendChild(d);}
+    d.setAttribute('role','status');
+    d.innerHTML='<span data-ext-offline-text></span> '+
+      '<button type="button" class="btn ghost small" data-ext-offline-reload>重新整理</button>';
+    d.querySelector('[data-ext-offline-reload]').addEventListener('click',()=>location.reload());
+    document.body.appendChild(d);}
   if(!q('[data-ext-sync-wrap]')){const wrap=document.createElement('div');
     wrap.dataset.extSyncWrap='1';
     wrap.style.cssText='position:fixed;left:14px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:1050;'+
@@ -148,6 +159,7 @@ function buildChrome(){
       'background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow);'+
       'font-size:12.5px;color:var(--muted);pointer-events:none';
     wrap.title='本機儲存指示：偏好與草稿存在這台裝置，不代表雲端同步';
+    wrap.style.opacity='0';wrap.style.transition='opacity .35s ease';
     wrap.innerHTML='<span class="syncdot" data-ext-sync="1"></span>'+
       '<span data-ext-sync-label>本機儲存</span>';
     document.body.appendChild(wrap);}
@@ -167,24 +179,30 @@ function buildChrome(){
 /* (31/38) 離線橫幅 */
 function setOfflineBar(){
   const bar=q('#offlineBar');if(!bar)return;
+  const txt=q('[data-ext-offline-text]',bar);
   if(!navigator.onLine){
-    bar.textContent='目前離線：顯示的是已載入的內容，估價與市集需要連線才能更新。';
+    if(txt)txt.textContent='目前沒有網路：你看到的是先前已載入的內容。估價、市集和私訊都需要連線，下一步：檢查 Wi-Fi／行動數據，恢復後按「重新整理」。';
     bar.classList.add('show');
   }else if(bar.classList.contains('show')){
-    bar.textContent='已恢復連線。';
+    if(txt)txt.textContent='已恢復連線，可以繼續估價和看市集了。';
     setTimeout(()=>{if(navigator.onLine)bar.classList.remove('show');},2400);
   }
 }
 /* (32) 同步指示：監聽 localStorage 寫入（本機儲存，非雲端） */
 function watchLocalWrites(){
+  let lastMark=0,hideTimer=null;
   const mark=()=>{
+    const now=Date.now();if(now-lastMark<900)return;lastMark=now;
     const dot=q('.syncdot[data-ext-sync]'),label=q('[data-ext-sync-label]');
     if(!dot||!label)return;
     const t=new Date();
     const hh=String(t.getHours()).padStart(2,'0'),mm=String(t.getMinutes()).padStart(2,'0'),
           ss=String(t.getSeconds()).padStart(2,'0');
-    label.textContent='本機已儲存 '+hh+':'+mm+':'+ss;
+    label.textContent='已存在這台裝置 '+hh+':'+mm+':'+ss;
     dot.classList.remove('ok');dot.classList.add('syncing');
+    const wrap=q('[data-ext-sync-wrap]');if(wrap)wrap.style.opacity='1';
+    clearTimeout(hideTimer);
+    hideTimer=setTimeout(()=>{if(wrap)wrap.style.opacity='0';},2600);
     setTimeout(()=>{dot.classList.remove('syncing');dot.classList.add('ok');},700);
   };
   try{
@@ -201,7 +219,7 @@ function watchLocalWrites(){
 /* ---------- (47) 分頁記憶與深連結 ---------- */
 function syncTabUrl(name){
   try{const u=new URL(location.href);
-    u.searchParams.set('tab',name);u.hash='tab='+name;
+    u.searchParams.set('tab',name);u.searchParams.delete('listing');u.hash='tab='+name;
     history.replaceState(null,'',u);}catch(e){}
   try{localStorage.setItem('rv_tab',name);}catch(e){}
 }
@@ -217,15 +235,17 @@ function initTabDeepLink(){
 
 /* ---------- (37) 新手導覽（四步，可跳過，記住已看） ---------- */
 const TOUR_STEPS=[
-  {tab:'single',title:'搜尋估價',body:'輸入 Roblox username 就能完整估價；估價前記得先把道具欄公開，數字才準。'},
-  {tab:'marketplace',title:'市集刊登',body:'市集可以看刊登、篩選價格、收藏與比較；卡片左右滑可以快速收藏或私訊。'},
-  {tab:'marketplace',title:'私訊與出價',body:'點「私訊賣家」就能聊聊與出價；本站只做資訊媒合，不經手金流，交易前請自行查證。'},
-  {tab:null,title:'設定偏好',body:'右上角齒輪可以調整主題（含定時深色）、字體、強調色、震動與通知，偏好存在本機。'}];
+  {tab:'single',title:'第 1 步：輸入名字估價',body:'在搜尋框輸入 Roblox 的 username（登入用的英文名字，不是顯示名稱），按「開始估價」就會逐項算給你看。重要：估價前先照首頁橘色框的教學把道具欄設為公開，不然很多物品查不到、價格會偏低。'},
+  {tab:'marketplace',title:'第 2 步：逛市集看刊登',body:'市集是別人刊登要賣的帳號。可以打關鍵字、拉價格區間篩選，按愛心收藏，按「加入比較」把最多 4 筆並排看。手機上把卡片右滑是收藏、左滑是私訊賣家。'},
+  {tab:'marketplace',title:'第 3 步：私訊與出價',body:'點「私訊賣家」就能聊天和出價。提醒：本站只是讓買賣雙方聯絡，不經手金錢、也不保證交易安全，付款前請自己查證對方帳號，太便宜的刊登要特別小心。'},
+  {tab:null,title:'第 4 步：調整成你舒服的樣子',body:'右上角齒輪是設定：可以換深色／淺色、放大字體、減少動畫，每個選項旁邊都有白話說明。設定只存在這台裝置，不會影響估價。'}];
 let tourIdx=0;
 function showTour(){
   if(localStorage.getItem('rv_tour_done'))return;
   const _sp=new URLSearchParams(location.search);
   if(_sp.get('listing')||(_sp.get('tab')&&_sp.get('tab')!=='single'))return;
+  if(currentTab()!=='single'||q('.modal.open'))return;
+  const _u=q('#username');if(_u&&_u.value.trim())return;
   let el=q('.tour[data-ext-tour]');
   if(!el){el=document.createElement('div');el.className='tour';el.dataset.extTour='1';
     el.setAttribute('role','dialog');el.setAttribute('aria-label','新手導覽');
@@ -267,6 +287,10 @@ document.addEventListener('keydown',e=>{
     }
     if(isTyping(e.target)||e.metaKey||e.ctrlKey||e.altKey)return;
     if(q('.modal.open'))return;
+    if(viewerOpen){
+      if(e.key==='ArrowLeft'||e.key==='ArrowRight')stepViewer(e.key==='ArrowRight'?1:-1);
+      return;
+    }
     const actRow=e.target.closest&&e.target.closest('[data-ext-activity-item]');
     if(actRow&&(e.key==='Enter'||e.key===' ')){e.preventDefault();actRow.click();return;}
     if(e.key==='/'){e.preventDefault();gotoTab('single');
@@ -275,13 +299,11 @@ document.addEventListener('keydown',e=>{
       askX({title:'鍵盤快捷鍵',desc:'／：聚焦搜尋框\n1–8：切換分頁（單一估價／批次／快照／參數／更多工具／行情／市集／個人頁）\n？：顯示這份說明\nEsc：關閉彈窗、選單與圖片檢視器\n圖片檢視器中：← → 切換圖片、滾輪縮放、雙擊放大',
         confirmText:'知道了',cancelText:'關閉'});}
     else if(/^[1-8]$/.test(e.key)){gotoTab(TABS[Number(e.key)-1]);vib(8);}
-    else if(viewerOpen&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){
-      stepViewer(e.key==='ArrowRight'?1:-1);}
   });
 });
 
 /* ---------- (11) 最近看過與依價格區間推薦 ---------- */
-function recentList(){const v=lsGet('rv_recent',[]);return Array.isArray(v)?v:[];}
+function recentList(){return lsArr('rv_recent',[]).filter(x=>x&&typeof x==='object'&&(x.id||x.acc));}
 function pushRecent(item){
   if(!item||(!item.id&&!item.acc))return;
   const list=recentList().filter(x=>!(x.type===item.type&&
@@ -354,7 +376,7 @@ function renderRecent(){
 
 /* ---------- (14) 搜尋歷史／熱門關鍵字 ---------- */
 const HOT_KEYWORDS=['Headless','Korblox','Dark Blade','2010','OG']; /* 與市集既有熱門關鍵字一致 */
-function searchHist(){const v=lsGet('rv_search_hist',[]);return Array.isArray(v)?v:[];}
+function searchHist(){return lsArr('rv_search_hist',[]).filter(x=>typeof x==='string'&&x);}
 function pushSearchHist(term){
   term=String(term||'').trim();if(!term)return;
   const list=[term,...searchHist().filter(x=>x.toLowerCase()!==term.toLowerCase())].slice(0,10);
@@ -373,6 +395,7 @@ function bindSearchHist(inputId,formId,showHot){
   parent.appendChild(drop);
   const render=()=>{
     const hist=searchHist();
+    if(input.value.trim()&&inputId==='username'){drop.style.display='none';return;}
     if(!hist.length&&!showHot){
       drop.innerHTML='<span class="histlabel">尚無搜尋紀錄（存在本機）</span>';
     }else{
@@ -412,7 +435,7 @@ async function loadActivity(){
       {headers:{Accept:'application/json'},credentials:'same-origin'});
     if(!res.ok)throw new Error('HTTP '+res.status);
     const j=await res.json();
-    const items=(j.listings||j.data?.listings||[]).slice(0,6);
+    const items=((j.listings||j.data?.listings||[])||[]).filter(l=>l&&typeof l==='object').slice(0,6);
     if(!items.length){box.hidden=true;return;}
     box.hidden=false;
     box.innerHTML='<h3 style="margin-top:0">即時動態・最新刊登</h3>'+
@@ -435,12 +458,11 @@ function buildActivity(){
   dash.parentNode.insertBefore(box,dash);
   loadActivity();
   if(!activityTimer)activityTimer=setInterval(()=>{
-    if(!document.hidden)run('activity',loadActivity);},60000);
+    if(!document.hidden&&currentTab()==='single')run('activity',loadActivity);},60000);
 }
 
 /* ---------- (22) 比較托盤（最多 4 個） ---------- */
-let compareItems=lsGet('rv_compare',[]);
-if(!Array.isArray(compareItems))compareItems=[];
+let compareItems=lsArr('rv_compare',[]).filter(c=>c&&typeof c==='object'&&c.id);
 let compareOpen=false;
 function saveCompare(){lsSet('rv_compare',compareItems);}
 function renderCompare(){
@@ -530,8 +552,9 @@ function scanCards(){
           b.setAttribute('data-tip','分享長圖、短連結或 QR Code');b.textContent='分享';
           row.appendChild(b);}
       }
-      /* (35) 標籤分級 */
-      const text=card.textContent||'';
+      /* (35) 標籤分級（只看標題/說明/meta，避免每次掃描讀整卡文字） */
+      const text=[q('h4',card),q('.ldesc',card),...qa('.lmeta',card)]
+        .filter(Boolean).map(el=>el.textContent).join(' ');
       const tags=[];
       if(/Headless|Korblox/i.test(text))tags.push(['tag-rare','稀有資產']);
       if(/剛剛|Just now|[0-9]+\s*分鐘前|[0-9]+\s*min ago/.test(text))tags.push(['tag-new','新刊登']);
@@ -623,6 +646,7 @@ function readMpFilter(){
 function saveMpFilter(){if(q('#mpQ'))lsSet('rv_mp_filter',readMpFilter());}
 function triggerMpFilter(){
   const btn=q('#mpFilter');if(!btn)return;
+  if(btn.disabled){setTimeout(()=>run('filter-retry',triggerMpFilter),600);return;}
   const y=window.scrollY,t0=Date.now();
   const focusId=document.activeElement&&document.activeElement.id;
   const selStart=focusId==='mpQ'?document.activeElement.selectionStart:null;
@@ -701,8 +725,7 @@ function scanMarketplaceTools(){
 }
 function renderPresets(){
   const row=q('[data-ext-presetrow]');if(!row)return;
-  const presets=lsGet('rv_mp_presets',[]);
-  const list=Array.isArray(presets)?presets:[];
+  const list=lsArr('rv_mp_presets',[]).filter(p=>p&&typeof p==='object');
   const sig=JSON.stringify(list);
   if(row.dataset.sig===sig)return;
   row.dataset.sig=sig;
@@ -720,9 +743,10 @@ function unwrapMarks(root){
 function highlightKeywords(){
   const kw=((q('#mpQ')||{}).value||'').trim();
   qa('#mpListingGrid [data-listing-card]').forEach(card=>{
-    if(card.dataset.extKw===kw&&(!kw||q('mark.kw',card)))return;
+    const sig=kw+'|'+(card.textContent||'').length;
+    if(card.dataset.extKw===sig)return;
     unwrapMarks(card);
-    card.dataset.extKw=kw;
+    card.dataset.extKw=sig;
     if(!kw||kw.length<2)return;
     const re=new RegExp('('+kw.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig');
     qa('h4, .lmeta',card).forEach(el=>{
@@ -750,7 +774,7 @@ function highlightKeywords(){
 /* (54) 列表分批載入（每批 12） */
 const loadMoreState=new WeakMap();
 function scanLoadMore(){
-  qa('.listinggrid').forEach(grid=>{
+  qa('#mpListingGrid, #dashListings .listinggrid').forEach(grid=>{
     const cards=[...grid.children].filter(el=>el.classList.contains('listing'));
     let btn=grid.nextElementSibling;
     if(!btn||!btn.classList.contains('loadmore')){
@@ -832,7 +856,7 @@ function notifGroupOf(text){
   return'系統與其他';
 }
 function scanNotifications(){
-  const hiddenSet=new Set(lsGet('rv_notif_hidden',[]));
+  const hiddenSet=new Set(lsArr('rv_notif_hidden',[]));
   [q('#notifDrop'),...qa('.notiflist')].filter(Boolean).forEach(box=>{
     const items=qa('.notif',box);
     if(!items.length)return;
@@ -867,10 +891,10 @@ function scanNotifications(){
 
 /* ---------- (27) 聊天進階（本機反應／引用／連結預覽／草稿） ---------- */
 let chatQuote='';
-function msgKeyOf(bubble){
-  const clone=bubble.cloneNode(true);
-  qa('.msgreact, a',clone).forEach(el=>el.remove());
-  return hashStr(clone.textContent.trim());
+function msgKeyOf(bubble,row){
+  const p=q('p',bubble);
+  const idx=row&&row.parentElement?[...row.parentElement.children].indexOf(row):0;
+  return hashStr((bubble.classList.contains('mine')?'me|':'peer|')+idx+'|'+(p?p.textContent:bubble.textContent).trim());
 }
 function scanChat(){
   const composer=q('.chatcomposer');
@@ -882,9 +906,9 @@ function scanChat(){
     if(!stat){stat=document.createElement('p');
       stat.className='small muted';stat.dataset.extChatstat='1';
       composer.after(stat);}
-    if(ta&&peer&&!ta.dataset.extDraftLoaded){
-      ta.dataset.extDraftLoaded='1';
-      const draft=lsGet('rv_chat_drafts',{})[peer];
+    if(ta&&peer&&ta.dataset.extDraftPeer!==peer){
+      ta.dataset.extDraftPeer=peer;
+      const draft=lsObj('rv_chat_drafts',{})[peer];
       if(draft&&!ta.value){ta.value=draft;
         ta.dispatchEvent(new Event('input',{bubbles:true}));}
     }
@@ -909,10 +933,10 @@ function scanChat(){
       }else quoteEl.hidden=true;
     }
   }
-  const reacts=lsGet('rv_msg_react',{});
+  const reacts=lsObj('rv_msg_react',{});
   qa('.chatbody .msgrow').forEach(row=>{
     const bubble=q('.msgbubble',row);if(!bubble)return;
-    const key=msgKeyOf(bubble);
+    const key=row.dataset.extMsgKey||msgKeyOf(bubble,row);
     row.dataset.extMsgKey=key;
     if(reacts[key]&&!q('.msgreact',bubble)){
       const s=document.createElement('span');s.className='msgreact';
@@ -951,13 +975,14 @@ function scanProfile(){
       const bar=document.createElement('div');
       bar.dataset.extWidgetBar='1';bar.className='controls';
       bar.style.cssText='justify-content:flex-end;margin:0 0 6px';
-      bar.innerHTML='<button type="button" class="btn ghost small" data-ext-widget-move="-1" data-tip="上移這個區塊">↑</button>'+
-        '<button type="button" class="btn ghost small" data-ext-widget-move="1" data-tip="下移這個區塊">↓</button>'+
-        '<button type="button" class="btn ghost small" data-ext-widget-hide="1">隱藏</button>';
+      bar.innerHTML='<span class="small muted" style="margin-right:auto">這個區塊可以調整位置（只存在這台裝置）</span>'+
+        '<button type="button" class="btn ghost small" data-ext-widget-move="-1">↑ 上移</button>'+
+        '<button type="button" class="btn ghost small" data-ext-widget-move="1">↓ 下移</button>'+
+        '<button type="button" class="btn ghost small" data-ext-widget-hide="1">先隱藏</button>';
       host.insertBefore(bar,host.firstChild);
     }
   });
-  const state=lsGet('rv_profile_widgets',{order:[],hidden:[]});
+  const state=lsObj('rv_profile_widgets',{order:[],hidden:[]});
   const order=Array.isArray(state.order)?state.order:[];
   const hidden=new Set(Array.isArray(state.hidden)?state.hidden:[]);
   const keys=widgets.map(keyOf);
@@ -984,7 +1009,7 @@ function scanProfile(){
   }
 }
 function saveWidgetState(mutator){
-  const state=lsGet('rv_profile_widgets',{order:[],hidden:[]});
+  const state=lsObj('rv_profile_widgets',{order:[],hidden:[]});
   if(!Array.isArray(state.order))state.order=[];
   if(!Array.isArray(state.hidden))state.hidden=[];
   mutator(state);lsSet('rv_profile_widgets',state);
@@ -994,7 +1019,7 @@ function saveWidgetState(mutator){
 }
 
 /* ---------- (23) 圖片檢視器：全屏縮放／拖曳／上下張 ---------- */
-let viewerOpen=false,viewerList=[],viewerIdx=0,viewerScale=1,viewerTx=0,viewerTy=0;
+let viewerOpen=false,viewerList=[],viewerIdx=0,viewerScale=1,viewerTx=0,viewerTy=0,viewerPrevOverflow='';
 function buildViewer(){
   let el=q('.imgviewer[data-ext-viewer]');
   if(el)return el;
@@ -1045,11 +1070,13 @@ function openViewer(srcs,idx,caption){
   viewerList=list;viewerIdx=clampN(idx||0,0,list.length-1);
   viewerScale=1;viewerTx=0;viewerTy=0;viewerOpen=true;
   const el=buildViewer();el.hidden=false;
+  if(document.body.style.overflow!=='hidden')viewerPrevOverflow=document.body.style.overflow;
   document.body.style.overflow='hidden';
   paintViewer(caption);
 }
 function paintViewer(caption){
   const el=buildViewer(),img=q('img',el);
+  img.removeAttribute('srcset');img.removeAttribute('sizes');
   img.src=viewerList[viewerIdx];
   img.alt=caption||'圖片';
   viewerScale=1;viewerTx=0;viewerTy=0;el._apply();
@@ -1067,14 +1094,15 @@ function stepViewer(dir){
 function closeViewer(){
   if(!viewerOpen)return;viewerOpen=false;
   const el=q('.imgviewer[data-ext-viewer]');if(el)el.hidden=true;
-  document.body.style.overflow='';
+  document.body.style.overflow=viewerPrevOverflow||'';viewerPrevOverflow='';
 }
 
 /* ---------- (3/16) 懶載入與 srcset、(45) 圖片主色佔位 ---------- */
 function scanImages(){
   qa('img:not([data-ext-img])').forEach(img=>{
     img.dataset.extImg='1';
-    if(img.getAttribute('loading')!=='lazy')img.setAttribute('loading','lazy');
+    if(img.closest('.imgviewer'))return;
+    if(!img.getAttribute('loading'))img.setAttribute('loading','lazy');
     img.decoding='async';
     const src=img.getAttribute('src')||'';
     const m=src.match(/^(https?:\/\/[^/]*rbxcdn\.com\/[^/]+\/)(\d+)\/(\d+)(\/.*)$/);
@@ -1124,16 +1152,17 @@ function scanDonut(){
   if(oldWrap)oldWrap.remove();
   box=document.createElement('div');box.className='donut';box.dataset.extDonut='1';
   box.dataset.sig=sig;
+  const totalPct=segs.reduce((a,s)=>a+s.pct,0)||100;
   let acc=0;
   const stops=segs.map(s=>{
-    const from=acc;acc+=s.pct;
-    return s.color+' '+from.toFixed(1)+'% '+acc.toFixed(1)+'%';}).join(', ');
+    const from=acc;acc+=s.pct/totalPct*100;
+    return s.color+' '+from.toFixed(1)+'% '+Math.min(acc,100).toFixed(1)+'%';}).join(', ');
   const top=segs.reduce((a,b)=>b.pct>a.pct?b:a,segs[0]);
   const wrap=document.createElement('div');
   wrap.dataset.extDonutWrap='1';
   wrap.style.cssText='display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin:14px 0';
   box.style.background='conic-gradient('+stops+')';
-  box.innerHTML='<span>'+top.pct.toFixed(0)+'%<small>'+escX(top.name||'最大組成')+'</small></span>';
+  box.innerHTML='<span>'+(top.pct/totalPct*100).toFixed(0)+'%<small>'+escX(top.name||'最大組成')+'</small></span>';
   const legend=document.createElement('ul');
   legend.style.cssText='list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px';
   legend.innerHTML=segs.map((s,i)=>'<li><span class="dot" style="background:'+
@@ -1184,7 +1213,7 @@ function scanHeatmap(){
     box.innerHTML='<h4 style="margin:12px 0 6px">資產熱力圖</h4>'+
       '<div class="heatmap">'+cells+'</div>'+
       '<p class="small muted" style="margin:6px 0 0">色塊深淺依上方表格數值相對高低（停留可看名稱與數值），數值以表格為準。</p>';
-    const wrap=table.closest('.tablewrap')||table;
+    const wrap=table.closest('.tblwrap')||table;
     wrap.after(box);
   });
 }
@@ -1485,7 +1514,7 @@ async function shareLongImage(card){
 }
 
 /* ---------- (10) 手勢：卡片滑動／長按／雙擊圖片／modal 下拉／通知左滑 ---------- */
-let suppressClickUntil=0;
+let suppressClickUntil=0,suppressClickEl=null;
 let touchState=null,longPressTimer=null,lastImgTap={t:0,src:''};
 document.addEventListener('touchstart',e=>{
   const t=e.touches[0];if(!t)return;
@@ -1500,7 +1529,7 @@ document.addEventListener('touchstart',e=>{
   if((card||msgRow)&&!touchState.interactive){
     longPressTimer=setTimeout(()=>{
       if(!touchState)return;
-      touchState.longFired=true;suppressClickUntil=Date.now()+500;vib(14);
+      touchState.longFired=true;suppressClickUntil=Date.now()+500;suppressClickEl=card||msgRow;vib(14);
       if(msgRow)quoteMessage(msgRow);
       else if(card)showQuickMenu(t.clientX,t.clientY,card,cardMenuItems());
     },550);
@@ -1522,7 +1551,7 @@ document.addEventListener('touchend',e=>{
   run('gesture',()=>{
     /* 刊登卡左右滑：右滑收藏、左滑私訊 */
     if(st.card&&!st.interactive&&Math.abs(dx)>70&&Math.abs(dy)<56){
-      suppressClickUntil=Date.now()+450;vib(12);
+      suppressClickUntil=Date.now()+450;suppressClickEl=st.card;vib(12);
       const btn=dx>0?q('[data-fav]',st.card):q('[data-msg-seller]',st.card);
       if(btn)btn.click();
       else toastX(dx>0?'這筆刊登沒有收藏按鈕':'這筆刊登沒有私訊按鈕');
@@ -1530,9 +1559,9 @@ document.addEventListener('touchend',e=>{
     }
     /* 通知左滑隱藏（本機） */
     if(st.notif&&dx<-70&&Math.abs(dy)<56){
-      suppressClickUntil=Date.now()+450;
+      suppressClickUntil=Date.now()+450;suppressClickEl=st.notif;
       const key=hashStr(st.notif.textContent.trim());
-      const hidden=lsGet('rv_notif_hidden',[]);
+      const hidden=lsArr('rv_notif_hidden',[]);
       if(!hidden.includes(key)){hidden.push(key);
         lsSet('rv_notif_hidden',hidden.slice(-200));}
       st.notif.style.display='none';
@@ -1540,7 +1569,7 @@ document.addEventListener('touchend',e=>{
       return;
     }
     /* modal 下拉關閉 */
-    if(st.modalBox&&dy>80&&Math.abs(dx)<70&&!st.interactive){
+    if(st.modalBox&&dy>80&&Math.abs(dx)<70&&!st.interactive&&st.modalBox.scrollTop<=0){
       const modal=st.modalBox.closest('.modal');
       const cancel=modal&&q('[data-uimodal-cancel]',modal);
       const closeBtn=modal&&qa('button',modal).find(b=>/關閉|取消/.test(b.textContent));
@@ -1551,10 +1580,11 @@ document.addEventListener('touchend',e=>{
     }
     /* 圖片雙擊（雙點）開檢視器 */
     const img=e.target.closest&&e.target.closest('img');
-    if(img&&img.src&&Math.abs(dx)<14&&Math.abs(dy)<14){
+    if(img&&img.src&&Math.abs(dx)<14&&Math.abs(dy)<14&&
+       (img.closest('[data-listing-card]')||img.closest('#result')||img.closest('.itemcard'))){
       const now=Date.now();
       if(now-lastImgTap.t<340&&lastImgTap.src===img.src){
-        suppressClickUntil=now+450;
+        suppressClickUntil=now+450;suppressClickEl=img;
         openViewerForImg(img);
         lastImgTap={t:0,src:''};
       }else lastImgTap={t:now,src:img.src};
@@ -1606,7 +1636,8 @@ document.addEventListener('mouseout',e=>{
 /* ---------- 全域點擊委派 ---------- */
 document.addEventListener('click',e=>{
   run('click-delegate',()=>{
-    if(e.isTrusted&&Date.now()<suppressClickUntil&&
+    if(e.isTrusted&&Date.now()<suppressClickUntil&&suppressClickEl&&
+       suppressClickEl.contains(e.target)&&
        !e.target.closest('.quickmenu,.imgviewer,.settings-panel,.tour')){
       e.preventDefault();e.stopPropagation();return;
     }
@@ -1662,14 +1693,14 @@ document.addEventListener('click',e=>{
     /* 篩選預設 */
     const presetApply=e.target.closest('[data-ext-preset-apply]');
     if(presetApply){
-      const presets=lsGet('rv_mp_presets',[]);
+      const presets=lsArr('rv_mp_presets',[]);
       const p=presets[Number(presetApply.dataset.extPresetApply)];
       if(p){applyMpFilterValues(p);triggerMpFilter();}
       return;
     }
     const presetDel=e.target.closest('[data-ext-preset-del]');
     if(presetDel){
-      const presets=lsGet('rv_mp_presets',[]);
+      const presets=lsArr('rv_mp_presets',[]);
       presets.splice(Number(presetDel.dataset.extPresetDel),1);
       lsSet('rv_mp_presets',presets);
       const row=q('[data-ext-presetrow]');if(row)delete row.dataset.sig;
@@ -1682,7 +1713,7 @@ document.addEventListener('click',e=>{
         placeholder:'例如：Headless 五千內',confirmText:'儲存'})
         .then(name=>{
           if(!name||!String(name).trim())return;
-          const presets=lsGet('rv_mp_presets',[]);
+          const presets=lsArr('rv_mp_presets',[]);
           presets.push(Object.assign({name:String(name).trim()},cur));
           lsSet('rv_mp_presets',presets.slice(-12));
           const row=q('[data-ext-presetrow]');if(row)delete row.dataset.sig;
@@ -1754,8 +1785,8 @@ document.addEventListener('click',e=>{
     const bubble=e.target.closest('.chatbody .msgbubble');
     if(bubble&&!e.target.closest('button,a')){
       const row=bubble.closest('.msgrow');
-      const key=(row&&row.dataset.extMsgKey)||msgKeyOf(bubble);
-      const reacts=lsGet('rv_msg_react',{});
+      const key=(row&&row.dataset.extMsgKey)||msgKeyOf(bubble,row);
+      const reacts=lsObj('rv_msg_react',{});
       if(reacts[key]){delete reacts[key];
         const s=q('.msgreact',bubble);if(s)s.remove();}
       else{reacts[key]=1;vib(8);}
@@ -1770,17 +1801,7 @@ document.addEventListener('click',e=>{
     }
   });
 },true);
-/* (59) 刪除確認影響說明：只攔截沒有既有處理的 [data-del]，保守不重複既有 confirm */
-document.addEventListener('click',async e=>{
-  const btn=e.target.closest&&e.target.closest('[data-del]');
-  if(!btn||btn.dataset.extConfirmed)return;
-  e.preventDefault();e.stopPropagation();
-  const ok=await confirmX('確定要刪除嗎？',{
-    desc:'刪除後無法復原；若這筆資料已同步到雲端，其他裝置也會一併移除。',
-    confirmText:'刪除',cancelText:'取消',danger:true});
-  if(ok){btn.dataset.extConfirmed='1';btn.click();
-    setTimeout(()=>delete btn.dataset.extConfirmed,400);}
-},true);
+/* (59) 刪除確認：platform 對 data-del-listing/data-del-want 已有 confirmModal，這裡不重複攔截，避免雙重確認。 */
 /* 聊天送出前附上引用 */
 document.addEventListener('click',e=>{
   const sendBtn=e.target.closest('[data-msg-send]');
@@ -1793,9 +1814,14 @@ document.addEventListener('click',e=>{
     }
     chatQuote='';
   }
-  const drafts=lsGet('rv_chat_drafts',{});
-  if(drafts[sendBtn.dataset.msgSend]!=null){
-    delete drafts[sendBtn.dataset.msgSend];lsSet('rv_chat_drafts',drafts);}
+  const peer=sendBtn.dataset.msgSend;
+  setTimeout(()=>{ /* 送出成功後輸入框會被清空才刪草稿；失敗保留草稿可重送 */
+    const ta=q('.chatcomposer textarea');
+    if(!ta||!ta.value.trim()){
+      const drafts=lsObj('rv_chat_drafts',{});
+      if(drafts[peer]!=null){delete drafts[peer];lsSet('rv_chat_drafts',drafts);}
+    }
+  },900);
 },true);
 
 /* ---------- 輸入委派 ---------- */
@@ -1824,7 +1850,7 @@ document.addEventListener('input',e=>{
     if(el.closest&&el.closest('.chatcomposer')&&el.tagName==='TEXTAREA'){
       const send=q('[data-msg-send]');
       const peer=send?send.dataset.msgSend:'';
-      if(peer){const drafts=lsGet('rv_chat_drafts',{});
+      if(peer){const drafts=lsObj('rv_chat_drafts',{});
         drafts[peer]=el.value;lsSet('rv_chat_drafts',drafts);}
       scheduleScan();
     }
@@ -1894,7 +1920,7 @@ function init(){
   scanAll();
   try{
     const observer=new MutationObserver(()=>scheduleScan());
-    observer.observe(document.body,{childList:true,subtree:true});
+    observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
   }catch(e){}
   setInterval(()=>run('countdown-refresh',()=>{
     qa('[data-countdown]').forEach(el=>{
@@ -1903,7 +1929,7 @@ function init(){
   }),30000);
   setTimeout(()=>run('tour',showTour),900);
 }
-window.Extreme={version:'4.3',prefs,openViewer,qrMatrix,drawQrCanvas,gotoTab};
+window.Extreme={version:'5.0',prefs,openViewer,qrMatrix,drawQrCanvas,gotoTab};
 if(document.readyState==='loading')
   document.addEventListener('DOMContentLoaded',init);
 else init();

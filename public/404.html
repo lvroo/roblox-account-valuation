@@ -1,21 +1,36 @@
 <!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8">
+<html lang="zh-Hant" data-theme="light"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>找不到頁面｜Roblox 帳號一鍵估價</title>
-<meta name="theme-color" content="#2c4a63">
+<meta name="robots" content="noindex">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#e9edf0">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#161d25">
+<script>try{var _t=localStorage.getItem('rv_theme')||'system';document.documentElement.dataset.theme=(_t==='dark'||(_t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))?'dark':'light';}catch(e){}</script>
 <link rel="icon" href="/icon.svg">
 <style>
-:root{--bg:#eef1f4;--surface:#fbfcfd;--text:#26313d;--muted:#5d6b7a;--border:#dbe2ea;--btn:#2c5f8a;--btn-text:#f4f8fb}
-@media(prefers-color-scheme:dark){:root{--bg:#141c26;--surface:#1b2634;--text:#dde6ef;--muted:#a3b2c2;--border:#2b3a4c;--btn:#7fb0d6;--btn-text:#12202f}}
-*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI","Noto Sans TC","PingFang TC",sans-serif;line-height:1.65;padding:24px}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:40px 36px;max-width:480px;width:100%;text-align:center;box-shadow:0 12px 36px rgba(30,45,60,.08)}
+:root{--bg:#e9edf0;--surface:#fbfcfc;--text:#26313c;--muted:#455768;--border:#d6dde3;--btn:#2b567a;--btn-text:#fbfcfc}
+html[data-theme=dark]{--bg:#161d25;--surface:#1f2832;--text:#e7ecef;--muted:#b7c2cd;--border:#2e3a46;--btn:#a8c8e2;--btn-text:#16202a}
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI","Noto Sans TC","PingFang TC",sans-serif;line-height:1.7;padding:24px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:40px 36px;max-width:520px;width:100%;text-align:center;box-shadow:0 12px 36px rgba(30,45,60,.08)}
 .mark{width:56px;height:56px;border-radius:16px;background:var(--btn);color:var(--btn-text);display:grid;place-items:center;font-size:28px;font-weight:800;margin:0 auto 18px}
-h1{margin:0 0 8px;font-size:26px;letter-spacing:-.01em}p{color:var(--muted);margin:0 auto 24px;max-width:36ch;font-size:15.5px}
-a.btn{display:inline-block;background:var(--btn);color:var(--btn-text);text-decoration:none;font-weight:700;border-radius:12px;padding:12px 26px;min-height:48px}
-a.btn:active{transform:scale(.98)}.code{font-size:13px;letter-spacing:.24em;color:var(--muted);margin:0 0 10px;font-weight:700}
+h1{margin:0 0 8px;font-size:26px;letter-spacing:-.01em}p{color:var(--muted);margin:0 auto 22px;max-width:38ch;font-size:15.5px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+a.btn{display:inline-flex;align-items:center;justify-content:center;background:var(--btn);color:var(--btn-text);text-decoration:none;font-weight:700;border-radius:14px;padding:12px 24px;min-height:50px}
+a.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
+a.btn:active{transform:scale(.98)}
+a:focus-visible{outline:2.5px solid var(--btn);outline-offset:3px}
+.code{font-size:13px;letter-spacing:.24em;color:var(--muted);margin:0 0 10px;font-weight:700}
+.offline{margin:20px auto 0;font-size:14px}
+@media(max-width:430px){.card{padding:32px 22px}.actions a.btn{flex:1 1 100%}}
 </style></head><body>
 <main class="card"><div class="mark" aria-hidden="true">R</div>
 <p class="code">404</p><h1>這個頁面不存在</h1>
-<p>連結可能已失效，或頁面已搬家。回到首頁，輸入 username 就能繼續估價。</p>
-<a class="btn" href="/">回到首頁估價</a></main>
+<p>連結可能打錯字、已失效，或頁面已搬家。你可以選一個下一步：</p>
+<div class="actions">
+<a class="btn" href="/">回到首頁估價</a>
+<a class="btn ghost" href="/?tab=marketplace">去市集看刊登</a>
+<a class="btn ghost" href="/?tab=market">看市場行情</a>
+</div>
+<p class="offline">如果你是離線時看到這頁，先連上網路，再按上面的按鈕或重新整理。</p>
+</main>
 </body></html>

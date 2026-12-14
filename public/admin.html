@@ -25,7 +25,7 @@ html[data-theme=dark] .logo .mark{background:var(--btn);color:var(--btn-text)}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px;margin:16px 0}
 .card h2{margin:0 0 8px;font-size:22px}.card h3{margin:0 0 12px;font-size:16px}
 #loginBox{max-width:440px;margin:64px auto;padding:32px 30px}
-input[type=text],input[type=password],input[type=date]{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:11px 14px;width:100%;transition:border-color .15s}
+input[type=text],input[type=password],input[type=date],input[type=url]{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:11px 14px;width:100%;transition:border-color .15s}
 input:focus{border-color:var(--accent2);outline:none}
 .btn{background:var(--btn);color:var(--btn-text);border:1px solid transparent;border-radius:12px;padding:11px 20px;font-weight:700;cursor:pointer;white-space:nowrap;transition:opacity .15s,transform .15s}
 .btn:hover{opacity:.9}.btn:active{transform:scale(.98)}.btn:disabled{opacity:.5;cursor:wait}
@@ -63,7 +63,7 @@ header.top a:hover{border-color:var(--accent2);text-decoration:none}
 .card{border-radius:20px;padding:28px;margin:20px 0}
 .card h2{font-size:23px}.card h3{font-size:17px;padding-bottom:11px;border-bottom:1px solid var(--border);margin-bottom:16px}
 #loginBox{padding:34px 32px}
-input[type=text],input[type=password],input[type=date]{min-height:var(--control-h);border-color:var(--border2);border-radius:13px;background:var(--surface);padding:11px 14px;font-size:15px}
+input[type=text],input[type=password],input[type=date],input[type=url]{min-height:var(--control-h);border-color:var(--border2);border-radius:13px;background:var(--surface);padding:11px 14px;font-size:15px}
 input:hover{border-color:color-mix(in srgb,var(--accent2) 55%,var(--border2))}
 input:focus{border-color:var(--accent2);box-shadow:var(--focus-ring);outline:none}
 input[type=checkbox]{width:20px;height:20px;accent-color:var(--btn);vertical-align:-4px;cursor:pointer}
@@ -131,6 +131,7 @@ td:nth-child(2){font-weight:700;overflow-wrap:anywhere}
  .controls .btn{flex:1 1 140px}
 }
 
+.hint{display:block;color:var(--muted);font-size:13.5px;line-height:1.7;margin:6px 0 0}.card>p.hint{margin-top:-6px;margin-bottom:12px}
 </style>
 </head>
 <body>
@@ -171,12 +172,13 @@ td:nth-child(2){font-weight:700;overflow-wrap:anywhere}
     <div class="card stat"><div class="slabel">目前篩選結果</div><b id="stFiltered">—</b></div>
   </div>
   <div class="card">
-    <h3>熱門被查 Top 10</h3>
+    <h3>熱門被查 Top 10</h3><p class="hint">大家最常查的 10 個 username，後面的 ×N 是被查次數。</p>
     <div id="topList" class="small muted">—</div>
   </div>
   <div class="card">
+    <p class="hint">篩選搜尋紀錄：左邊打 username 關鍵字（打一部分也可以），中間選日期範圍，按「篩選」套用；「匯出 CSV」把目前篩選結果下載成表格檔。</p>
     <div class="controls">
-      <label class="srlabel" for="q">搜尋 username 關鍵字</label><input type="text" id="q" placeholder="搜尋 username 關鍵字">
+      <label class="srlabel" for="q">搜尋 username 關鍵字</label><input type="text" id="q" placeholder="username 關鍵字（例如 builder）">
       <label class="srlabel" for="from">起始日期</label><input type="date" id="from" title="起始日期" aria-label="起始日期">
       <label class="srlabel" for="to">結束日期</label><input type="date" id="to" title="結束日期" aria-label="結束日期">
       <button class="btn" id="searchBtn">篩選</button>
@@ -196,37 +198,37 @@ td:nth-child(2){font-weight:700;overflow-wrap:anywhere}
     <p class="small muted">時間為台灣時間。IP 只存雜湊值，不存完整位址。紀錄刪除與保留方式見 README-RECORDS.md。</p>
   </div>
   <div class="card">
-    <h3>站方分析（近 30 天）</h3>
+    <h3>站方分析（近 30 天）</h3><p class="hint">近 30 天的搜尋量與市集概況。備份 JSON 會下載刊登、求購、成交、評價、檢舉、工單與站方設定，建議定期備份。</p>
     <div id="analyticsStats" class="small muted">載入中…</div>
     <canvas id="analyticsChart" width="1000" height="220" style="width:100%;height:auto;margin-top:12px" aria-label="每日搜尋次數圖表"></canvas>
     <div class="controls"><button class="btn ghost" id="backupBtn">下載備份 JSON（刊登/求購/成交/評價/檢舉/工單/設定）</button></div>
     <p id="v4Err" class="err small"></p>
   </div>
   <div class="card">
-    <h3>檢舉處理</h3>
+    <h3>檢舉處理</h3><p class="hint">使用者檢舉的刊登。「隱藏刊登」會讓該刊登不再公開顯示；「駁回檢舉」代表檢舉不成立、刊登保留。</p>
     <div id="reportsList" class="small muted">載入中…</div>
   </div>
   <div class="card">
-    <h3>黑名單</h3>
+    <h3>黑名單</h3><p class="hint">加入黑名單的 username 不能再刊登。原因會顯示給你自己看（選填），移除後立即恢復。</p>
     <div class="controls">
-      <label class="srlabel" for="blUsername">黑名單 username</label><input type="text" id="blUsername" placeholder="username">
-      <label class="srlabel" for="blReason">黑名單原因（選填）</label><input type="text" id="blReason" placeholder="原因（選填）">
+      <label class="srlabel" for="blUsername">黑名單 username</label><input type="text" id="blUsername" placeholder="要封鎖的 username">
+      <label class="srlabel" for="blReason">黑名單原因（選填）</label><input type="text" id="blReason" placeholder="原因（選填，例如：多次詐騙）">
       <button class="btn danger" id="blAddBtn">加入黑名單</button>
     </div>
     <div id="blacklistList" class="small muted">載入中…</div>
   </div>
   <div class="card">
-    <h3>客服工單</h3>
+    <h3>客服工單</h3><p class="hint">使用者送出的問題。在輸入框寫回覆後按「回覆並標記已回覆」，使用者會在個人頁看到；處理完按「結案」。</p>
     <div id="ticketsList" class="small muted">載入中…</div>
   </div>
   <div class="card">
-    <h3>站方設定（公告 / 廣告）</h3>
+    <h3>站方設定（公告 / 廣告）</h3><p class="hint">公告會顯示在網站上方給所有訪客看；廣告文字加上連結（必須是 https:// 開頭）會顯示成可點的廣告。改完記得按「儲存站方設定」才會生效。</p>
     <label class="small"><input type="checkbox" id="annEnabled"> 顯示公告</label>
-    <div class="controls"><label class="srlabel" for="annText">公告文字</label><input type="text" id="annText" placeholder="公告文字" maxlength="500"></div>
+    <div class="controls"><label class="srlabel" for="annText">公告文字</label><input type="text" id="annText" placeholder="公告文字（例如：今晚 10 點維護）" maxlength="500"></div>
     <label class="small"><input type="checkbox" id="adEnabled"> 顯示廣告</label>
     <div class="controls">
-      <label class="srlabel" for="adText">廣告文字</label><input type="text" id="adText" placeholder="廣告文字" maxlength="500">
-      <label class="srlabel" for="adUrl">廣告連結</label><input type="url" id="adUrl" placeholder="廣告連結（https://…）" maxlength="500">
+      <label class="srlabel" for="adText">廣告文字</label><input type="text" id="adText" placeholder="廣告文字（訪客看到的標題）" maxlength="500">
+      <label class="srlabel" for="adUrl">廣告連結</label><input type="url" id="adUrl" placeholder="廣告連結，必須 https:// 開頭" maxlength="500">
     </div>
     <div class="controls"><button class="btn" id="siteSettingsBtn">儲存站方設定</button></div>
     <p id="siteSettingsMsg" class="small muted"></p>
@@ -236,11 +238,11 @@ td:nth-child(2){font-weight:700;overflow-wrap:anywhere}
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt=n=>Number(n||0).toLocaleString('zh-TW');
+const fmt=n=>{const v=Number(n);return isFinite(v)?v.toLocaleString('zh-TW'):'—';};
 const themeSel=$('#themeSel');
-function applyTheme(){const v=localStorage.getItem('rv_theme')||'system';themeSel.value=v;
+function applyTheme(){let v='system';try{v=localStorage.getItem('rv_theme')||'system';}catch{}if(!['system','light','dark'].includes(v))v='system';themeSel.value=v;
   document.documentElement.dataset.theme=v==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):v;}
-themeSel.onchange=()=>{localStorage.setItem('rv_theme',themeSel.value);applyTheme();};
+themeSel.onchange=()=>{try{localStorage.setItem('rv_theme',themeSel.value);}catch{}applyTheme();};
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',applyTheme);applyTheme();
 
 let pw=sessionStorage.getItem('rv_admin_pw')||'';
@@ -252,7 +254,8 @@ function filters(){const p=new URLSearchParams();
   if($('#to').value)p.set('to',$('#to').value);
   return p;}
 async function apiFetch(params){
-  const r=await fetch('/api/admin-records?'+params.toString(),{headers:{'x-admin-password':pw}});
+  let r;try{r=await fetch('/api/admin-records?'+params.toString(),{headers:{'x-admin-password':pw}});}
+  catch{throw new Error('連不上伺服器，請檢查網路後重新整理這一頁。');}
   const j=await r.json().catch(()=>({}));
   if(!r.ok)throw Object.assign(new Error(j.error||('HTTP '+r.status)),{status:r.status});
   return j;}
@@ -260,11 +263,14 @@ function fmtTime(iso){try{return new Date(iso).toLocaleString('zh-TW',{timeZone:
 async function load(){
   const p=filters();p.set('page',page);p.set('pageSize',pageSize);
   const d=await apiFetch(p);
+  if(!d.stats||!Array.isArray(d.records))throw new Error('伺服器回傳的資料格式不對，請重新整理；若一直發生，檢查 Supabase 設定。');
+  const maxPage=Math.max(1,Math.ceil((d.total||0)/pageSize));
+  if(page>maxPage&&(d.total||0)>0){page=maxPage;return load();}
   $('#stToday').textContent=fmt(d.stats.today);
   $('#stTotal').textContent=fmt(d.stats.totalAll)+(d.stats.statsCapped?'+':'');
   $('#stUnique').textContent=fmt(d.stats.uniqueUsernames);
   $('#stFiltered').textContent=fmt(d.total);
-  $('#topList').innerHTML=d.stats.top.length
+  $('#topList').innerHTML=(d.stats.top||[]).length
     ? d.stats.top.map((t,i)=>`<span class="badge">${i+1}. ${esc(t.username)} × ${fmt(t.count)}</span>`).join(' ')
     : '尚無紀錄';
   $('#rows').innerHTML=d.records.length?d.records.map(r=>`<tr>
@@ -288,18 +294,24 @@ async function showDash(){
 }
 $('#loginForm').onsubmit=async e=>{e.preventDefault();
   pw=$('#pw').value;$('#loginErr').textContent='';
+  if(!pw){$('#loginErr').textContent='請先輸入管理員密碼。';return;}
+  const btn=e.target.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='登入中…';
   try{const p=new URLSearchParams({page:1,pageSize:1});await apiFetch(p);
-    sessionStorage.setItem('rv_admin_pw',pw);page=1;showDash();}
-  catch(err){$('#loginErr').textContent=err.message;}};
-$('#searchBtn').onclick=()=>{page=1;load().catch(e=>$('#dashErr').textContent=e.message);};
+    try{sessionStorage.setItem('rv_admin_pw',pw);}catch{}page=1;showDash();}
+  catch(err){$('#loginErr').textContent=err.status===401?'密碼錯誤，請確認 Vercel 環境變數 ADMIN_PASSWORD 的值。':err.message;}
+  finally{btn.disabled=false;btn.textContent='登入查看紀錄';}};
+$('#searchBtn').onclick=()=>{const f=$('#from').value,t=$('#to').value;
+  if(f&&t&&f>t){$('#dashErr').textContent='起始日期比結束日期晚，請交換或重新選擇日期。';return;}
+  $('#dashErr').textContent='';page=1;load().catch(e=>$('#dashErr').textContent=e.message);};
 $('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){page=1;load().catch(()=>{});}});
 $('#prevBtn').onclick=()=>{if(page>1){page--;load().catch(()=>{});}};
 $('#nextBtn').onclick=()=>{if(page<totalPages){page++;load().catch(()=>{});}};
 $('#logoutBtn').onclick=()=>{sessionStorage.removeItem('rv_admin_pw');pw='';location.reload();};
 $('#csvBtn').onclick=async()=>{
   const p=filters();p.set('export','csv');
-  const r=await fetch('/api/admin-records?'+p.toString(),{headers:{'x-admin-password':pw}});
-  if(!r.ok){$('#dashErr').textContent='匯出失敗';return;}
+  let r;try{r=await fetch('/api/admin-records?'+p.toString(),{headers:{'x-admin-password':pw}});}
+  catch{$('#dashErr').textContent='匯出失敗：連不上伺服器，請檢查網路後再試。';return;}
+  if(!r.ok){$('#dashErr').textContent='匯出失敗（HTTP '+r.status+'），請重新整理後再試。';return;}
   const blob=await r.blob();const a=document.createElement('a');
   a.href=URL.createObjectURL(blob);a.download='search-records.csv';a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),2000);};
@@ -308,9 +320,10 @@ $('#csvBtn').onclick=async()=>{
 // ---- v4.0 後台區塊 ----
 async function apiSend(action, method, bodyObj, extra){
   const p=new URLSearchParams({action,...(extra||{})});
-  const r=await fetch('/api/admin-records?'+p.toString(),{
+  let r;try{r=await fetch('/api/admin-records?'+p.toString(),{
     method,headers:{'x-admin-password':pw,'content-type':'application/json'},
-    body:bodyObj?JSON.stringify(bodyObj):undefined});
+    body:bodyObj?JSON.stringify(bodyObj):undefined});}
+  catch{throw new Error('連不上伺服器，請檢查網路後再試一次。');}
   const j=await r.json().catch(()=>({}));
   if(!r.ok)throw new Error(j.error||('HTTP '+r.status));
   return j;}
@@ -330,7 +343,7 @@ function drawAnalytics(daily){
     ctx.fillRect(16+i*(bw+6),H-40-h,bw,h);
     if(i%5===0||i===daily.length-1){
       ctx.fillStyle=dark?'#a3b4c7':'#54657a';
-      ctx.fillText(d.date.slice(5),16+i*(bw+6),H-14);}
+      ctx.fillText(String(d.date||'').slice(5),16+i*(bw+6),H-14);}
   });
   ctx.fillStyle=dark?'#a3b4c7':'#54657a';
   ctx.fillText('每日搜尋次數（最高 '+fmt(max)+'）',16,26);}
@@ -370,7 +383,7 @@ async function loadV4(){
       <b>${esc(t.subject)}</b> · ${esc(t.username)} · ${esc(t.category)}
       · <span class="badge">${esc(t.status)}</span> <span class="muted">${esc(fmtTime(t.created_at))}</span><br>
       ${esc(t.body||'')}${t.admin_reply?'<br>回覆：'+esc(t.admin_reply):''}<br>
-      <input type="text" id="ticketReply-${esc(t.id)}" placeholder="回覆內容（選填）" style="max-width:420px;display:inline-block;width:auto">
+      <label class="srlabel" for="ticketReply-${esc(t.id)}">回覆內容</label><input type="text" id="ticketReply-${esc(t.id)}" placeholder="回覆內容（選填，寫了使用者看得到）" style="max-width:420px;display:inline-block;width:auto">
       <button class="btn small" data-ticket-answered="${esc(t.id)}">回覆並標記已回覆</button>
       <button class="btn ghost small" data-ticket-closed="${esc(t.id)}">結案</button>
     </div>`).join(''):'目前沒有工單。';
@@ -386,6 +399,9 @@ async function loadV4(){
 }
 document.addEventListener('click',async e=>{
   const t=e.target;if(!(t instanceof HTMLElement))return;
+  if(t.disabled)return;
+  const actionable=t.dataset.reportHide||t.dataset.reportDismiss||t.dataset.blRemove||t.dataset.ticketAnswered||t.dataset.ticketClosed;
+  if(actionable)t.disabled=true;
   try{
     if(t.dataset.reportHide){await apiSend('report-resolve','POST',{id:t.dataset.reportHide,decision:'hide'});loadV4();}
     else if(t.dataset.reportDismiss){await apiSend('report-resolve','POST',{id:t.dataset.reportDismiss,decision:'dismiss'});loadV4();}
@@ -395,21 +411,29 @@ document.addEventListener('click',async e=>{
       const reply=document.getElementById('ticketReply-'+id)?.value||'';
       await apiSend('ticket-resolve','POST',{id,status:t.dataset.ticketAnswered?'answered':'closed',admin_reply:reply});
       loadV4();}
-  }catch(err){$('#v4Err').textContent=err.message;}
+  }catch(err){$('#v4Err').textContent=err.message;if(actionable)t.disabled=false;}
 });
 $('#blAddBtn').onclick=async()=>{
-  try{await apiSend('blacklist','POST',{username:$('#blUsername').value.trim(),reason:$('#blReason').value.trim()});
+  const u=$('#blUsername').value.trim();
+  if(!u){$('#v4Err').textContent='請先輸入要加入黑名單的 username。';$('#blUsername').focus();return;}
+  try{await apiSend('blacklist','POST',{username:u,reason:$('#blReason').value.trim()});
+    $('#v4Err').textContent='';
     $('#blUsername').value='';$('#blReason').value='';loadV4();}
   catch(e){$('#v4Err').textContent=e.message;}};
 $('#siteSettingsBtn').onclick=async()=>{
+  if($('#adEnabled').checked&&$('#adUrl').value.trim()&&!/^https:\/\//.test($('#adUrl').value.trim())){
+    $('#siteSettingsMsg').textContent='廣告連結必須是 https:// 開頭，請修正後再儲存。';return;}
+  if($('#annEnabled').checked&&!$('#annText').value.trim()){
+    $('#siteSettingsMsg').textContent='已勾選顯示公告，但公告文字是空的，請先填文字或取消勾選。';return;}
   try{await apiSend('site-settings-admin','POST',{
       announcement:{enabled:$('#annEnabled').checked,text:$('#annText').value},
       ad:{enabled:$('#adEnabled').checked,text:$('#adText').value,url:$('#adUrl').value}});
-    $('#siteSettingsMsg').textContent='已儲存。';}
+    $('#siteSettingsMsg').textContent='已儲存，訪客重新整理後就會看到。';}
   catch(e){$('#siteSettingsMsg').textContent=e.message;}};
 $('#backupBtn').onclick=async()=>{
-  const r=await fetch('/api/admin-records?action=backup',{headers:{'x-admin-password':pw}});
-  if(!r.ok){$('#v4Err').textContent='備份下載失敗';return;}
+  let r;try{r=await fetch('/api/admin-records?action=backup',{headers:{'x-admin-password':pw}});}
+  catch{$('#v4Err').textContent='備份下載失敗：連不上伺服器，請檢查網路後再試。';return;}
+  if(!r.ok){$('#v4Err').textContent='備份下載失敗（HTTP '+r.status+'），請重新整理後再試。';return;}
   const blob=await r.blob();const a=document.createElement('a');
   a.href=URL.createObjectURL(blob);
   a.download='valuation-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();

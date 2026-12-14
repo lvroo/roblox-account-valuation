@@ -9,7 +9,8 @@
 <meta property="og:description" content="只輸入 Roblox username，完整檢測收藏品、飾品、角色禮包、Game Pass，逐件看第三方價格估計帳號市場價值。">
 <meta property="og:url" content="https://roblox-account-value-tw.vercel.app/">
 <meta name="twitter:card" content="summary">
-<meta name="theme-color" content="#2c4a63">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#e9edf0">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#161d25">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icon.svg">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -232,7 +233,8 @@ input[type=date]{background:var(--surface2);border:1px solid var(--border);borde
 </head>
 <body>
 <a class="skiplink" href="#mainContent">跳到主要內容</a>
-<div class="wrap" id="mainContent" tabindex="-1">
+<noscript><div style="max-width:680px;margin:24px auto;padding:18px 22px;border:1px solid #d97706;border-radius:14px;line-height:1.8">這個網站需要 JavaScript 才能估價。請在瀏覽器設定開啟 JavaScript 後重新整理這一頁。</div></noscript>
+<div class="wrap" id="mainContent" tabindex="-1" role="main">
 <header class="top"><div class="logo"><span class="mark">R</span><span style="color:var(--text)">Roblox <span data-i18n="logo">帳號一鍵估價</span></span></div>
 <form class="headsearch" id="headSearchForm" role="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg><input type="search" id="headSearch" placeholder="搜尋帳號或刊登…" aria-label="搜尋帳號或刊登" autocomplete="off"></form>
 <div class="headright"><div class="bellwrap"><button class="authbtn bellbtn" id="bellBtn" type="button" aria-label="通知" aria-haspopup="true" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg><span class="countbadge bellbadge" data-notif-count hidden></span></button><div class="notifdrop" id="notifDrop" hidden></div></div><button class="authbtn" id="installBtn" type="button" hidden>安裝 App</button><div class="autharea" id="authArea"></div><select id="langSel" aria-label="Language / 語言"><option value="zh">繁體中文</option><option value="zh-CN">简体中文</option><option value="en">English</option><option value="ja">日本語</option></select><select id="currencySel" aria-label="幣別" style="width:auto;padding:8px 32px 8px 14px;border-radius:999px;background:var(--surface);border:1px solid var(--border);font-size:14px;font-weight:600;cursor:pointer"><option value="TWD">NT$ 台幣</option><option value="USD">US$ 美金</option><option value="HKD">HK$ 港幣</option></select><select id="themeSel" aria-label="主題"><option value="system">跟隨系統</option><option value="light">淺色</option><option value="dark">深色</option></select></div></header>
@@ -251,7 +253,7 @@ input[type=date]{background:var(--surface2);border:1px solid var(--border);borde
       <label class="sr-only" for="username" style="position:absolute;left:-9999px">Roblox username</label><input type="text" id="username" placeholder="Roblox username，或貼上 profile 連結" data-i18n-ph="search_ph" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="suggestBox" aria-autocomplete="list" required>
       <button class="btn" id="goBtn" type="submit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg><span data-i18n="search_btn">開始估價</span></button>
     </form><div id="suggestBox" role="listbox" aria-label="搜尋建議" hidden></div></div>
-    <p class="note" data-i18n="hero_note">只查公開資料，不需要密碼，也不會儲存密碼。</p>
+    <p class="note" data-i18n="hero_note">只查公開資料，不需要密碼，也不會儲存密碼。輸入的是登入用的英文 username，不是顯示名稱。</p>
     <div class="invguide" id="inventoryGuide">
       <span class="tag" data-i18n="guide_tag">估價前必看</span>
       <h2 data-i18n="guide_title">估價不準？先把道具欄公開</h2>
@@ -280,6 +282,16 @@ input[type=date]{background:var(--surface2);border:1px solid var(--border);borde
     <div class="feature"><span class="fic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.6M18.5 14.9c1.6.8 2.5 2.4 2.5 4.6"/></svg></span><h3 data-i18n="feat2_t">角色・通行證</h3><p data-i18n="feat2_p">266 個禮包・全部持有 Game Pass<br>即時發現並查市場價</p></div>
     <div class="feature"><span class="fic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></span><h3 data-i18n="feat3_t">帳號・社群</h3><p data-i18n="feat3_p">帳齡 / 名字 / 群組 / 自製遊戲<br>54 分類庫存＋檢測清單</p></div>
   </div>
+  <details class="guide" id="glossaryBox" style="max-width:920px;margin:14px auto 0;text-align:left"><summary>看不懂名詞？白話說明（RAP、Rolimons、Game Pass、UGC）</summary><div class="small">
+  <p><b>道具欄公開</b>：讓別人看得到你帳號裡有什麼物品的設定。沒公開，本站就查不到收藏品和飾品，估價會偏低；首頁橘色框有一步步教學。</p>
+  <p><b>收藏品（Limited）</b>：Roblox 上數量有限、可以交易的稀有物品，通常是帳號價值的大頭。</p>
+  <p><b>RAP</b>：收藏品最近成交價的平均，數字越高代表市場上賣得越貴；它會波動，不是保證能賣到的價格。</p>
+  <p><b>Rolimons</b>：第三方收藏品價格網站，本站用它的估值（value）當參考，並在明細標明來源。</p>
+  <p><b>Game Pass（通行證）</b>：在遊戲裡花 Robux 買的永久加成或道具，例如 Blox Fruits 的 Dark Blade；買了通常不能退，所以估價時只算一部分價值。</p>
+  <p><b>官方飾品 vs UGC 飾品</b>：官方是 Roblox 自己出的；UGC 是玩家自己做的，數量很多、通常不值錢，所以本站只少量計入。</p>
+  <p><b>角色禮包（Bundle）</b>：整套角色外觀，例如 Headless Horseman（無頭騎士）。本站用第三方市場價估，沒有市場價的會標示「推估」。</p>
+  <p><b>合理價／快速成交價／刊登價</b>：合理價是慢慢賣的參考價；快速成交價是想快點賣掉的價格（較低）；刊登價是賣家開的價（通常較高）。三個都是參考，實際成交看買賣雙方。</p>
+  </div></details>
   <div id="dashboard"></div>
   <div id="leaderboard"></div>
   <div id="dashListings"></div>
@@ -287,15 +299,15 @@ input[type=date]{background:var(--surface2);border:1px solid var(--border);borde
   <div id="result"></div>
 </section>
 <section id="tab-batch" hidden>
-  <div class="card"><h2 data-i18n="tab_batch">批次估價</h2><p class="muted">一行一個 username，依序完整估價。帳號越多越久，請耐心等候。</p>
+  <div class="card"><h2 data-i18n="tab_batch">批次估價</h2><p class="muted">一行打一個 username，按「開始批次估價」後會一個一個完整估價。帳號越多等越久，中途不要關掉頁面；估完可以匯出 CSV（表格檔，用 Excel 打開）。</p>
   <textarea id="batchInput" aria-label="批次 username，一行一個" placeholder="builderman&#10;Roblox"></textarea>
   <div class="controls"><button class="btn" id="batchGo">開始批次估價</button><button class="btn ghost" id="batchCsv" disabled>匯出 CSV</button></div>
   <div id="batchProgress" class="muted"></div><div id="batchResult"></div></div>
 </section>
-<section id="tab-snapshots" hidden><div class="card"><h2 data-i18n="tab_snapshots">快照紀錄</h2><p class="muted" id="snapNote">快照存在你自己的瀏覽器（localStorage）。驗證你的 Roblox 帳號後會自動同步到雲端，換裝置也看得到。</p><p class="syncstatus" data-sync-status></p><div id="snapList"></div></div>
+<section id="tab-snapshots" hidden><div class="card"><h2 data-i18n="tab_snapshots">快照紀錄</h2><p class="muted" id="snapNote">「快照」就是把某次估價結果存下來，之後可以比較價格漲跌。快照先存在你自己的瀏覽器；驗證你的 Roblox 帳號後會自動同步到雲端，換手機或電腦也看得到。</p><p class="syncstatus" data-sync-status></p><div id="snapList"></div></div>
 <div class="card"><h2>估價趨勢圖</h2><p class="muted">依你的快照紀錄繪製同一帳號的價格變化。至少儲存 2 次快照才會出現曲線。</p><div class="controls"><select id="trendUser" aria-label="選擇帳號"></select></div><div class="trendwrap"><canvas class="trend" id="trendCanvas" width="960" height="440"></canvas></div><div id="trendNote" class="small muted"></div></div>
 <div class="card"><h2>我的搜尋紀錄</h2><p class="muted" id="historyNote">驗證你的 Roblox 帳號後，你估價過的帳號會記錄在這裡。</p><div id="historyList"></div></div></section>
-<section id="tab-params" hidden><div class="card"><h2 data-i18n="tab_params">估價參數</h2><p class="muted">調整後重新估價即可套用。參數存在瀏覽器，驗證帳號後同步到雲端。</p><p class="syncstatus" data-sync-status></p><div id="paramForm"></div>
+<section id="tab-params" hidden><div class="card"><h2 data-i18n="tab_params">估價參數</h2><p class="muted">這裡是進階設定：調整估價公式裡的比例（例如收藏品打幾折計入）。不確定就不要改，用預設值最穩。改完按「儲存參數」，再重新估價就會套用；想改回來按「恢復預設」。</p><p class="syncstatus" data-sync-status></p><div id="paramForm"></div>
 <div class="controls"><button class="btn" id="paramSave">儲存參數</button><button class="btn ghost" id="paramReset">恢復預設</button></div>
 <details><summary>計價規則說明</summary><div class="small">
 <p>收藏品：Rolimons value 為主（無 value 用 RAP）× 變現率。官方飾品：售價 ×0.9，已下架再加 35% 稀缺溢價。UGC 飾品：0.1 低折算、依價格遞減、合計封頂 4,000 R$。</p>
@@ -349,8 +361,8 @@ input[type=date]{background:var(--surface2);border:1px solid var(--border);borde
 <p>帳號驗證（選用）：本站產生一組隨機驗證碼，你把它存成自己 Roblox 帳號的一個 outfit 名稱，本站讀取公開 outfit 名稱確認驗證碼後即完成驗證；本站不收集你的密碼，也不需要授權任何權限，驗證完成後你可以把該 outfit 刪除。驗證後你的快照、估價參數、補填設定與搜尋紀錄會存放在站長的 Supabase 資料庫中以便跨裝置同步；你可在「快照紀錄」頁清除自己的搜尋紀錄，或聯絡站長刪除雲端資料。完整說明見 <a href="/privacy.html">隱私與使用條款</a>。</p>
 </div></details></footer>
 </div>
-<div class="modal" id="modal"><div class="box"><div id="modalBody"></div><button class="btn ghost" onclick="document.getElementById('modal').classList.remove('open')">關閉</button></div></div>
-<div class="modal" id="verifyModal"><div class="box wide verifybox">
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="物品詳情"><div class="box"><div id="modalBody"></div><button class="btn ghost" onclick="document.getElementById('modal').classList.remove('open')">關閉</button></div></div>
+<div class="modal" id="verifyModal" role="dialog" aria-modal="true" aria-label="驗證我的帳號"><div class="box wide verifybox">
 <h2>驗證我的帳號</h2>
 <p class="small muted" style="margin:0;line-height:1.7">不用密碼、不用授權。照下面步驟把驗證碼存成一個 outfit 的名稱，本站會自動偵測，證明帳號是你的。驗證後快照與紀錄會同步到雲端，換裝置也看得到。</p>
 <div class="vstep"><h3><span class="vnum">1</span>輸入 username，取得驗證碼</h3>
@@ -398,7 +410,7 @@ input[type=date]{background:var(--surface2);border:1px solid var(--border);borde
 <p class="verifyerr" id="verifyError" hidden></p>
 <p class="verifyok" id="verifyOk" hidden></p>
 </div></div>
-<div class="modal" id="changelogModal"><div class="box wide"><h2 style="margin:0 0 4px">更新紀錄</h2><p class="small muted" style="margin:0 0 8px">本站的版本更新與修正，最新在最上面。</p><div id="changelogBody"></div><div style="text-align:center;margin-top:22px"><button class="btn ghost" id="changelogClose" type="button">關閉</button></div></div></div>
+<div class="modal" id="changelogModal" role="dialog" aria-modal="true" aria-label="更新紀錄"><div class="box wide"><h2 style="margin:0 0 4px">更新紀錄</h2><p class="small muted" style="margin:0 0 8px">本站的版本更新與修正，最新在最上面。</p><div id="changelogBody"></div><div style="text-align:center;margin-top:22px"><button class="btn ghost" id="changelogClose" type="button">關閉</button></div></div></div>
 <nav class="bottomnav" aria-label="手機導航">
 <button type="button" data-bottom="single" class="on"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1Z"/></svg><span>首頁</span></button>
 <button type="button" data-bottom="marketplace"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 7h16l-1.5 12h-13L4 7Z"/><path d="M8 10V6a4 4 0 0 1 8 0v4"/></svg><span>市集</span></button>

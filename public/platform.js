@@ -237,8 +237,53 @@ Object.assign(I18N.en,{
 });
 I18N['zh-CN']={logo:'账号一键估价',tab_single:'单一估价',tab_batch:'批量估价',tab_snapshots:'快照记录',tab_params:'估价参数',tab_tools:'更多工具',tab_market:'市场行情',tab_marketplace:'市集',tab_profile:'个人页',hero_title:'输入 username，一键完整估价',search_btn:'开始估价',mp_title:'市集',sub_listings:'刊登',sub_wants:'需求',sub_post:'发布',sub_inbox:'私讯・出价',sub_discuss:'讨论',sub_overview:'总览',sub_mine:'我的刊登',sub_favorites:'收藏',sub_settings:'设置',prof_title:'个人页',market_title:'市场行情',loading:'载入中…',no_data:'尚无数据',points:'点数',checkin:'每日签到',notif_title:'通知中心',achievements:'成就徽章',fav_add:'收藏',report:'检举',msg_seller:'私讯卖家',make_offer:'出价',follow_seller:'追踪卖家',adv_filter:'进阶筛选',own_verified:'所有权已验证',promoted:'置顶',auction:'拍卖',sale:'出售'};
 I18N.ja={logo:'アカウント一括査定',tab_single:'単体査定',tab_batch:'一括査定',tab_snapshots:'スナップショット',tab_params:'査定パラメータ',tab_tools:'その他のツール',tab_market:'市場相場',tab_marketplace:'マーケット',tab_profile:'マイページ',hero_title:'usernameを入力して一括査定',search_btn:'査定開始',mp_title:'マーケット',sub_listings:'出品',sub_wants:'リクエスト',sub_post:'投稿',sub_inbox:'メッセージ・オファー',sub_discuss:'掲示板',sub_overview:'概要',sub_mine:'自分の出品',sub_favorites:'お気に入り',sub_settings:'設定',prof_title:'マイページ',market_title:'市場相場',loading:'読み込み中…',no_data:'データなし',points:'ポイント',checkin:'デイリーチェックイン',notif_title:'通知',achievements:'実績',fav_add:'お気に入り',report:'通報',msg_seller:'出品者に連絡',make_offer:'オファー',follow_seller:'フォロー',adv_filter:'詳細フィルター',own_verified:'所有権確認済み',promoted:'おすすめ',auction:'オークション',sale:'販売'};
-let rvLang=['en','zh-CN','ja'].includes(localStorage.getItem('rv_lang'))?localStorage.getItem('rv_lang'):'zh';
-const t=k=>(I18N[rvLang]&&I18N[rvLang][k])||I18N.zh[k]||k;
+/* v5.0 好懂化新字串：繁中＋英文；簡中/日文缺字時 t() fallback 繁中。 */
+Object.assign(I18N.zh,{disc_account:'帳號問題',disc_bug:'網站問題',disc_other:'其他',
+ term_estimate:'本站估價＝系統依公開資料即時算的參考價，賣家不能改',
+ term_rep:'信譽＝買家成交回報的評分，筆數越多越可信',
+ term_rap:'RAP＝Roblox 官方近期平均成交價，不是保證成交價',
+ mp_howto:'怎麼用：先看售價和「本站估價」差多少，點「查看詳情」核對資產，再私訊賣家。交易前確認信箱可換綁，不要先匯款給陌生人。',
+ mp_post_howto:'發布步驟：1 選帳號（自動帶入你的帳號）→ 2 填標題和售價（可參考本站估價建議）→ 3 填聯絡方式 → 4 看預覽後按發布。',
+ prof_howto:'這裡管理你的刊登、收藏、點數和通知。先完成每日簽到領點數，再到「我的刊登」管理出售中的帳號。',
+ market_howto:'怎麼看：這裡是第三方市場刊登價彙整，刊登價通常比成交價高，只作參考，不要直接當成交價。',
+ inbox_howto:'左邊選對話，右邊聊天。出價在下方「收到的出價」接受或拒絕；不要在私訊裡給密碼或先匯款。',
+ offer_hint:'出價後賣家會收到通知，接受與否由賣家決定；這不是付款。',
+ field_title_hint:'例：2015 老帳號＋Headless，信箱可換綁',
+ field_price_hint:'例：3000。不知道定多少，先看下方本站估價建議。',
+ field_contact_hint:'例：Discord 名稱或站內私訊。不要填密碼。',
+ field_desc_hint:'寫清楚資產、信箱能不能換綁、交易方式，買家比較敢出價。',
+ field_budget_hint:'例：2000，你最多願意出多少台幣。',
+ field_counterparty_hint:'跟你成交的賣家 username，例：builderman',
+ err_next:'請檢查網路和輸入內容後再試一次；一直失敗可以到個人頁的客服工單回報。',
+ empty_next_market:'下一步：清除篩選看看，或發布第一筆刊登。',
+ chat_empty_next:'下一步：去市集找喜歡的刊登，點「私訊賣家」開始聊天。',
+ points_howto:'點數怎麼來：每日簽到、完成每日任務、邀請朋友。點數可用於置頂刊登等功能。',
+ disc_howto:'討論區可以問估價、交易經驗和求助。不要貼密碼或個人資料；看到詐騙刊登請用檢舉。',
+ pin_howto:'PIN 是刪除刊登等重要操作前的二次確認，4–8 位數字。忘記 PIN 會無法刪除刊登，請記好。'});
+Object.assign(I18N.en,{disc_account:'Account issue',disc_bug:'Site issue',disc_other:'Other',
+ term_estimate:'Site estimate = calculated live from public data; sellers cannot edit it',
+ term_rep:'Reputation = ratings from buyer trade reports; more reports, more reliable',
+ term_rap:'RAP = Roblox recent average price, not a guaranteed sale price',
+ mp_howto:'How to use: compare the price with the site estimate, open details to verify assets, then message the seller. Confirm the email can be changed before trading; never pay a stranger first.',
+ mp_post_howto:'Steps: 1 account (auto-filled) → 2 title and price (see the estimate suggestion) → 3 contact → 4 preview and post.',
+ prof_howto:'Manage your listings, favorites, points and notifications here. Check in daily for points, then manage listings under My listings.',
+ market_howto:'How to read: third-party listing prices; listings are usually above sale prices, so use as reference only.',
+ inbox_howto:'Pick a conversation on the left and chat on the right. Accept or reject offers below; never share your password or pay first in chat.',
+ offer_hint:'The seller gets notified and decides; this is not a payment.',
+ field_title_hint:'e.g. 2015 account + Headless, email changeable',
+ field_price_hint:'e.g. 3000. Not sure? See the site estimate suggestion below.',
+ field_contact_hint:'e.g. your Discord name or site messages. Never enter a password.',
+ field_desc_hint:'List assets, whether the email can be changed, and how you trade.',
+ field_budget_hint:'e.g. 2000, the most you will pay in TWD.',
+ field_counterparty_hint:'Seller username you traded with, e.g. builderman',
+ err_next:'Check your network and input, then try again; if it keeps failing, open a support ticket on your profile page.',
+ empty_next_market:'Next: clear filters, or post the first listing.',
+ chat_empty_next:'Next: find a listing in the marketplace and tap Message seller.',
+ points_howto:'Earn points by daily check-in, daily tasks and invites. Spend them on promoted listings and more.',
+ disc_howto:'Ask about valuations, trading and help here. Never post passwords or personal data; report scam listings.',
+ pin_howto:'Your PIN confirms sensitive actions like deleting listings (4-8 digits). Keep it safe; without it you cannot delete listings.'});
+let rvLang=['en','zh-CN','ja'].includes(ls.getItem('rv_lang'))?ls.getItem('rv_lang'):'zh';
+const t=k=>(I18N[rvLang]&&I18N[rvLang][k])||I18N.zh[k]||'';
 const tf=(k,vars)=>{let s=t(k);for(const [a,b] of Object.entries(vars||{}))s=s.split('{'+a+'}').join(String(b));return s;};
 function applyI18n(){
   document.documentElement.lang=rvLang==='en'?'en':rvLang==='zh-CN'?'zh-Hans':rvLang==='ja'?'ja':'zh-Hant';
@@ -250,15 +295,25 @@ function applyI18n(){
 /* ---- fetch helpers: 5-minute cache for market/listings ---- */
 const rvCache=new Map();
 async function fetchJson(url,opts){
-  const r=await fetch(url,{signal:AbortSignal.timeout(45000),...opts});const j=await r.json().catch(()=>({}));
-  return{status:r.status,ok:r.ok,json:j};
+  const r=await fetch(url,{...(opts||{}),signal:(opts&&opts.signal)||timeoutSignal(45000)});
+  const j=await r.json().catch(()=>({}));
+  return{status:r.status,ok:r.ok,json:(j&&typeof j==='object')?j:{}};
 }
+const rvInflight=new Map();
 async function cachedGet(url,ttlMs){
   const hit=rvCache.get(url);
   if(hit&&Date.now()-hit.at<(ttlMs||300000))return hit.res;
-  const res=await fetchJson(url);
-  if(res.ok||res.json?.configured===false)rvCache.set(url,{at:Date.now(),res});
-  return res;
+  if(rvInflight.has(url))return rvInflight.get(url);
+  const job=(async()=>{
+    const res=await fetchJson(url);
+    if(res.ok||res.json?.configured===false){
+      rvCache.set(url,{at:Date.now(),res});
+      while(rvCache.size>200)rvCache.delete(rvCache.keys().next().value);
+    }
+    return res;
+  })();
+  rvInflight.set(url,job);
+  try{return await job;}finally{rvInflight.delete(url);}
 }
 function clearCache(prefix){for(const k of[...rvCache.keys()])if(!prefix||k.includes(prefix))rvCache.delete(k);}
 /* ================= v4.0 marketplace / community / profile =================
@@ -266,8 +321,8 @@ function clearCache(prefix){for(const k of[...rvCache.keys()])if(!prefix||k.incl
    case APIs return configured:false and every feature below degrades to
    a hint instead of breaking the page. */
 const v4={
-  mpSub:localStorage.getItem('rv_mp_sub')||'listings',
-  profSub:localStorage.getItem('rv_prof_sub')||'overview',
+  mpSub:['listings','wants','post','inbox','discuss'].includes(ls.getItem('rv_mp_sub'))?ls.getItem('rv_mp_sub'):'listings',
+  profSub:['overview','mine','favorites','settings'].includes(ls.getItem('rv_prof_sub'))?ls.getItem('rv_prof_sub'):'overview',
   favorites:new Map(),favLoaded:false,follows:new Set(),followLoaded:false,
   sellerInfo:new Map(),sellerPending:new Set(),
   messages:null,offers:null,discussions:null,discCat:'all',discOpen:null,
@@ -275,7 +330,7 @@ const v4={
   settings:{},extrasLoadedFor:null,marketExtra:null,siteSettings:null,rankings:null,
   recordPricesSent:false,highlightListing:null,msgPeer:null,configured:{},
 };
-const arrOf=(j,keys)=>{if(Array.isArray(j))return j;for(const k of keys||[])if(Array.isArray(j?.[k]))return j[k];return[];};
+const arrOf=(j,keys)=>{const clean=a=>a.filter(x=>x&&typeof x==='object');if(Array.isArray(j))return clean(j);for(const k of keys||[])if(Array.isArray(j?.[k]))return clean(j[k]);return[];};
 function needLogin(){if(authUser)return false;toast(t('need_login_action'),'err');return true;}
 async function userApi(action,body,method,query){
   const url='/api/user-data?action='+encodeURIComponent(action)+(query?'&'+query:'');
@@ -306,10 +361,10 @@ async function adminGet(action,query){
   return j;
 }
 function localNotifs(){
-  if(!v4.localNotifs){try{v4.localNotifs=JSON.parse(localStorage.getItem('rv_local_notifs')||'[]');}catch{v4.localNotifs=[];}}
+  if(!v4.localNotifs){const v=safeParse('rv_local_notifs',[]);v4.localNotifs=Array.isArray(v)?v.filter(n=>n&&typeof n==='object'):[];}
   return v4.localNotifs;
 }
-function saveLocalNotifs(){try{localStorage.setItem('rv_local_notifs',JSON.stringify(localNotifs().slice(0,100)));}catch{}}
+function saveLocalNotifs(){try{ls.setItem('rv_local_notifs',JSON.stringify(localNotifs().slice(0,100)));}catch{}}
 function unreadCount(){
   const cloud=(v4.notifications||[]).filter(n=>!n.read_at&&!n.is_read&&!n.read).length;
   return cloud+localNotifs().filter(n=>!n.read).length;
@@ -363,10 +418,13 @@ async function loadFavorites(force){
   v4.favLoaded=true;
   checkFavoriteDrops();
 }
+const favDropSent=new Set();
 function checkFavoriteDrops(){
   for(const f of v4.favorites.values()){
     const now=Number(f.listing?.price_twd??f.price_twd),was=Number(f.price_at_save);
-    if(now>0&&was>0&&now<was){
+    const dropKey=(f.listing_id??f.id)+'-'+now;
+    if(now>0&&was>0&&now<was&&!favDropSent.has(dropKey)){
+      favDropSent.add(dropKey);
       platformNotify('favorite_drop',t('fav_price_drop').split('：')[0],
         tf('fav_price_drop',{old:nt(was),now:nt(now)}),
         'fav-drop-'+(f.listing_id??f.id)+'-'+now,'profile');
@@ -389,7 +447,7 @@ function sellerBadgesHtml(info){
   if(info.verified)b.push(`<span class="badge good">${esc(t('seller_verified'))}</span>`);
   if(info.tradeCount)b.push(`<span class="badge">${esc(tf('seller_trades',{n:info.tradeCount}))}</span>`);
   if(info.positiveRate!=null&&info.ratingCount)b.push(`<span class="badge">${esc(tf('seller_positive',{n:Math.round(info.positiveRate)}))}</span>`);
-  else if(info.avg!=null&&info.ratingCount)b.push(`<span class="badge">★ ${Number(info.avg).toFixed(1)} (${info.ratingCount})</span>`);
+  else if(info.avg!=null&&info.ratingCount)b.push(`<span class="badge">★ ${fin(info.avg)?Number(info.avg).toFixed(1):'—'} (${fmt(info.ratingCount)})</span>`);
   if(info.listingCount)b.push(`<span class="badge">${esc(tf('seller_listings',{n:info.listingCount}))}</span>`);
   return b.join(' ');
 }
@@ -410,7 +468,7 @@ async function fillSellerInfo(scope){
     const j=await adminGet('sellers','usernames='+encodeURIComponent(missing.join(',')));
     const sellers=j.sellers||{};
     for(const n of missing)v4.sellerInfo.set(n.toLowerCase(),sellers[n.toLowerCase()]||null);
-  }catch{for(const n of missing)v4.sellerInfo.set(n.toLowerCase(),null);}
+  }catch{/* 失敗不快取，下次渲染再試，避免信譽徽章整個 session 不出現 */}
   missing.forEach(n=>v4.sellerPending.delete(n.toLowerCase()));
   paint();
 }
@@ -423,7 +481,7 @@ function countdownText(iso){
   if(mins<1440)return tf('hours_left',{n:Math.floor(mins/60)});
   return tf('days_left',{n:Math.floor(mins/1440)});
 }
-setInterval(()=>{$$('[data-countdown]').forEach(el=>{el.textContent=countdownText(el.dataset.countdown);});},30000);
+setInterval(()=>{if(document.hidden)return;$$('[data-countdown]').forEach(el=>{el.textContent=countdownText(el.dataset.countdown);});},30000);
 function safeVideoEmbed(url){
   if(!url)return'';
   let u;try{u=new URL(url);}catch{return'';}
@@ -464,12 +522,12 @@ function healthScore(est){
 }
 function adviceHtml(est,price){
   if(!est||!est.ok||!est.estimateTwd)return'';
-  const bd=[...(est.breakdown||[])].sort((a,b)=>b.nt-a.nt);
-  const total=bd.reduce((s,x)=>s+Math.max(0,x.nt),0)||est.estimateTwd;
+  const bd=(Array.isArray(est.breakdown)?est.breakdown:[]).filter(x=>x&&typeof x==='object').sort((a,b)=>num(b.nt)-num(a.nt));
+  const total=bd.reduce((s,x)=>s+Math.max(0,num(x.nt)),0)||est.estimateTwd;
   const lines=[];
-  if(bd[0]&&bd[0].nt>0)lines.push(tf('advice_top',{label:bd[0].label,nt:nt(bd[0].nt),pct:Math.round(bd[0].nt/total*100)}));
+  if(bd[0]&&num(bd[0].nt)>0)lines.push(tf('advice_top',{label:bd[0].label||'',nt:nt(bd[0].nt),pct:total>0?Math.round(num(bd[0].nt)/total*100):0}));
   if(price>0){
-    const pct=Math.round((price/est.estimateTwd-1)*100);
+    const pct=Math.round((num(price)/num(est.estimateTwd)-1)*100);
     lines.push(pct<-10?tf('advice_below',{pct:Math.abs(pct)}):pct>10?tf('advice_above',{pct}):t('advice_fair'));
   }
   return`<h5>${esc(t('advice_t'))}</h5><p class="small" style="margin:4px 0">${lines.map(esc).join('<br>')}<br><span class="muted">${esc(t('advice_note'))}</span></p>`;
@@ -485,8 +543,8 @@ function findListing(id){
   return null;
 }
 
-const usd=n=>n==null||isNaN(n)?'—':'US$'+Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
-const dateOnly=s=>s?String(s).slice(0,10):'—';
+const usd=n=>!fin(n)?'—':'US$'+Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
+const dateOnly=s=>{if(!s)return'—';const d=new Date(s);return isNaN(d)?'—':String(s).slice(0,10);};
 function robuxText(robux){
   if(robux==null)return'—';
   if(typeof robux==='number')return'NT$'+robux;
@@ -546,7 +604,7 @@ function sellerRankHtml(){
 function renderDashboard(){
   const el=$('#dashboard'),le=$('#dashListings');if(!el)return;
   const banner=siteBannerHtml();
-  if(dashMarket)el.innerHTML=`<div class="dashwrap">${banner}<h3>${esc(t('dash_title'))}</h3>${indexCards(dashMarket)}</div>${sellerRankHtml()}`;
+  if(dashMarket)el.innerHTML=`<div class="dashwrap pagehead"><h3>${esc(t('dash_title'))}</h3><p class="small muted pagelead">${esc(t('market_howto'))}</p>${banner}${indexCards(dashMarket)}</div>${sellerRankHtml()}`;
   else el.innerHTML=banner?`<div class="dashwrap">${banner}</div>${sellerRankHtml()}`:'';
   if(!le)return;
   if(!dashListings||dashListings.configured===false){le.innerHTML='';return;}
@@ -570,8 +628,9 @@ async function loadDashboard(){
   maybeOpenListingParam();
 }
 /* ---- market tab ---- */
-let marketData=null,marketLoaded=false;
+let marketData=null,marketLoaded=false,marketLoading=false;
 function drawChart(cv,points,fmtY){
+  points=(points||[]).filter(p=>p&&fin(p.y));
   if(!cv||!points.length)return;
   const dpr=window.devicePixelRatio||1,W=cv.clientWidth||640,H=cv.clientHeight||230;
   cv.width=W*dpr;cv.height=H*dpr;
@@ -599,7 +658,7 @@ function renderMarket(){
   const gpRows=(m.gamepasses||[]).map(g=>`<tr><td>${esc(g.game)}</td><td>${esc(g.name)}</td><td class="num">${usd(g.usd)}</td><td class="small">${esc(g.source||src)}</td></tr>`);
   const toyRows=(m.topToycode||[]).map(g=>`<tr><td>${esc(g.name)}</td><td class="num">${usd(g.usd)}</td><td class="small">${esc(g.source||src)}</td></tr>`);
   const collRows=(m.collectibleIndex?.topRap||[]).map(g=>`<tr><td>${esc(g.name)}</td><td class="num">${fmt(g.rap)}</td><td class="num">${g.value?fmt(g.value):'—'}</td></tr>`);
-  el.innerHTML=`<div class="card"><h2>${esc(t('market_title'))}</h2><p class="muted">${esc(t('market_sub'))}</p>
+  el.innerHTML=`<div class="card pagehead"><h2>${esc(t('market_title'))}</h2><p class="muted pagelead">${esc(t('market_sub'))}</p><p class="small muted stepnote">${esc(t('market_howto'))}</p>
    <p class="small muted">${esc(tf('src_date',{src,date}))}</p>${indexCards(m)}<details class="guide"><summary>${esc(t('market_guide_t'))}</summary><div class="small"><p>${esc(t('market_guide'))}</p></div></details></div>
   <div class="grid g2">
    <div class="card"><h3>${esc(t('market_age_chart'))}</h3>${(m.ageSeries||[]).length?'<div class="chartwrap"><canvas class="pchart" id="ageChart"></canvas></div>':`<p class="muted">${esc(t('no_data'))}</p>`}
@@ -622,12 +681,14 @@ function renderMarket(){
   });
 }
 async function loadMarket(){
+  if(marketLoading)return;marketLoading=true;
   renderMarket();
   try{
     const res=await cachedGet('/api/admin-records?action=market');
     if(!res.ok)throw new Error(res.json?.error||('HTTP '+res.status));
     marketData=res.json;marketLoaded=true;renderMarket();loadMarketExtra();
-  }catch(e){const el=$('#marketRoot');if(el){el.innerHTML=`<div class="card"><h2>${esc(t('market_title'))}</h2>${errorHtml(t('load_fail'))}</div>`;const r=el.querySelector('[data-retry]');if(r)r.onclick=()=>{marketLoaded=false;loadMarket();};}}
+  }catch(e){const el=$('#marketRoot');if(el){el.innerHTML=`<div class="card"><h2>${esc(t('market_title'))}</h2>${errorHtml(t('load_fail')+' '+t('err_next'))}</div>`;const r=el.querySelector('[data-retry]');if(r)r.onclick=()=>{marketLoaded=false;loadMarket();};}}
+  finally{marketLoading=false;}
 }
 /* v4 market center: price history / index movers / hot assets / forecast.
    History shapes are normalized defensively; missing table -> hint only. */
@@ -750,7 +811,7 @@ function captureForm(rootId){
 }
 function restoreForm(rootId,vals){
   const root=$(rootId);if(!root)return;
-  for(const[id,v]of Object.entries(vals||{})){const el=root.querySelector('#'+CSS.escape(id));if(el)el.value=v;}
+  for(const[id,v]of Object.entries(vals||{})){const el=root.querySelector('#'+cssEsc(id));if(el)el.value=v;}
 }
 function loginHintHtml(){
   if(authUser)return'';
@@ -769,7 +830,7 @@ function estimateHtml(est,price){
     return`<span class="badge warn">${esc(t('mp_est_fail'))}${why}</span>`;
   }
   let diff='';
-  if(price>0&&est.estimateTwd>0){
+  if(num(price)>0&&num(est.estimateTwd)>0){
     const pct=Math.round((price/est.estimateTwd-1)*100);
     const signed=(pct>0?'+':'')+pct;
     if(pct>10)diff=` <span class="badge bad">${esc(tf('mp_above',{pct}))}</span>`;
@@ -778,13 +839,14 @@ function estimateHtml(est,price){
   }
   const priv=est.inventoryPublic===false?` <span class="badge warn">${esc(t('mp_inv_private'))}</span>`:'';
   const part=est.partial?` <span class="badge warn">${esc(t('mp_est_partial'))}</span>`:'';
-  return`${esc(t('mp_estimate'))} <b>${nt(est.estimateTwd)}</b> <span class="muted">・${esc(estTimeText(est.estimatedAt))}</span>${diff}${priv}${part}`;
+  return`<span title="${esc(t('term_estimate'))}">${esc(t('mp_estimate'))}</span> <b>${nt(est.estimateTwd)}</b> <span class="muted">・${esc(estTimeText(est.estimatedAt))}</span>${diff}${priv}${part}`;
 }
 const estStore=new Map(); // lower username -> estimate detail (v3.3)
 function estSlotHtml(l){
   const stored=l._est||(l.account_username?estStore.get(l.account_username.toLowerCase()):null);
   if(stored)return`<span class="estslot">${estimateHtml(stored,Number(l.price_twd)||0)}</span>`;
   if(!l.account_username)return'';
+  if(l._preview)return`<span class="estslot muted">${esc(t('mp_est_hint'))}</span>`;
   return`<span class="estslot" data-est-for="${esc(l.account_username)}" data-est-price="${Number(l.price_twd)||0}"><span class="estskel">${esc(t('mp_est_loading'))}</span></span>`;
 }
 function relTime(iso){
@@ -813,8 +875,8 @@ function highlightTagsHtml(est){
 function listingDetailHtml(est,price,listing){
   if(!est||!est.ok)return`<p class="small muted">${esc(t('mp_est_fail'))}</p>`;
   const a=est.account||{},h=est.highlights||{};
-  const total=(est.breakdown||[]).reduce((sum,x)=>sum+x.nt,0)||est.estimateTwd||1;
-  const bd=(est.breakdown||[]).map(x=>{const v=Math.max(0,Number(x.nt)||0);return `<div class="bdrow"><span>${esc(x.label)}</span><span class="bdbar"><i style="width:${Math.max(2,Math.round(v/total*100))}%"></i></span><b>${nt(v)}</b><span class="muted">${Math.round(v/total*100)}%</span></div>`;}).join('');
+  const total=(Array.isArray(est.breakdown)?est.breakdown:[]).reduce((sum,x)=>sum+Math.max(0,num(x?.nt)),0)||num(est.estimateTwd)||1;
+  const bd=(Array.isArray(est.breakdown)?est.breakdown:[]).filter(x=>x&&typeof x==='object').map(x=>{const v=Math.max(0,num(x.nt));return `<div class="bdrow"><span>${esc(x.label)}</span><span class="bdbar"><i style="width:${Math.min(100,Math.max(2,Math.round(v/total*100)))}%"></i></span><b>${nt(v)}</b><span class="muted">${Math.round(v/total*100)}%</span></div>`;}).join('');
   const topColl=(h.topCollectibles||[]).map(x=>`<li>${esc(x.name)}${x.qty>1?' ×'+x.qty:''} <span class="muted">RAP ${fmt(x.rap)}${x.value?'・value '+fmt(x.value):''}</span></li>`).join('');
   const collImgs=(h.topCollectibles||[]).slice(0,12).map(x=>x.thumb
     ?`<figure class="collimg"><img src="${esc(x.thumb)}" alt="${esc(x.name||'')}" loading="lazy"><figcaption>${esc(x.name||'')}</figcaption></figure>`
@@ -822,7 +884,7 @@ function listingDetailHtml(est,price,listing){
   const health=healthScore(est);
   const gps=(h.notableGamepasses||[]).map(x=>`<span class="htag">${esc(x.game?x.game+'・':'')}${esc(x.name)}${x.price?' ('+fmt(x.price)+' R$)':''}</span>`).join('');
   const bundles=(h.bundles||[]).map(x=>`<span class="htag">${esc(x)}</span>`).join('');
-  const lo=Math.round(est.estimateTwd*0.68),hi=Math.round(est.estimateTwd*1.12);
+  const lo=Math.round(num(est.estimateTwd)*0.68),hi=Math.round(num(est.estimateTwd)*1.12);
   return`<div class="lddetail">
    ${a.avatarFull?`<figure class="avatarfull"><img src="${esc(a.avatarFull)}" alt="${esc(t('avatar_full'))}" loading="lazy"><figcaption>${esc(t('avatar_full'))}</figcaption></figure>`:''}
    ${listing?.video_url?safeVideoEmbed(listing.video_url):''}
@@ -870,26 +932,29 @@ async function fetchEstimates(names){
       if(e2&&(e2.ok||!estimates[k]?.ok))estimates[k]=e2;
     }
   }
-  for(const[k,v]of Object.entries(estimates))if(v)estStore.set(k,v);
+  for(const[k,v]of Object.entries(estimates))if(v&&typeof v==='object')estStore.set(k,v);
+  while(estStore.size>500)estStore.delete(estStore.keys().next().value);
   return estimates;
 }
 async function fillSellerReps(scope){
   const slots=[...scope.querySelectorAll('[data-rep-for]')];
   const sellers=[...new Set(slots.map(x=>x.dataset.repFor).filter(Boolean))];
-  for(const seller of sellers){
+  await Promise.all(sellers.map(async seller=>{
     try{
       const res=await cachedGet('/api/admin-records?action=ratings&username='+encodeURIComponent(seller));
       const sum=res.json?.summary||{count:0,avg:null};
       const txt=res.json?.configured===false?'':(sum.count?tf('ld_rep2',{count:sum.count,avg:sum.avg!=null?Number(sum.avg).toFixed(1):'—'}):t('ld_rep_none2'));
       slots.filter(x=>x.dataset.repFor===seller&&document.contains(x)).forEach(x=>{x.textContent=txt;x.removeAttribute('data-rep-for');});
-    }catch{slots.filter(x=>x.dataset.repFor===seller).forEach(x=>x.removeAttribute('data-rep-for'));}
-  }
+    }catch{/* 失敗保留標記，下次渲染再試 */}
+  }));
 }
 async function fillEstimates(root){
   const scope=root||document;
   fillSellerReps(scope);fillSellerInfo(scope);
-  const slots=[...scope.querySelectorAll('[data-est-for],[data-est-detail-for],[data-est-tags-for],[data-est-avatar-for]')];
+  const slots=[...scope.querySelectorAll('[data-est-for],[data-est-detail-for],[data-est-tags-for],[data-est-avatar-for]')]
+    .filter(x=>!x.dataset.estLoading);
   if(!slots.length)return;
+  slots.forEach(x=>x.dataset.estLoading='1');
   const names=[...new Set(slots.map(x=>x.dataset.estFor||x.dataset.estDetailFor||x.dataset.estTagsFor||x.dataset.estAvatarFor).filter(Boolean))];
   for(let i=0;i<names.length;i+=8){
     const chunk=names.slice(i,i+8);
@@ -917,8 +982,9 @@ function offerFormHtml(l){
   if(l.id==null)return'';
   const auction=isAuction(l);
   return`<div class="offerbox"><label class="f" for="offer-${esc(l.id)}">${esc(auction?t('place_bid'):t('make_offer'))}</label>
-   <div class="controls" style="margin:6px 0 0"><input type="number" min="1" inputmode="numeric" id="offer-${esc(l.id)}" placeholder="${esc(t('offer_amount'))}">
-   <button class="btn small" type="button" data-offer-submit="${esc(l.id)}" data-offer-kind="${auction?'bid':'offer'}">${esc(auction?t('place_bid'):t('make_offer'))}</button></div></div>`;
+   <div class="controls" style="margin:6px 0 0"><input type="number" min="1" inputmode="numeric" id="offer-${esc(l.id)}" placeholder="${esc(t('offer_amount'))}，例：2500" aria-label="${esc(t('offer_amount'))}">
+   <button class="btn small" type="button" data-offer-submit="${esc(l.id)}" data-offer-kind="${auction?'bid':'offer'}">${esc(auction?t('place_bid'):t('make_offer'))}</button></div>
+   <p class="small muted fieldhint">${esc(t('offer_hint'))}</p></div>`;
 }
 function listingBadgesHtml(l){
   const b=[];
@@ -956,38 +1022,41 @@ function listingActionsHtml(l){
    </div>`;
 }
 function listingCard(l){
+  if(!l||typeof l!=='object')return'';
+  const preview=!!l._preview;
   const acc=l.account_username||'';
   const est=l._est||(acc?estStore.get(acc.toLowerCase()):null);
   const avatar=est?.account?.avatar?`<img src="${esc(est.account.avatar)}" alt="" loading="lazy">`:'';
   const shareUrl=location.protocol.startsWith('http')?location.origin+location.pathname+'?listing='+encodeURIComponent(l.id??''):location.href;
   const disc=est?.ok&&est.estimateTwd>0&&Number(l.price_twd)>0?Math.round((1-Number(l.price_twd)/est.estimateTwd)*100):null;
   return`<div class="listing${isPromoted(l)?' is-promoted':''}${isAuction(l)?' is-auction':''}${isAuction(l)&&l.auction_ends_at&&new Date(l.auction_ends_at)<new Date()?' is-ended':''}" ${l.id!=null?`data-listing-card="${esc(l.id)}" data-acc="${esc(acc)}" data-price="${Number(l.price_twd)||0}"`:''}>
-   <div class="lcover" ${acc&&!avatar?`data-est-avatar-for="${esc(acc)}"`:''}>${avatar}${disc!=null&&disc>=5?`<span class="discbadge">-${disc}%</span>`:''}${isAuction(l)?`<span class="coverbadge">${esc(t('auction'))}</span>`:''}</div>
-   <div class="lhead"><span class="lavatar" ${acc&&!avatar?`data-est-avatar-for="${esc(acc)}"`:''}>${avatar}</span>
+   <div class="lcover" ${acc&&!avatar&&!preview?`data-est-avatar-for="${esc(acc)}"`:''}>${avatar}${disc!=null&&disc>=5?`<span class="discbadge">-${disc}%</span>`:''}${isAuction(l)?`<span class="coverbadge">${esc(t('auction'))}</span>`:''}</div>
+   <div class="lhead"><span class="lavatar" ${acc&&!avatar&&!preview?`data-est-avatar-for="${esc(acc)}"`:''}>${avatar}</span>
     <div class="lheadmain"><h4>${esc(l.title||acc||'')}</h4>
     <div class="lmeta">${esc(t('mp_account'))}：${esc(acc||'—')}${est?.account?.displayName&&est.account.displayName!==acc?'（'+esc(est.account.displayName)+'）':''}</div></div>
     <div class="lprice">${nt(l.price_twd)}</div></div>
    ${listingBadgesHtml(l)}
    <div class="lmeta">${estSlotHtml(l)}</div>
-   <div class="htagrow" ${acc&&!est?`data-est-tags-for="${esc(acc)}"`:''}>${est?highlightTagsHtml(est):''}</div>
+   <div class="htagrow" ${acc&&!est&&!preview?`data-est-tags-for="${esc(acc)}"`:''}>${est?highlightTagsHtml(est):''}</div>
    ${listingMetaExtraHtml(l)}
    <div class="lmeta">${esc(t('mp_seller'))}：<button class="sellerbtn" type="button" data-seller="${esc(l.seller_username||'')}">${esc(l.seller_username||'—')}</button>
     <span class="sellerbadges" ${l.seller_username?`data-seller-info-for="${esc(l.seller_username)}"`:''}></span>
     <span class="muted" ${l.seller_username?`data-rep-for="${esc(l.seller_username)}"`:''}></span>・${esc(relTime(l.created_at))}<br>
    ${esc(t('mp_contact'))}：${esc(l.contact||'—')}</div>
    ${l.description?`<p class="ldesc">${esc(l.description)}</p>`:''}
-   <details class="lddetails" ${l.id!=null?`data-detail-for="${esc(l.id)}"`:''}><summary>${esc(t('ld_detail'))}</summary>
+   ${preview?'':`<details class="lddetails" ${l.id!=null?`data-detail-for="${esc(l.id)}"`:''}><summary>${esc(t('ld_detail'))}（點開看資產明細）</summary>
     <div ${acc&&!est?`data-est-detail-for="${esc(acc)}" data-est-price="${Number(l.price_twd)||0}" ${l.id!=null?`data-listing-id="${esc(l.id)}"`:''}`:''}>${est?listingDetailHtml(est,Number(l.price_twd)||0,l):`<p class="small muted"><span class="estskel">${esc(t('ld_loading_detail'))}</span></p>`}</div>
-   </details>
-   ${offerFormHtml(l)}
-   ${listingActionsHtml(l)}
-   <div class="controls lactions">
+   </details>`}
+   ${preview?'':offerFormHtml(l)}
+   ${preview?'':listingActionsHtml(l)}
+   ${preview?'':`<div class="controls lactions">
     ${acc?`<button class="btn small" type="button" data-listing-full="${esc(acc)}">${esc(t('ld_full'))}</button>`:''}
     <button class="btn ghost small" type="button" data-listing-copy data-title="${esc(l.title||'')}" data-acc="${esc(acc)}" data-price="${Number(l.price_twd)||0}" data-seller="${esc(l.seller_username||'')}" data-contact="${esc(l.contact||'')}" data-desc="${esc(l.description||'')}" data-id="${esc(l.id??'')}">${esc(t('ld_copy'))}</button>
     <button class="btn ghost small" type="button" data-listing-share data-title="${esc(l.title||'')}" data-acc="${esc(acc)}" data-price="${Number(l.price_twd)||0}" data-seller="${esc(l.seller_username||'')}" data-contact="${esc(l.contact||'')}" data-desc="${esc(l.description||'')}" data-id="${esc(l.id??'')}" data-url="${esc(shareUrl)}">${esc(t('ld_share'))}</button>
-   </div></div>`;
+   </div>`}</div>`;
 }
 function wantCard(w){
+  if(!w||typeof w!=='object')return'';
   return`<div class="listing"><h4>${esc(w.title||'')}</h4>
    <div class="lprice">${esc(t('mp_budget'))} ${nt(w.budget_twd)}</div>
    <div class="lmeta">${esc(t('mp_buyer'))}：${esc(w.buyer_username||'—')}・${esc(t('mp_posted'))} ${esc(dateOnly(w.created_at))}<br>
@@ -996,12 +1065,14 @@ function wantCard(w){
 }
 const FIELD_LIMITS={lfAccount:20,lfTitle:80,lfContact:120,wfTitle:80,wfContact:120,tfCounterparty:20,tfComment:500};
 const FIELD_REQUIRED=new Set(['lfAccount','lfTitle','lfPrice','lfContact','wfTitle','wfBudget','wfContact','tfCounterparty','tfPrice']);
+const FIELD_HINTS={lfTitle:'field_title_hint',lfPrice:'field_price_hint',lfContact:'field_contact_hint',wfTitle:'field_title_hint',wfBudget:'field_budget_hint',wfContact:'field_contact_hint',tfCounterparty:'field_counterparty_hint',tfPrice:'field_price_hint'};
 function field(id,label,type,full){
-  const lim=FIELD_LIMITS[id],req=FIELD_REQUIRED.has(id);
-  return`<div class="${full?'full':''}"><label class="f" for="${id}">${esc(label)}${req?' <span class="req" title="'+esc(t('f_required'))+'">*</span>':''}${lim?` <span class="charcount" data-count-for="${id}">0/${lim}</span>`:''}</label><input type="${type||'text'}" id="${id}"${lim?` maxlength="${lim}"`:''}${type==='number'?' min="1" inputmode="numeric"':''} aria-required="${req}"></div>`;
+  const lim=FIELD_LIMITS[id],req=FIELD_REQUIRED.has(id),hint=FIELD_HINTS[id]?t(FIELD_HINTS[id]):'';
+  return`<div class="${full?'full':''}"><label class="f" for="${id}">${esc(label)}${req?' <span class="req" title="'+esc(t('f_required'))+'">* 必填</span>':''}${lim?` <span class="charcount" data-count-for="${id}">0/${lim}</span>`:''}</label><input type="${type||'text'}" id="${id}"${lim?` maxlength="${lim}"`:''}${type==='number'?' min="1" inputmode="numeric"':''} aria-required="${req}"${hint?` placeholder="${esc(hint)}" aria-describedby="hint-${id}"`:''}>${hint?`<p class="small muted fieldhint" id="hint-${id}">${esc(hint)}</p>`:''}</div>`;
 }
 function textareaField(id,label,lim){
-  return`<div class="full"><label class="f" for="${id}">${esc(label)} <span class="charcount" data-count-for="${id}">0/${lim}</span></label><textarea id="${id}" maxlength="${lim}"></textarea></div>`;
+  const hint=(id==='lfDesc'||id==='wfDesc')?t('field_desc_hint'):'';
+  return`<div class="full"><label class="f" for="${id}">${esc(label)} <span class="charcount" data-count-for="${id}">0/${lim}</span></label><textarea id="${id}" maxlength="${lim}"${hint?` placeholder="${esc(hint)}"`:''}></textarea>${hint?`<p class="small muted fieldhint">${esc(hint)}</p>`:''}</div>`;
 }
 
 function listingMatchesFrontend(card){
@@ -1048,7 +1119,7 @@ function applyListingDomFilters(){
 function mpPanel(id,html){
   return`<div class="subpanel" data-subpanel="mp:${id}" ${v4.mpSub===id?'':'hidden'}>${html}</div>`;
 }
-function renderMarketplace(keepForm){
+function renderMarketplace(keepForm,syncFilters){
   const el=$('#marketplaceRoot');if(!el)return;
   const vals=keepForm?captureForm('#marketplaceRoot'):{};
   const disclaimer=`<div class="disclaimer"><b>${esc(t('mp_disclaimer_t'))}</b>${esc(t('mp_disclaimer'))}</div>`;
@@ -1089,7 +1160,7 @@ function renderMarketplace(keepForm){
    ${wants.length?`<div class="listinggrid">${wants.map(wantCard).join('')}</div>`:`<div class="emptybox"><b>${esc(t('mp_want_empty_t'))}</b><p>${esc(t('mp_want_empty_p'))}</p><button class="btn small" type="button" data-subtab-go="mp:post">${esc(t('mp_post_want'))}</button></div>`}</div>`;
   const locked=!!authUser;
   const postPanel=`<div class="grid g2">
-   <div class="card"><h3 style="margin-top:0">${esc(t('mp_post_listing'))}</h3><ol class="poststeps"><li class="on">選帳號</li><li>定價</li><li>說明</li><li>預覽發布</li></ol>${loginHintHtml()}
+   <div class="card"><h3 style="margin-top:0">${esc(t('mp_post_listing'))}</h3><ol class="poststeps"><li class="on">1 選帳號</li><li>2 定價</li><li>3 說明與聯絡方式</li><li>4 預覽後發布</li></ol><p class="small muted stepnote">${esc(t('mp_post_howto'))}</p>${loginHintHtml()}
     <div class="formgrid">
      <div><label class="f" for="lfAccount">${esc(t('f_account'))} <span class="req">*</span></label>
       <input type="text" id="lfAccount" maxlength="20" value="${esc(authUser?authUser.username:'')}" ${locked?'readonly aria-readonly="true"':''}>
@@ -1127,7 +1198,7 @@ function renderMarketplace(keepForm){
     </div>
     <div class="controls"><button class="btn" id="tfSubmit" type="button">${esc(t('mp_submit_trade'))}</button></div></div>
   </div>`;
-  el.innerHTML=`<div class="card"><h2>${esc(t('mp_title'))}</h2>${disclaimer}<details class="guide"><summary>${esc(t('mp_guide_t'))}</summary><div class="small"><p>${esc(t('mp_guide'))}</p></div></details>
+  el.innerHTML=`<div class="card pagehead"><h2>${esc(t('mp_title'))}</h2><p class="small muted stepnote">${esc(t('mp_howto'))}</p>${disclaimer}<details class="guide"><summary>${esc(t('mp_guide_t'))}</summary><div class="small"><p>${esc(t('mp_guide'))}</p></div></details>
    ${mp.msg?`<p class="ok">${esc(mp.msg)}</p>`:''}
    ${subTabsHtml('mp',[['listings',t('sub_listings')],['wants',t('sub_wants')],['post',t('sub_post')],['inbox',t('sub_inbox'),'data-msg-count'],['discuss',t('sub_discuss')]],v4.mpSub)}
   </div>
@@ -1137,6 +1208,12 @@ function renderMarketplace(keepForm){
   ${mpPanel('inbox',`<div id="inboxRoot">${inboxHtml()}</div>`)}
   ${mpPanel('discuss',`<div id="discussRoot">${discussHtml()}</div>`)}`;
   restoreForm('#marketplaceRoot',vals);
+  if(syncFilters){ /* 清除篩選/熱門關鍵字/頂部搜尋：輸入框跟 mp 狀態同步，不被舊表單值蓋回 */
+    const set=(id,v)=>{const e=$(id);if(e)e.value=v;};
+    set('#mpQ',mp.q);set('#mpMin',mp.minPrice);set('#mpMax',mp.maxPrice);set('#mpSort',mp.sort);
+    set('#mpType',mp.type);set('#mpAgeMin',mp.ageMin);set('#mpDiscount',mp.discount);
+    const h=$('#mpHeadless'),k=$('#mpKorblox');if(h)h.checked=mp.hasHeadless;if(k)k.checked=mp.hasKorblox;
+  }
   if(authUser){const acc=$('#lfAccount');if(acc)acc.value=authUser.username;}
   bindMarketplace();
   syncNotifBadge();
@@ -1174,6 +1251,7 @@ function inboxHtml(){
   if(v4.configured.messages===false&&v4.configured.offers===false)
     return`<div class="card"><h3 style="margin-top:0">${esc(t('sub_inbox'))}</h3><p class="muted">${esc(t('not_configured'))}</p></div>`;
   if(v4.messages==null&&v4.offers==null)return`<div class="card"><h3 style="margin-top:0">${esc(t('sub_inbox'))}</h3>${skeletonHtml(3)}</div>`;
+  if(v4.inboxError&&!(v4.messages||[]).length&&!(v4.offers||[]).length)return`<div class="card"><h3 style="margin-top:0">${esc(t('sub_inbox'))}</h3>${errorHtml(v4.inboxError)}</div>`;
   const peers=convGroups();
   if(v4.msgPeer&&!peers.some(([p])=>p===v4.msgPeer))peers.unshift([v4.msgPeer,[]]);
   const q=(v4.msgSearch||'').toLowerCase();
@@ -1185,7 +1263,7 @@ function inboxHtml(){
       <span class="convrow-main"><span class="convrow-top"><b>${esc(peer)}</b><span class="small muted">${esc(last?chatTime(last.created_at):'')}</span></span>
       <span class="convrow-preview">${esc(last?((last.sender_username||'').toLowerCase()===(authUser.username||'').toLowerCase()?t('chat_you')+'：':'')+(last.body||''):t('chat_start'))}</span></span>
       ${unread?`<span class="countbadge">${unread}</span>`:''}</button>`;
-  }).join(''):`<div class="emptybox"><p>${esc(q?t('chat_no_result'):t('msg_empty'))}</p></div>`;
+  }).join(''):`<div class="emptybox"><p>${esc(q?t('chat_no_result'):t('msg_empty'))}</p><p class="small muted">${esc(t('chat_empty_next'))}</p></div>`;
   const peer=v4.msgPeer;
   const list=peer?(peers.find(([p])=>p===peer)?.[1]||[]):[];
   let lastDate='';
@@ -1238,7 +1316,7 @@ function inboxHtml(){
       <input type="number" min="1" inputmode="numeric" id="counter-${esc(o.id)}" placeholder="${esc(t('offer_counter_ph'))}">
       <button class="btn ghost small" type="button" data-offer-respond="counter" data-offer-id="${esc(o.id)}">${esc(t('offer_counter'))}</button></div>`:''}
     </div>`;};
-  return`<div class="card chatcard${peer?' has-peer':''}">
+  return`<p class="small muted stepnote">${esc(t('inbox_howto'))}</p><div class="card chatcard${peer?' has-peer':''}">
     <div class="chatlayout">
       <aside class="chatlist">
         <h3>${esc(t('msg_title'))}</h3>
@@ -1273,11 +1351,12 @@ async function markChatRead(){
     syncNotifBadge();
   }catch{}
 }
-let chatPollTimer=null;
+let chatPollTimer=null,chatPolling=false;
 function startChatPoll(){
   if(chatPollTimer)return;
   chatPollTimer=setInterval(async()=>{
-    if(document.hidden||!authUser||v4.mpSub!=='inbox'||$('#tab-marketplace')?.hidden)return;
+    if(chatPolling||document.hidden||!authUser||v4.mpSub!=='inbox'||$('#tab-marketplace')?.hidden)return;
+    chatPolling=true;
     const before=(v4.messages||[]).length;
     const body=$('#chatBody');
     const nearBottom=!body||body.scrollHeight-body.scrollTop-body.clientHeight<120;
@@ -1286,10 +1365,15 @@ function startChatPoll(){
       const msgs=arrOf(j,['messages','items']);
       if(JSON.stringify(msgs.map(m=>m.id))===JSON.stringify((v4.messages||[]).map(m=>m.id)))return;
       v4.messages=msgs;
-      const root=$('#inboxRoot');if(root){root.innerHTML=inboxHtml();bindChat();if(!nearBottom&&body){const b2=$('#chatBody');if(b2)b2.scrollTop=body.scrollTop;}}
+      const root=$('#inboxRoot');
+      if(root){const act=document.activeElement,actId=act&&root.contains(act)?act.id:'';
+        const sel=actId&&act.selectionStart!=null?act.selectionStart:null;
+        root.innerHTML=inboxHtml();bindChat();
+        if(!nearBottom&&body){const b2=$('#chatBody');if(b2)b2.scrollTop=body.scrollTop;}
+        if(actId){const n=document.getElementById(actId);if(n){n.focus();if(sel!=null&&n.setSelectionRange)try{n.setSelectionRange(sel,sel);}catch{}}}}
       await markChatRead();syncNotifBadge();
       if(msgs.length>before&&!nearBottom)toast(t('chat_new'));
-    }catch{}
+    }catch{}finally{chatPolling=false;}
   },15000);
 }
 async function openChat(peer,listingId){
@@ -1308,10 +1392,12 @@ async function loadInbox(force){
   if(mp.inboxLoaded&&!force){const r=$('#inboxRoot');if(r)r.innerHTML=inboxHtml();return;}
   try{
     const[m,o]=await Promise.allSettled([userApi('messages'),userApi('offers')]);
-    v4.messages=m.status==='fulfilled'?arrOf(m.value,['messages','items']):[];
-    v4.offers=o.status==='fulfilled'?arrOf(o.value,['offers','items']):[];
-    v4.offersReceived=o.status==='fulfilled'?arrOf(o.value,['received']):[];
-    v4.offersSent=o.status==='fulfilled'?arrOf(o.value,['sent']):[];
+    if(m.status==='fulfilled')v4.messages=arrOf(m.value,['messages','items']);
+    else if(v4.messages==null)v4.messages=[];
+    if(o.status==='fulfilled'){v4.offers=arrOf(o.value,['offers','items']);
+      v4.offersReceived=arrOf(o.value,['received']);v4.offersSent=arrOf(o.value,['sent']);}
+    else if(v4.offers==null)v4.offers=[];
+    v4.inboxError=(m.status==='rejected'&&o.status==='rejected')?t('load_fail')+' '+t('err_next'):null;
   }catch{v4.messages=v4.messages||[];v4.offers=v4.offers||[];}
   mp.inboxLoaded=true;
   const r=$('#inboxRoot');if(r){r.innerHTML=inboxHtml();bindChat();}
@@ -1323,11 +1409,12 @@ function discussHtml(){
   const posts=(v4.discussions||[]).filter(p=>v4.discCat==='all'||(p.category||'general')===v4.discCat);
   const catBtns=[['all',t('disc_all')],...DISC_CATS.map(c=>[c,t('disc_'+c)])]
     .map(([c,label])=>`<button type="button" class="btn ghost small${v4.discCat===c?' on':''}" data-disc-cat="${c}">${esc(label)}</button>`).join('');
-  const list=v4.discussions==null?skeletonHtml(3)
+  const list=v4.discError&&!(v4.discussions||[]).length?errorHtml(v4.discError)
+    :v4.discussions==null?skeletonHtml(3)
     :v4.configured.discussions===false?`<p class="muted">${esc(t('not_configured'))}</p>`
     :posts.length?posts.map(p=>`<div class="discpost">
       <button class="convhead" type="button" data-disc-open="${esc(p.id)}" aria-expanded="${String(v4.discOpen)===String(p.id)}">
-       <b>${esc(p.title||'')}</b><span class="badge">${esc(t('disc_'+(p.category||'general'))||p.category||'')}</span>
+       <b>${esc(p.title||'')}</b><span class="badge">${esc(t('disc_'+(p.category||'general'))||t('disc_other'))}</span>
        <span class="muted small">${esc(p.author_username||p.username||'')}・${esc(relTime(p.created_at))}・${esc(tf('disc_replies',{n:p.replyCount??p.reply_count??p.replies_count??0}))}</span></button>
       ${String(v4.discOpen)===String(p.id)?`<div class="discbody"><p>${esc(p.body||'')}</p>
        <div id="discReplies-${esc(p.id)}">${p._replies?p._replies.map(r=>`<div class="msgbubble"><p>${esc(r.body||'')}</p><span class="small muted">${esc(r.author_username||r.username||'')}・${esc(relTime(r.created_at))}</span></div>`).join(''):skeletonHtml(1)}</div>
@@ -1336,7 +1423,7 @@ function discussHtml(){
       </div>`:''}
      </div>`).join('')
     :`<div class="emptybox"><p>${esc(t('disc_empty'))}</p></div>`;
-  return`<div class="card"><h3 style="margin-top:0">${esc(t('disc_title'))}</h3>
+  return`<div class="card pagehead"><h3 style="margin-top:0">${esc(t('disc_title'))}</h3><p class="small muted stepnote">${esc(t('disc_howto'))}</p>
    <div class="controls discfilter">${catBtns}</div>
    ${list}
    <details class="guide"><summary>${esc(t('disc_new'))}</summary>
@@ -1354,11 +1441,13 @@ async function loadDiscussions(force){
   try{
     const j=await adminGet('discussions');
     v4.discussions=j.configured===false?[]:arrOf(j,['discussions','posts','items']);
-  }catch{v4.discussions=[];}
+    v4.discError=null;
+  }catch{v4.discussions=v4.discussions||[];v4.discError=t('load_fail')+' '+t('err_next');mp.discLoaded=false;}
   mp.discLoaded=true;
   const r=$('#discussRoot');if(r){r.innerHTML=discussHtml();bindDiscuss();}
 }
 function bindDiscuss(){
+  const rt=$('#discussRoot [data-retry]');if(rt)rt.onclick=()=>loadDiscussions(true);
   const b=$('#discSubmit');
   if(b)b.onclick=async()=>{
     const title=$('#discTitle')?.value.trim(),body=$('#discBody')?.value.trim(),category=$('#discCategory')?.value;
@@ -1397,8 +1486,10 @@ async function loadListings(){
   if(res.json?.configured===false){mp.configured=false;mp.listings=[];return;}
   mp.listings=res.json?.listings||[];
 }
-async function loadMarketplace(force){
-  if(mp.loaded&&!force){renderMarketplace(true);return;}
+let mpLoading=false;
+async function loadMarketplace(force,syncFilters){
+  if(mp.loaded&&!force){renderMarketplace(true,syncFilters);return;}
+  if(mpLoading&&!force)return;mpLoading=true;
   renderMarketplace(false);
   try{
     const[,w]=await Promise.all([loadListings(),cachedGet('/api/admin-records?action=wants')]);
@@ -1410,8 +1501,8 @@ async function loadMarketplace(force){
     if(el){el.innerHTML=`<div class="card"><h2>${esc(t('mp_title'))}</h2>${errorHtml(e.message||t('load_fail'))}</div>`;
       const r=el.querySelector('[data-retry]');if(r)r.onclick=()=>{mp.loaded=false;clearCache('listings');clearCache('wants');loadMarketplace(true);};}
     return;
-  }
-  mp.loaded=true;renderMarketplace(true);
+  }finally{mpLoading=false;}
+  mp.loaded=true;renderMarketplace(true,syncFilters);
 }
 async function postUserData(action,body,method){
   const res=await fetchJson('/api/user-data?action='+encodeURIComponent(action),{
@@ -1426,7 +1517,7 @@ function markInvalid(ids){
   let first=null;
   for(const id of ids){const e=$('#'+id);if(e){e.classList.add('invalid');e.addEventListener('input',()=>e.classList.remove('invalid'),{once:true});if(!first)first=e;}}
   if(first)first.focus();
-  toast(t('mp_required'),'err');
+  toast(t('mp_required')+' 紅框欄位補好再按一次送出。','err');
 }
 let lfEst=null,lfEstTimer=null,lfEstSeq=0;
 function currentLfEst(){
@@ -1464,23 +1555,25 @@ function updateListingAssist(){
   }
   if(prev){
     const title=$('#lfTitle')?.value.trim(),acc=$('#lfAccount')?.value.trim(),price=Number($('#lfPrice')?.value)||0;
-    prev.innerHTML=(title||acc||price)?`<p class="small muted" style="margin:14px 0 6px"><b>${esc(t('mp_preview'))}</b>・${esc(t('mp_preview_p'))}</p>`+listingCard({title:title||acc,account_username:acc,price_twd:price,_est:(lfEst&&acc&&lfEst.username.toLowerCase()===acc.toLowerCase())?lfEst:null,seller_username:authUser?authUser.username:'—',contact:$('#lfContact')?.value.trim(),description:$('#lfDesc')?.value.trim(),created_at:new Date().toISOString()}):'';
+    prev.innerHTML=(title||acc||price)?`<p class="small muted" style="margin:14px 0 6px"><b>${esc(t('mp_preview'))}</b>・${esc(t('mp_preview_p'))}</p>`+listingCard({_preview:true,title:title||acc,account_username:acc,price_twd:price,_est:(lfEst&&acc&&lfEst.username.toLowerCase()===acc.toLowerCase())?lfEst:null,seller_username:authUser?authUser.username:'—',contact:$('#lfContact')?.value.trim(),description:$('#lfDesc')?.value.trim(),created_at:new Date().toISOString()}):'';
   }
 }
 const MP_DRAFT_IDS=['lfTitle','lfPrice','lfDesc','lfContact','lfVideo','wfTitle','wfBudget','wfDesc','wfContact'];
 function saveMpDraft(){
   const vals={};for(const id of MP_DRAFT_IDS){const e=$('#'+id);if(e)vals[id]=e.value;}
-  try{localStorage.setItem('rv_mp_draft',JSON.stringify(vals));}catch{}
+  try{ls.setItem('rv_mp_draft',JSON.stringify(vals));}catch{}
   const note=$('#lfDraftNote');if(note&&Object.values(vals).some(v=>String(v).trim()))note.textContent=t('mp_draft');
 }
 function restoreMpDraft(){
-  let vals={};try{vals=JSON.parse(localStorage.getItem('rv_mp_draft')||'{}');}catch{}
-  for(const id of MP_DRAFT_IDS){const e=$('#'+id);if(e&&vals[id]!=null&&!e.value)e.value=vals[id];}
+  const vals=safeObj('rv_mp_draft');
+  for(const id of MP_DRAFT_IDS){const e=$('#'+id);if(e&&vals[id]!=null&&!e.value)e.value=String(vals[id]);}
 }
 function bindMarketplace(){
   const on=(id,fn)=>{const e=$(id);if(e)e.onclick=fn;};
   const doFilter=async()=>{
-    mp.q=$('#mpQ').value.trim();mp.minPrice=$('#mpMin')?.value.trim()||'';mp.maxPrice=$('#mpMax').value.trim();mp.sort=$('#mpSort').value;
+    mp.q=$('#mpQ')?.value.trim()||'';mp.minPrice=$('#mpMin')?.value.trim()||'';mp.maxPrice=$('#mpMax')?.value.trim()||'';mp.sort=$('#mpSort')?.value||'new';
+    if((mp.minPrice&&!(num(mp.minPrice)>=0))||(mp.maxPrice&&!(num(mp.maxPrice)>=0))){toast('價格篩選要填數字，例：最低 1000、最高 5000。','err');return;}
+    if(mp.minPrice&&mp.maxPrice&&num(mp.minPrice)>num(mp.maxPrice)){toast('最低價比最高價還高，請把兩個價格對調或改小最低價。','err');return;}
     mp.type=$('#mpType')?.value||'';mp.ageMin=$('#mpAgeMin')?.value.trim()||'';mp.discount=$('#mpDiscount')?.value.trim()||'';
     mp.hasHeadless=!!$('#mpHeadless')?.checked;mp.hasKorblox=!!$('#mpKorblox')?.checked;mp.advOpen=!!$('#mpAdv')?.open;
     const btn=$('#mpFilter');if(btn){btn.disabled=true;btn.textContent=t('working');}
@@ -1488,7 +1581,7 @@ function bindMarketplace(){
     renderMarketplace(true);
   };
   on('#mpFilter',doFilter);
-  const doClear=async()=>{mp.q='';mp.minPrice='';mp.maxPrice='';mp.sort='new';mp.type='';mp.ageMin='';mp.discount='';mp.hasHeadless=false;mp.hasKorblox=false;try{await loadListings();}catch{}renderMarketplace(true);};
+  const doClear=async()=>{mp.q='';mp.minPrice='';mp.maxPrice='';mp.sort='new';mp.type='';mp.ageMin='';mp.discount='';mp.hasHeadless=false;mp.hasKorblox=false;try{await loadListings();}catch{toast(t('load_fail')+' '+t('err_next'),'err');}renderMarketplace(true,true);};
   on('#mpClear',doClear);on('#mpClear2',doClear);
   on('#mpGoPost',()=>switchSubTab('mp','post'));
   for(const id of['#mpQ','#mpMin','#mpMax','#mpAgeMin','#mpDiscount'])$(id)?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();doFilter();}});
@@ -1520,13 +1613,13 @@ function bindMarketplace(){
   restoreMpDraft();
   $$('#marketplaceRoot input,#marketplaceRoot textarea').forEach(el=>{
     el.addEventListener('input',()=>{
-      const c=document.querySelector(`[data-count-for="${el.id}"]`);
+      const c=[...document.querySelectorAll('[data-count-for]')].find(x=>x.dataset.countFor===el.id);
       if(c&&el.maxLength>0)c.textContent=el.value.length+'/'+el.maxLength;
       if(MP_DRAFT_IDS.includes(el.id))saveMpDraft();
       if(el.id==='lfAccount')scheduleLfEstimate();
       if(['lfAccount','lfTitle','lfPrice','lfDesc','lfContact'].includes(el.id))updateListingAssist();
     });
-    const c=document.querySelector(`[data-count-for="${el.id}"]`);
+    const c=[...document.querySelectorAll('[data-count-for]')].find(x=>x.dataset.countFor===el.id);
     if(c&&el.maxLength>0)c.textContent=el.value.length+'/'+el.maxLength;
   });
   updateListingAssist();
@@ -1539,37 +1632,40 @@ function bindMarketplace(){
     if(!$('#lfPrice').value)$('#lfPrice').value=Math.round(compute(current).prices['合理市場價']);
     scheduleLfEstimate();updateListingAssist();saveMpDraft();toast(t('mp_fill_current')+' ✓');
   });
-  on('#lfSubmit',async()=>{const _btn=$('#lfSubmit');const _bt=_btn?_btn.textContent:'';if(_btn){_btn.disabled=true;_btn.textContent=t('working');}try{
+  on('#lfSubmit',async()=>{if(needLogin())return;const _btn=$('#lfSubmit');const _bt=_btn?_btn.textContent:'';if(_btn){_btn.disabled=true;_btn.textContent=t('working');}try{
     const body={account_username:authUser?authUser.username:$('#lfAccount').value.trim(),title:$('#lfTitle').value.trim(),
       price_twd:Number($('#lfPrice').value),
       description:$('#lfDesc').value.trim(),contact:$('#lfContact').value.trim(),
       listing_type:$('#lfType')?.value||'sale',
       auction_ends_at:$('#lfType')?.value==='auction'&&$('#lfAuctionEnd')?.value?new Date($('#lfAuctionEnd').value).toISOString():null,
       video_url:$('#lfVideo')?.value.trim()||null};
-    const badL=[!body.account_username&&'lfAccount',!body.title&&'lfTitle',!(body.price_twd>0)&&'lfPrice',!body.contact&&'lfContact',
-      body.listing_type==='auction'&&!body.auction_ends_at&&'lfAuctionEnd'].filter(Boolean);if(badL.length)return markInvalid(badL);
-    try{await postUserData('listing',body);mp.msg=t('mp_posted_ok');toast(t('mp_posted_ok'));try{localStorage.removeItem('rv_mp_draft');}catch{}clearCache('listings');await loadListings();renderMarketplace(false);}
+    const badL=[!body.account_username&&'lfAccount',!body.title&&'lfTitle',!(fin(body.price_twd)&&body.price_twd>0)&&'lfPrice',!body.contact&&'lfContact',
+      body.listing_type==='auction'&&(!body.auction_ends_at||new Date(body.auction_ends_at)<=new Date())&&'lfAuctionEnd'].filter(Boolean);
+    if(badL.includes('lfAuctionEnd'))toast('拍賣結束時間要選未來的時間，請重新選一個。','err');
+    if(body.video_url&&!safeVideoEmbed(body.video_url)){toast('影片連結只支援 YouTube 或 TikTok，請貼正確連結或留空。','err');markInvalid(['lfVideo']);return;}
+    if(badL.length)return markInvalid(badL);
+    try{await postUserData('listing',body);mp.msg=t('mp_posted_ok');toast(t('mp_posted_ok'));try{ls.removeItem('rv_mp_draft');}catch{}clearCache('listings');await loadListings();renderMarketplace(false);}
     catch(e){toast(e.message,'err');if(!mp.configured)renderMarketplace(true);}
   }finally{if(_btn&&document.contains(_btn)){_btn.disabled=false;_btn.textContent=_bt;}}});
-  on('#wfSubmit',async()=>{const _btn=$('#wfSubmit');const _bt=_btn?_btn.textContent:'';if(_btn){_btn.disabled=true;_btn.textContent=t('working');}try{
+  on('#wfSubmit',async()=>{if(needLogin())return;const _btn=$('#wfSubmit');const _bt=_btn?_btn.textContent:'';if(_btn){_btn.disabled=true;_btn.textContent=t('working');}try{
     const body={title:$('#wfTitle').value.trim(),budget_twd:Number($('#wfBudget').value),
       description:$('#wfDesc').value.trim(),contact:$('#wfContact').value.trim()};
-    const badW=[!body.title&&'wfTitle',!(body.budget_twd>0)&&'wfBudget',!body.contact&&'wfContact'].filter(Boolean);if(badW.length)return markInvalid(badW);
+    const badW=[!body.title&&'wfTitle',!(fin(body.budget_twd)&&body.budget_twd>0)&&'wfBudget',!body.contact&&'wfContact'].filter(Boolean);if(badW.length)return markInvalid(badW);
     try{await postUserData('want',body);mp.msg=t('mp_posted_ok');toast(t('mp_posted_ok'));clearCache('wants');
       const w=await cachedGet('/api/admin-records?action=wants');mp.wants=w.json?.wants||[];renderMarketplace(false);}
     catch(e){toast(e.message,'err');if(!mp.configured)renderMarketplace(true);}
   }finally{if(_btn&&document.contains(_btn)){_btn.disabled=false;_btn.textContent=_bt;}}});
-  on('#tfSubmit',async()=>{const _btn=$('#tfSubmit');const _bt=_btn?_btn.textContent:'';if(_btn){_btn.disabled=true;_btn.textContent=t('working');}try{
+  on('#tfSubmit',async()=>{if(needLogin())return;const _btn=$('#tfSubmit');const _bt=_btn?_btn.textContent:'';if(_btn){_btn.disabled=true;_btn.textContent=t('working');}try{
     const body={counterparty_username:$('#tfCounterparty').value.trim(),price_twd:Number($('#tfPrice').value),
       rating:Number($('#tfRating').value),comment:$('#tfComment').value.trim()};
-    const badT=[!body.counterparty_username&&'tfCounterparty',!(body.price_twd>0)&&'tfPrice'].filter(Boolean);if(badT.length)return markInvalid(badT);
+    const badT=[!body.counterparty_username&&'tfCounterparty',!(fin(body.price_twd)&&body.price_twd>0)&&'tfPrice'].filter(Boolean);if(badT.length)return markInvalid(badT);
     try{await postUserData('trade',body);mp.msg=t('mp_trade_ok');toast(t('mp_trade_ok'));clearCache('ratings');renderMarketplace(false);}
     catch(e){toast(e.message,'err');if(!mp.configured)renderMarketplace(true);}
   }finally{if(_btn&&document.contains(_btn)){_btn.disabled=false;_btn.textContent=_bt;}}});
 }
 function switchSubTab(kind,id){
-  if(kind==='mp'){v4.mpSub=id;localStorage.setItem('rv_mp_sub',id);}
-  else{v4.profSub=id;localStorage.setItem('rv_prof_sub',id);}
+  if(kind==='mp'){if(!['listings','wants','post','inbox','discuss'].includes(id))id='listings';v4.mpSub=id;ls.setItem('rv_mp_sub',id);}
+  else{if(!['overview','mine','favorites','settings'].includes(id))id='overview';v4.profSub=id;ls.setItem('rv_prof_sub',id);}
   $$(`[data-subtab^="${kind}:"]`).forEach(b=>{
     const on=b.dataset.subtab===kind+':'+id;
     b.classList.toggle('on',on);b.setAttribute('aria-selected',on);
@@ -1652,7 +1748,8 @@ async function loadProfileExtras(force){
   const st=all?.json?.data?.settings;
   const payload=st?.payload||st||{};
   v4.settings={...(payload.values||payload)};
-  if(v4.settings.discord_webhook==null)v4.settings.discord_webhook=v4.settings.discordWebhook||localStorage.getItem('rv_discord_webhook')||'';
+  if(v4.settings.discord_webhook==null)v4.settings.discord_webhook=v4.settings.discordWebhook||ls.getItem('rv_discord_webhook')||'';
+  if(!v4.points&&v4.configured.points!==false)v4.extrasLoadedFor=null; /* 失敗下次進個人頁重試，不卡骨架 */
   syncNotifBadge();
   if(!$('#tab-profile')?.hidden)renderProfile();
 }
@@ -1708,7 +1805,7 @@ function pointsHtml(){
     :['valuation','share','listing'].map(id=>({task:id,title:taskLabels[id],reward:5,
       done:events.some(ev=>ev.dedupe_key==='task:'+id+':'+today)}));
   const invite=p.invite_code||p.inviteCode||'';
-  return`<div class="card"><h3 style="margin-top:0">${esc(t('points'))} <span class="badge good">${fmt(balance)}</span></h3>
+  return`<div class="card"><h3 style="margin-top:0">${esc(t('points'))} <span class="badge good">${fmt(balance)}</span></h3><p class="small muted fieldhint">${esc(t('points_howto'))}</p>
    <div class="controls">
     <button class="btn small" type="button" id="checkinBtn" ${checked?'disabled':''}>${esc(checked?t('checkin_done'):t('checkin'))}</button>
     ${streak?`<span class="small muted">${esc(tf('checkin_streak',{n:streak}))}</span>`:''}
@@ -1737,7 +1834,7 @@ function favoritesHtml(){
 function settingsHtml(){
   const wh=v4.settings.discord_webhook||'';
   return`<div class="grid g2">
-   <div class="card"><h3 style="margin-top:0">${esc(t('pin_title'))}</h3>
+   <div class="card"><h3 style="margin-top:0">${esc(t('pin_title'))}</h3><p class="small muted fieldhint">${esc(t('pin_howto'))}</p>
     <p class="small muted">${esc(v4.pinSet==null?t('loading'):v4.pinSet?t('pin_status_set'):t('pin_status_none'))}</p>
     <div class="formgrid">
      <div><label class="f" for="pinCurrent">${esc(t('pin_current'))}</label><input type="password" id="pinCurrent" inputmode="numeric" maxlength="8" autocomplete="off"></div>
@@ -1792,6 +1889,7 @@ function renderProfile(){
    </div>
    ${mineConfigured?'':`<p class="small muted" style="margin-top:14px">${esc(t('prof_mine_soon'))}</p>`}
    ${subTabsHtml('prof',[['overview',t('sub_overview'),'data-notif-count'],['mine',t('sub_mine')],['favorites',t('sub_favorites')],['settings',t('sub_settings')]],v4.profSub)}
+   <p class="small muted stepnote">${esc(t('prof_howto'))}</p>
    <details class="guide"><summary>${esc(t('prof_guide_t'))}</summary><div class="small"><p>${esc(t('prof_guide'))}</p></div></details></div>`;
   const overview=`${pointsHtml()}
    <div class="card"><h3 style="margin-top:0">${esc(t('achievements'))}</h3>${achievementsHtml(mine)}</div>
@@ -1846,7 +1944,7 @@ function renderProfile(){
 function bindProfile(){
   const on=(id,fn)=>{const e=$(id);if(e)e.onclick=fn;};
   const del=async(action,id)=>{
-    if(!await confirmModal(t('prof_delete'),{desc:t('prof_del_confirm'),confirmText:t('modal_delete'),cancelText:t('modal_cancel'),danger:true}))return;
+    if(!await confirmModal(t('prof_delete'),{desc:t('prof_del_confirm')+' 刪除後買家就看不到這筆，無法復原。',confirmText:t('modal_delete'),cancelText:t('modal_cancel'),danger:true}))return;
     try{
       await withPin(async pin=>{
         const res=await fetchJson(`/api/user-data?action=${action}&id=${encodeURIComponent(id)}${pin?'&pin='+encodeURIComponent(pin):''}`,{method:'DELETE'});
@@ -1891,25 +1989,33 @@ function bindProfile(){
     clearCache('listings');mp.loaded=false;await loadMine();renderProfile();
     if(ok)toast(ok+' ✓');
   });
-  on('#checkinBtn',async()=>{
+  on('#checkinBtn',async e=>{
+    const btn=e.currentTarget;if(btn.disabled)return;btn.disabled=true;
     try{const j=await userApi('checkin',{});toast(t('checkin_ok')+(j.points_awarded||j.awarded?' +'+(j.points_awarded||j.awarded):''));
       v4.extrasLoadedFor=null;await loadProfileExtras(true);}
-    catch(e){toast(e.message,'err');}
+    catch(e){toast(e.message+' '+t('err_next'),'err');if(document.contains(btn))btn.disabled=false;}
   });
   $$('#profileRoot [data-task]').forEach(b=>b.onclick=async()=>{
+    if(b.disabled||!b.dataset.task)return;b.disabled=true;
     try{await userApi('task',{task:b.dataset.task});toast('✓');v4.extrasLoadedFor=null;await loadProfileExtras(true);}
-    catch(e){toast(e.message,'err');}
+    catch(e){toast(e.message+' '+t('err_next'),'err');if(document.contains(b))b.disabled=false;}
   });
   on('#inviteCopy',()=>copyText($('#myInvite')?.value||''));
-  on('#inviteRedeem',async()=>{
-    const code=$('#inviteInput')?.value.trim();if(!code)return;
+  on('#inviteRedeem',async e=>{
+    const code=$('#inviteInput')?.value.trim();
+    if(!code){toast('先貼上朋友給你的邀請碼，再按兌換。','err');$('#inviteInput')?.focus();return;}
+    const btn=e.currentTarget;if(btn.disabled)return;btn.disabled=true;
     try{await userApi('invite-redeem',{code});toast(t('invite_ok'));v4.extrasLoadedFor=null;await loadProfileExtras(true);}
-    catch(e){toast(e.message,'err');}
+    catch(err){toast(err.message+' 請確認邀請碼沒有打錯、沒有用過。','err');if(document.contains(btn))btn.disabled=false;}
   });
-  on('#notifReadAll',async()=>{
+  on('#notifReadAll',async e=>{
+    const btn=e.currentTarget;if(btn.disabled)return;btn.disabled=true;
     localNotifs().forEach(n=>{n.read=true;});saveLocalNotifs();
-    if(authUser){try{await userApi('notifications-read',{all:true});}catch{}}
-    v4.notifications=(v4.notifications||[]).map(n=>({...n,read_at:n.read_at||new Date().toISOString()}));
+    if(authUser){
+      try{await userApi('notifications-read',{all:true});
+        v4.notifications=(v4.notifications||[]).map(n=>({...n,read_at:n.read_at||new Date().toISOString()}));}
+      catch{toast('雲端通知標記失敗，重新整理後可能還會顯示未讀，請稍後再試。','err');}
+    }
     syncNotifBadge();renderProfile();
   });
   on('#pinSetBtn',async()=>{
@@ -1922,8 +2028,8 @@ function bindProfile(){
     const url=$('#discordWebhook')?.value.trim()||'';
     if(url&&!/^https:\/\/(discord\.com|discordapp\.com)\/api\/webhooks\//.test(url)){toast(t('discord_wh'),'err');return;}
     try{
-      localStorage.setItem('rv_discord_webhook',url);
-      localStorage.setItem('rv_settings_updated_at',new Date().toISOString());
+      ls.setItem('rv_discord_webhook',url);
+      ls.setItem('rv_settings_updated_at',new Date().toISOString());
       const res=await fetchJson('/api/user-data',{method:'PUT',headers:{'content-type':'application/json'},
         body:JSON.stringify({kind:'settings',payload:{values:{...v4.settings,discord_webhook:url},updatedAt:new Date().toISOString()}})});
       if(!res.ok)throw new Error(res.json?.error||('HTTP '+res.status));
@@ -1948,7 +2054,7 @@ async function loadProfile(){
 /* ---- more tools: compare / W-F-L / name value / acquisition ---- */
 async function compareAccounts(){
   const a=normalizeUsername($('#cmpA').value),b=normalizeUsername($('#cmpB').value),el=$('#cmpResult');
-  if(!a||!b){toast('請輸入兩個 username');return;}
+  if(!a||!b){toast('請輸入兩個要比較的 username，再按開始比較。','err');return;}
   if(a.toLowerCase()===b.toLowerCase()){toast('兩個帳號相同，請換一個比較');return;}
   el.innerHTML=skeletonHtml(3);
   const run=async name=>{try{const d=await fetchAll(name);return{data:d,v:compute(d)};}catch(e){return{error:e.message,name};}};
@@ -1993,7 +2099,9 @@ async function parseTradeSide(text){
   }));
 }
 async function calcWfl(){
-  const el=$('#wflResult');
+  const el=$('#wflResult');if(!el)return;
+  if(!$('#wflMine')?.value.trim()&&!$('#wflTheirs')?.value.trim()){
+    el.innerHTML='<div class="emptybox"><b>先填兩邊的物品</b><p>左邊填你給出的、右邊填對方給出的，一行一件：可以填 asset ID，或「名稱:價格」，例 Dominus Empyreus:900000。填好再按計算。</p></div>';return;}
   el.innerHTML=skeletonHtml(3);
   const [mine,theirs]=await Promise.all([parseTradeSide($('#wflMine').value),parseTradeSide($('#wflTheirs').value)]);
   const sum=arr=>arr.reduce((s,x)=>s+x.value,0);
@@ -2012,7 +2120,7 @@ async function calcWfl(){
 async function checkNames(){
   const el=$('#nvResult');
   const allNames=$('#nvInput').value.split('\n').map(s=>s.trim().replace(/^@/,'')).filter(Boolean);const names=allNames.slice(0,25);if(allNames.length>25)toast('一次最多查 25 個名字，已截取前 25 個');
-  if(!names.length)return;
+  if(!names.length){el.innerHTML='<div class="emptybox"><b>先輸入名字</b><p>一行一個名字，例 CoolName，再按開始檢查。一次最多 25 個。</p></div>';return;}
   el.innerHTML=skeletonHtml(3);
   try{
     const chunks=[];
@@ -2055,8 +2163,8 @@ function parseListing(text){
   return out;
 }
 async function acquireEval(){
-  const el=$('#acqResult'),text=$('#acqInput').value;
-  if(!text.trim())return;
+  const el=$('#acqResult'),text=$('#acqInput')?.value||'';
+  if(!text.trim()){if(el)el.innerHTML='<div class="emptybox"><b>先貼上刊登文字</b><p>把賣家的刊登整段貼進來（最好有 username 和售價），再按開始評估。沒有 username 只能粗估。</p></div>';return;}
   const p=parseListing(text);
   el.innerHTML=skeletonHtml(3);pushToolHist('acq',(p.username||'刊登文字')+(p.askingNT?'・'+nt(p.askingNT):''),{acqInput:text});
   let reasonable=null,basis='',data=null,v=null;const risks=[];
@@ -2176,9 +2284,10 @@ document.addEventListener('click',async e=>{
       else{const j=await userApi('favorite',{listing_id:id});
         v4.favorites.set(String(id),j.favorite||{listing_id:id,listing:findListing(id),price_at_save:findListing(id)?.price_twd});}
       toast(on?t('fav_remove'):t('fav_add')+' ✓');
+      const sy=window.scrollY;
       if(mp.loaded&&!$('#tab-marketplace').hidden)renderMarketplace(true);
       if(!$('#tab-profile').hidden)renderProfile();
-      renderDashboard();
+      renderDashboard();window.scrollTo(0,sy);
     }catch(err){toast(err.message,'err');fav.disabled=false;}
     return;
   }
@@ -2186,8 +2295,8 @@ document.addEventListener('click',async e=>{
   if(rep){
     if(needLogin())return;
     const id=rep.dataset.reportSubmit;
-    const reason=$('#rep-reason-'+CSS.escape(id))?.value||'other';
-    const detail=$('#rep-detail-'+CSS.escape(id))?.value.trim()||'';
+    const reason=$('#rep-reason-'+cssEsc(id))?.value||'other';
+    const detail=$('#rep-detail-'+cssEsc(id))?.value.trim()||'';
     rep.disabled=true;
     try{await userApi('report',{listing_id:id,reason,detail});toast(t('report_ok'));}
     catch(err){toast(err.message,'err');}
@@ -2209,8 +2318,10 @@ document.addEventListener('click',async e=>{
       if(on){await userApi('follow',null,'DELETE','seller='+encodeURIComponent(seller));v4.follows.delete(seller.toLowerCase());}
       else{await userApi('follow',{seller_username:seller});v4.follows.add(seller.toLowerCase());}
       toast(on?t('unfollow'):t('following')+' ✓');
+      const sy=window.scrollY;
       if(mp.loaded&&!$('#tab-marketplace').hidden)renderMarketplace(true);
       if(!$('#tab-profile').hidden)renderProfile();
+      window.scrollTo(0,sy);
     }catch(err){toast(err.message,'err');fol.disabled=false;}
     return;
   }
@@ -2218,8 +2329,8 @@ document.addEventListener('click',async e=>{
   if(offerBtn){
     if(needLogin())return;
     const id=offerBtn.dataset.offerSubmit;
-    const amount=Number($('#offer-'+CSS.escape(id))?.value);
-    if(!(amount>0)){toast(t('mp_required'),'err');return;}
+    const amount=Number($('#offer-'+cssEsc(id))?.value);
+    if(!(fin(amount)&&amount>0)){toast('先填出價金額（台幣），例：2500，再按出價。','err');$('#offer-'+cssEsc(id))?.focus();return;}
     offerBtn.disabled=true;
     try{
       await userApi('offer',{listing_id:id,amount,kind:offerBtn.dataset.offerKind||'offer'});
@@ -2232,8 +2343,8 @@ document.addEventListener('click',async e=>{
   const respond=e.target.closest('[data-offer-respond]');
   if(respond){
     const id=respond.dataset.offerId,decision=respond.dataset.offerRespond;
-    const counter=decision==='counter'?Number($('#counter-'+CSS.escape(id))?.value):null;
-    if(decision==='counter'&&!(counter>0)){toast(t('mp_required'),'err');return;}
+    const counter=decision==='counter'?Number($('#counter-'+cssEsc(id))?.value):null;
+    if(decision==='counter'&&!(fin(counter)&&counter>0)){toast('先填還價金額（台幣），再按還價。','err');return;}
     respond.disabled=true;
     try{
       await userApi('offer-respond',{id,decision,counter_amount:counter||undefined});
@@ -2289,7 +2400,7 @@ document.addEventListener('click',async e=>{
   if(discReply){
     if(needLogin())return;
     const id=discReply.dataset.discReply;
-    const body=$('#discReply-'+CSS.escape(id))?.value.trim();if(!body)return;
+    const body=$('#discReply-'+cssEsc(id))?.value.trim();if(!body)return;
     discReply.disabled=true;
     try{await userApi('discussion-reply',{post_id:id,body});toast(t('disc_reply_ok'));
       const post=(v4.discussions||[]).find(p=>String(p.id)===String(id));
@@ -2310,11 +2421,11 @@ async function maybeOpenListingParam(){
   listingParamHandled=true;v4.highlightListing=id;
   gotoTab('marketplace');switchSubTab('mp','listings');
   await loadMarketplace(false);
-  let card=document.querySelector(`[data-listing-card="${CSS.escape(id)}"]`);
+  let card=document.querySelector(`[data-listing-card="${cssEsc(id)}"]`);
   if(!card){
     /* not in current page of listings: fetch unfiltered once */
     try{mp.q='';mp.minPrice='';mp.maxPrice='';mp.type='';await loadListings();renderMarketplace(true);}catch{}
-    card=document.querySelector(`[data-listing-card="${CSS.escape(id)}"]`);
+    card=document.querySelector(`[data-listing-card="${cssEsc(id)}"]`);
   }
   const listing=findListing(id);
   if(listing){
@@ -2375,8 +2486,8 @@ if(langSel&&!langSel.querySelector('option[value="zh-CN"]')){
 }
 if(langSel)langSel.onchange=()=>{
   rvLang=['en','zh-CN','ja'].includes(langSel.value)?langSel.value:'zh';
-  localStorage.setItem('rv_lang',rvLang);
-  applyI18n();renderDashboard();
+  ls.setItem('rv_lang',rvLang);
+  applyI18n();renderDashboard();renderToolHist();
   if(marketLoaded)renderMarket();
   if(mp.loaded)renderMarketplace(true);
   if(!$('#tab-profile').hidden)renderProfile();
@@ -2385,29 +2496,29 @@ if(langSel)langSel.onchange=()=>{
 const TOOL_INPUT_IDS=['safetyInput','watchInput','cmpA','cmpB','wflMine','wflTheirs','nvInput','acqInput','batchInput','username'];
 function saveToolInputs(){
   const vals={};for(const id of TOOL_INPUT_IDS){const e=document.getElementById(id);if(e)vals[id]=e.value;}
-  try{localStorage.setItem('rv_tool_inputs',JSON.stringify(vals));}catch{}
+  try{ls.setItem('rv_tool_inputs',JSON.stringify(vals));}catch{}
 }
 function restoreToolInputs(){
-  let vals={};try{vals=JSON.parse(localStorage.getItem('rv_tool_inputs')||'{}');}catch{}
-  for(const id of TOOL_INPUT_IDS){const e=document.getElementById(id);if(e&&vals[id]&&!e.value)e.value=vals[id];}
+  const vals=safeObj('rv_tool_inputs');
+  for(const id of TOOL_INPUT_IDS){const e=document.getElementById(id);if(e&&vals[id]!=null&&!e.value)e.value=String(vals[id]);}
 }
-function toolHist(){try{return JSON.parse(localStorage.getItem('rv_tool_hist')||'{}');}catch{return{};}}
+function toolHist(){const h=safeObj('rv_tool_hist');for(const k of Object.keys(h))if(!Array.isArray(h[k]))delete h[k];return h;}
 function pushToolHist(tool,label,vals){
-  const h=toolHist();h[tool]=[{label,vals,at:Date.now()},...(h[tool]||[])].slice(0,5);
-  try{localStorage.setItem('rv_tool_hist',JSON.stringify(h));}catch{}
+  const h=toolHist();h[tool]=[{label:String(label||''),vals:(vals&&typeof vals==='object')?vals:{},at:Date.now()},...(h[tool]||[]).filter(x=>x&&typeof x==='object')].slice(0,5);
+  try{ls.setItem('rv_tool_hist',JSON.stringify(h));}catch{}
   renderToolHist();
 }
 function renderToolHist(){
   const h=toolHist();
   $$('[data-hist]').forEach(box=>{
-    const items=h[box.dataset.hist]||[];
+    const items=(h[box.dataset.hist]||[]).filter(x=>x&&typeof x==='object');
     box.innerHTML=items.length?`<span class="small muted">${esc(t('hist_recent'))}：</span>`+items.map((x,i)=>`<button class="btn ghost small" type="button" data-hist-i="${i}">${esc(x.label)}</button>`).join('')+`<button class="btn ghost small" type="button" data-hist-clear>${esc(t('hist_clear'))}</button>`:'';
     box.querySelectorAll('[data-hist-i]').forEach(b=>b.onclick=()=>{
-      const vals=items[+b.dataset.histI].vals||{};
-      for(const[id,v]of Object.entries(vals)){const e=document.getElementById(id);if(e)e.value=v;}
+      const vals=items[+b.dataset.histI]?.vals||{};
+      for(const[id,v]of Object.entries(vals)){const e=document.getElementById(id);if(e)e.value=String(v??'');}
       saveToolInputs();toast(t('hist_recent')+' ✓');
     });
-    const c=box.querySelector('[data-hist-clear]');if(c)c.onclick=()=>{const hh=toolHist();delete hh[box.dataset.hist];try{localStorage.setItem('rv_tool_hist',JSON.stringify(hh));}catch{}renderToolHist();};
+    const c=box.querySelector('[data-hist-clear]');if(c)c.onclick=()=>{const hh=toolHist();delete hh[box.dataset.hist];try{ls.setItem('rv_tool_hist',JSON.stringify(hh));}catch{}renderToolHist();};
   });
 }
 const TOOL_EXAMPLES={
@@ -2435,7 +2546,7 @@ function initToolUx(){
   enter('nvInput',()=>$('#nvGo')?.click(),true);
   enter('acqInput',()=>$('#acqGo')?.click(),true);
 }
-const bindTool=(id,fn)=>{const e=$(id);if(e)e.onclick=fn;};
+const bindTool=(id,fn)=>{const e=$(id);if(e)e.onclick=async()=>{if(e.disabled)return;e.disabled=true;try{await fn();}catch(err){toast((err&&err.message)||t('load_fail'),'err');}finally{if(document.contains(e))e.disabled=false;}};};
 bindTool('#cmpGo',compareAccounts);
 bindTool('#wflGo',calcWfl);
 bindTool('#nvGo',checkNames);
@@ -2443,11 +2554,18 @@ bindTool('#acqGo',acquireEval);
 /* auth state changes (verify / logout) refresh visible platform tabs */
 const authArea=$('#authArea');
 if(authArea&&window.MutationObserver){
+  let authObsTimer=null,lastAuthKey=null;
   new MutationObserver(()=>{
-    v4.extrasLoadedFor=null;v4.favLoaded=false;v4.followLoaded=false;mp.inboxLoaded=false;
-    loadFavorites(true);loadFollows(true);loadNotifications();
-    if(!$('#tab-profile').hidden)loadProfile();
-    if(mp.loaded&&!$('#tab-marketplace').hidden)renderMarketplace(true);
+    const key=authUser?authUser.username:'';
+    if(key===lastAuthKey)return;lastAuthKey=key;
+    clearTimeout(authObsTimer);
+    authObsTimer=setTimeout(()=>{
+      v4.extrasLoadedFor=null;v4.favLoaded=false;v4.followLoaded=false;mp.inboxLoaded=false;
+      if(!authUser){v4.favorites=new Map();v4.follows=new Set();v4.messages=null;v4.offers=null;v4.points=null;}
+      loadFavorites(true);loadFollows(true);loadNotifications();
+      if(!$('#tab-profile')?.hidden)loadProfile();
+      if(mp.loaded&&!$('#tab-marketplace')?.hidden)renderMarketplace(true);
+    },150);
   }).observe(authArea,{childList:true,subtree:true});
 }
 window.Platform={
@@ -2481,7 +2599,7 @@ document.addEventListener('click',e=>{
     return;
   }
   const hk=e.target.closest('[data-hotkey]');
-  if(hk){mp.q=hk.dataset.hotkey;loadMarketplace(true);return;}
+  if(hk){mp.q=hk.dataset.hotkey;clearCache('listings');loadMarketplace(true,true);return;}
   if(!e.target.closest('.bellwrap')){const d=$('#notifDrop');if(d)d.hidden=true;$('#bellBtn')?.setAttribute('aria-expanded','false');}
 });
 $('#mainTabs')?.addEventListener('click',()=>setTimeout(syncBottomNav,0));
@@ -2490,16 +2608,17 @@ if(headForm)headForm.onsubmit=e=>{
   e.preventDefault();
   const q=$('#headSearch').value.trim();if(!q)return;
   if(/^[A-Za-z0-9_]{3,20}$/.test(q)&&!mp.loaded){gotoTab('single');const u=$('#username');if(u){u.value=q;$('#searchForm')?.requestSubmit();}}
-  else{mp.q=q;gotoTab('marketplace');switchSubTab('mp','listings');loadMarketplace(true);}
+  else{mp.q=q;gotoTab('marketplace');switchSubTab('mp','listings');loadMarketplace(true,true);}
 };
-const bell=$('#bellBtn');
+const bell=$('#bellBtn');let bellSeq=0;
 if(bell)bell.onclick=async()=>{
   const drop=$('#notifDrop');if(!drop)return;
-  const open=drop.hidden;
+  const open=drop.hidden,seq=++bellSeq;
   drop.hidden=!open;bell.setAttribute('aria-expanded',String(open));
   if(!open)return;
   drop.innerHTML=skeletonHtml(2);
   await loadNotifications();
+  if(seq!==bellSeq||drop.hidden)return;
   const cloud=(v4.notifications||[]).map(n=>({...n,_cloud:true}));
   const all=[...cloud,...localNotifs()].sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')));
   drop.innerHTML=`<div class="notifdrop-head"><b>${esc(t('notif_title'))}</b><button class="linkbtn" type="button" id="notifDropAll">${esc(t('notif_read_all'))}</button></div>`+
@@ -2509,8 +2628,9 @@ if(bell)bell.onclick=async()=>{
   const allBtn=$('#notifDropAll');
   if(allBtn)allBtn.onclick=async()=>{
     localNotifs().forEach(n=>n.read=true);saveLocalNotifs();
-    try{await userApi('notifications-read',{});}catch{}
-    (v4.notifications||[]).forEach(n=>n.is_read=true);
+    try{await userApi('notifications-read',{all:true});
+      (v4.notifications||[]).forEach(n=>n.is_read=true);}
+    catch{toast('雲端通知標記失敗，重新整理後可能還會顯示未讀。','err');}
     syncNotifBadge();drop.hidden=true;
     if(!$('#tab-profile').hidden)renderProfile();
   };
