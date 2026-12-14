@@ -17,7 +17,7 @@ zh:{
  search_ph:'Roblox username，或貼上 profile 連結',search_btn:'開始估價',hero_note:'只查公開資料，不需要密碼，也不會儲存密碼。',
  guide_tag:'估價前必看',guide_title:'估價不準？先把道具欄公開',
  feat1_t:'收藏品・飾品',feat1_p:'逐件查價、不抽樣<br>RAP / Rolimons value / 官方 vs UGC',
- feat2_t:'角色・通行證',feat2_p:'266 個禮包・71 個 Game Pass<br>逐一檢查持有與市場價',
+ feat2_t:'角色・通行證',feat2_p:'266 個禮包・全部持有 Game Pass<br>即時發現並查市場價',
  feat3_t:'帳號・社群',feat3_p:'帳齡 / 名字 / 群組 / 自製遊戲<br>54 分類庫存＋檢測清單',
  footer_changelog:'更新紀錄',footer_discord:'Discord 伺服器',
  footer_main:'估價僅供參考，實際成交價依市場與買賣雙方而定。本站與 Roblox Corporation 無關聯，Roblox 為其商標。資料來源：Roblox 官方公開 API、Rolimons（第三方）。',
@@ -65,6 +65,7 @@ zh:{
  acq_risks:'風險提醒',acq_script:'議價話術（一鍵複製）',acq_copy:'複製話術',acq_copied:'已複製',
  acq_no_user:'解析不到 username，改依刊登關鍵字粗估；建議跟賣家要 username 完整估價再出價。',
  discord_copied:'Discord 分享文已複製',copy_fail:'自動複製失敗，請手動複製：',
+ ld_detail:'查看詳情',ld_full:'完整估價',ld_copy:'複製刊登文',ld_share:'分享',ld_copied:'刊登文已複製',ld_age:'帳齡',ld_created:'建立於',ld_years:'{y} 年',ld_followers:'追蹤者',ld_friends:'好友',ld_verified:'已驗證徽章',ld_breakdown:'實時估價組成',ld_highlights:'主要資產亮點',ld_top_coll:'Top 收藏品',ld_total_rap:'收藏品總 RAP',ld_coll_count:'收藏品 {types} 種・{qty} 件',ld_notable_gp:'知名 Game Pass',ld_gp_count:'共 {n} 個計價 Game Pass',ld_bundles:'角色禮包',ld_bundle_count:'共 {n} 個禮包',ld_inv_public:'道具欄公開',ld_inv_private2:'道具欄未公開',ld_suggest:'建議售價區間',ld_quick:'快速成交',ld_fair2:'合理刊登',ld_opt:'樂觀',ld_rep_none2:'賣家尚無評價',ld_rep2:'賣家評價 {count} 筆・平均 {avg} 星',ld_prev_names:'曾用名 {n} 個',ld_risk:'風險調整 {pct}%',ld_loading_detail:'帳號資料載入中…',ld_ago_min:'{n} 分鐘前',ld_ago_hr:'{n} 小時前',ld_ago_day:'{n} 天前',ld_just:'剛剛',ld_official_count:'官方飾品 {n} 件',ld_ugc_count:'UGC 飾品 {n} 件',
  mp_count:'共 {n} 筆刊登',mp_wants_count:'共 {n} 筆需求',mp_clear:'清除篩選',mp_retry:'重試',
  mp_empty_t:'目前沒有符合的刊登',mp_empty_p:'換個關鍵字或放寬最高價試試；也可以發布第一筆刊登，讓買家找到你。',
  mp_want_empty_t:'目前沒有買家需求',mp_want_empty_p:'發布你的需求，寫清楚想要的帳號條件與預算，賣家會主動聯繫。',
@@ -134,6 +135,7 @@ en:{
  acq_risks:'Risk reminders',acq_script:'Negotiation script (one-click copy)',acq_copy:'Copy script',acq_copied:'Copied',
  acq_no_user:'No username parsed; rough estimate from listing keywords. Ask the seller for the username and run a full valuation before offering.',
  discord_copied:'Discord share text copied',copy_fail:'Auto-copy failed; copy manually:',
+ ld_detail:'Details',ld_full:'Full valuation',ld_copy:'Copy listing',ld_share:'Share',ld_copied:'Listing copied',ld_age:'Account age',ld_created:'Created',ld_years:'{y} years',ld_followers:'Followers',ld_friends:'Friends',ld_verified:'Verified badge',ld_breakdown:'Live estimate breakdown',ld_highlights:'Key assets',ld_top_coll:'Top collectibles',ld_total_rap:'Total collectible RAP',ld_coll_count:'{types} collectible types · {qty} items',ld_notable_gp:'Notable Game Passes',ld_gp_count:'{n} priced Game Passes',ld_bundles:'Bundles',ld_bundle_count:'{n} bundles',ld_inv_public:'Inventory public',ld_inv_private2:'Inventory private',ld_suggest:'Suggested price range',ld_quick:'Quick sale',ld_fair2:'Fair listing',ld_opt:'Optimistic',ld_rep_none2:'No seller ratings yet',ld_rep2:'Seller: {count} ratings · avg {avg} stars',ld_prev_names:'{n} previous names',ld_risk:'Risk adjustment {pct}%',ld_loading_detail:'Loading account data…',ld_ago_min:'{n} min ago',ld_ago_hr:'{n} hr ago',ld_ago_day:'{n} days ago',ld_just:'Just now',ld_official_count:'{n} official accessories',ld_ugc_count:'{n} UGC accessories',
  mp_count:'{n} listings',mp_wants_count:'{n} requests',mp_clear:'Clear filters',mp_retry:'Retry',
  mp_empty_t:'No matching listings',mp_empty_p:'Try another keyword or raise the max price — or post the first listing.',
  mp_want_empty_t:'No buyer requests yet',mp_want_empty_p:'Post what you want and your budget so sellers can contact you.',
@@ -160,7 +162,7 @@ function applyI18n(){
 /* ---- fetch helpers: 5-minute cache for market/listings ---- */
 const rvCache=new Map();
 async function fetchJson(url,opts){
-  const r=await fetch(url,opts);const j=await r.json().catch(()=>({}));
+  const r=await fetch(url,{signal:AbortSignal.timeout(45000),...opts});const j=await r.json().catch(()=>({}));
   return{status:r.status,ok:r.ok,json:j};
 }
 async function cachedGet(url,ttlMs){
@@ -219,7 +221,7 @@ function renderDashboard(){
   if(!dashListings||dashListings.configured===false){le.innerHTML='';return;}
   const items=(dashListings.listings||[]).slice(0,5);
   le.innerHTML=`<div class="card" style="max-width:920px;margin:18px auto 8px"><h3 style="margin-top:0">${esc(t('dash_latest'))}</h3>${
-    items.length?items.map(l=>`<div class="rankrow"><span><b>${esc(l.title||l.account_username||'')}</b> <span class="muted">${esc(l.account_username||'')}</span><br><span class="small">${estSlotHtml(l)}</span></span><span>${nt(l.price_twd)}</span></div>`).join('')
+    items.length?`<div class="listinggrid">${items.map(l=>listingCard(l)).join('')}</div>`
     :`<p class="small muted">${esc(t('dash_no_listing'))}</p>`}
     <div class="controls"><button class="btn ghost small" data-goto-tab="marketplace" type="button">${esc(t('dash_view_market'))}</button></div></div>`;
   fillEstimates(le);
@@ -229,7 +231,7 @@ async function loadDashboard(){
     cachedGet('/api/admin-records?action=market'),
     cachedGet('/api/admin-records?action=listings&sort=new')]);
   if(m.status==='fulfilled'&&m.value.ok)dashMarket=m.value.json;
-  if(l.status==='fulfilled')dashListings=l.value.json;
+  if(l.status==='fulfilled'&&l.value.ok)dashListings=l.value.json;
   renderDashboard();
 }
 /* ---- market tab ---- */
@@ -323,17 +325,68 @@ function estimateHtml(est,price){
     const pct=Math.round((price/est.estimateTwd-1)*100);
     const signed=(pct>0?'+':'')+pct;
     if(pct>10)diff=` <span class="badge bad">${esc(tf('mp_above',{pct}))}</span>`;
-    else if(pct<-10)diff=` <span class="badge good">${esc(tf('mp_below',{pct:signed}))}</span>`;
+    else if(pct<-10)diff=` <span class="badge good">${esc(tf('mp_below',{pct:Math.abs(pct)}))}</span>`;
     else diff=` <span class="badge warn">${esc(tf('mp_fair',{pct:signed}))}</span>`;
   }
   const priv=est.inventoryPublic===false?` <span class="badge warn">${esc(t('mp_inv_private'))}</span>`:'';
   const part=est.partial?` <span class="badge warn">${esc(t('mp_est_partial'))}</span>`:'';
   return`${esc(t('mp_estimate'))} <b>${nt(est.estimateTwd)}</b> <span class="muted">・${esc(estTimeText(est.estimatedAt))}</span>${diff}${priv}${part}`;
 }
+const estStore=new Map(); // lower username -> estimate detail (v3.3)
 function estSlotHtml(l){
-  if(l._est)return`<span class="estslot">${estimateHtml(l._est,Number(l.price_twd)||0)}</span>`;
+  const stored=l._est||(l.account_username?estStore.get(l.account_username.toLowerCase()):null);
+  if(stored)return`<span class="estslot">${estimateHtml(stored,Number(l.price_twd)||0)}</span>`;
   if(!l.account_username)return'';
   return`<span class="estslot" data-est-for="${esc(l.account_username)}" data-est-price="${Number(l.price_twd)||0}"><span class="estskel">${esc(t('mp_est_loading'))}</span></span>`;
+}
+function relTime(iso){
+  const d=new Date(iso);if(isNaN(d))return dateOnly(iso);
+  const mins=Math.floor((Date.now()-d)/60000);
+  if(mins<1)return t('ld_just');
+  if(mins<60)return tf('ld_ago_min',{n:mins});
+  if(mins<1440)return tf('ld_ago_hr',{n:Math.floor(mins/60)});
+  if(mins<43200)return tf('ld_ago_day',{n:Math.floor(mins/1440)});
+  return dateOnly(iso);
+}
+function ageYearsText(created){
+  const d=new Date(created);if(isNaN(d))return'—';
+  return tf('ld_years',{y:((Date.now()-d)/31557600000).toFixed(1)});
+}
+function highlightTagsHtml(est){
+  if(!est||!est.ok)return'';
+  const h=est.highlights||{},tags=[];
+  if(h.headless)tags.push('Headless Horseman');
+  if(h.korblox)tags.push('Korblox Deathspeaker');
+  if(h.totalRap>0)tags.push('RAP '+fmt(h.totalRap));
+  for(const g of(h.notableGamepasses||[]).slice(0,2))tags.push(g.name);
+  if(est.account?.created)tags.push(ageYearsText(est.account.created));
+  return tags.slice(0,5).map(x=>`<span class="htag">${esc(x)}</span>`).join('');
+}
+function listingDetailHtml(est,price){
+  if(!est||!est.ok)return`<p class="small muted">${esc(t('mp_est_fail'))}</p>`;
+  const a=est.account||{},h=est.highlights||{};
+  const total=(est.breakdown||[]).reduce((sum,x)=>sum+x.nt,0)||est.estimateTwd||1;
+  const bd=(est.breakdown||[]).map(x=>{const v=Math.max(0,Number(x.nt)||0);return `<div class="bdrow"><span>${esc(x.label)}</span><span class="bdbar"><i style="width:${Math.max(2,Math.round(v/total*100))}%"></i></span><b>${nt(v)}</b><span class="muted">${Math.round(v/total*100)}%</span></div>`;}).join('');
+  const topColl=(h.topCollectibles||[]).map(x=>`<li>${esc(x.name)}${x.qty>1?' ×'+x.qty:''} <span class="muted">RAP ${fmt(x.rap)}${x.value?'・value '+fmt(x.value):''}</span></li>`).join('');
+  const gps=(h.notableGamepasses||[]).map(x=>`<span class="htag">${esc(x.game?x.game+'・':'')}${esc(x.name)}${x.price?' ('+fmt(x.price)+' R$)':''}</span>`).join('');
+  const bundles=(h.bundles||[]).map(x=>`<span class="htag">${esc(x)}</span>`).join('');
+  const lo=Math.round(est.estimateTwd*0.68),hi=Math.round(est.estimateTwd*1.12);
+  return`<div class="lddetail">
+   <div class="ldgrid">
+    <div><span class="muted">${esc(t('ld_created'))}</span><b>${esc(dateOnly(a.created))}（${esc(ageYearsText(a.created))}）</b></div>
+    <div><span class="muted">${esc(t('ld_followers'))}</span><b>${a.followers==null?'—':fmt(a.followers)}</b></div>
+    <div><span class="muted">${esc(t('ld_friends'))}</span><b>${a.friends==null?'—':fmt(a.friends)}</b></div>
+    <div><span class="muted">${esc(t('mp_account'))}</span><b>${esc(a.displayName||est.username)}${a.hasVerifiedBadge?' ✓ '+esc(t('ld_verified')):''}</b></div>
+   </div>
+   <p class="small muted" style="margin:8px 0 0">${est.inventoryPublic?esc(t('ld_inv_public')):esc(t('ld_inv_private2'))}${a.previousNameCount?'・'+esc(tf('ld_prev_names',{n:a.previousNameCount})):''}${est.riskPct?'・'+esc(tf('ld_risk',{pct:est.riskPct})):''}</p>
+   <h5>${esc(t('ld_breakdown'))}</h5>${bd||`<p class="small muted">${esc(t('no_data'))}</p>`}
+   <h5>${esc(t('ld_highlights'))}</h5>
+   <p class="small" style="margin:4px 0">${esc(t('ld_total_rap'))} <b>${fmt(h.totalRap||0)}</b>・${esc(tf('ld_coll_count',{types:h.collectibleTypes||0,qty:h.collectibleQty||0}))}・${esc(tf('ld_official_count',{n:h.officialCount||0}))}・${esc(tf('ld_ugc_count',{n:h.ugcCount||0}))}</p>
+   ${topColl?`<p class="small muted" style="margin:8px 0 2px">${esc(t('ld_top_coll'))}</p><ul class="ldlist">${topColl}</ul>`:''}
+   ${gps?`<p class="small muted" style="margin:8px 0 4px">${esc(t('ld_notable_gp'))}（${esc(tf('ld_gp_count',{n:h.gamepassCount||0}))}）</p><div class="htagrow">${gps}</div>`:''}
+   ${bundles?`<p class="small muted" style="margin:8px 0 4px">${esc(t('ld_bundles'))}（${esc(tf('ld_bundle_count',{n:h.bundleCount||0}))}）</p><div class="htagrow">${bundles}</div>`:''}
+   <p class="small" style="margin:10px 0 0">${esc(t('ld_suggest'))}：${esc(t('ld_quick'))} ${nt(lo)}・${esc(t('ld_fair2'))} ${nt(est.estimateTwd)}・${esc(t('ld_opt'))} ${nt(hi)}</p>
+  </div>`;
 }
 /* v3.2.1：估價失敗/partial 自動重試一次（失敗結果後端不快取，
    重試會真的重算）；等待期間維持「估價計算中」骨架。 */
@@ -357,31 +410,68 @@ async function fetchEstimates(names){
       if(e2&&(e2.ok||!estimates[k]?.ok))estimates[k]=e2;
     }
   }
+  for(const[k,v]of Object.entries(estimates))if(v)estStore.set(k,v);
   return estimates;
+}
+async function fillSellerReps(scope){
+  const slots=[...scope.querySelectorAll('[data-rep-for]')];
+  const sellers=[...new Set(slots.map(x=>x.dataset.repFor).filter(Boolean))];
+  for(const seller of sellers){
+    try{
+      const res=await cachedGet('/api/admin-records?action=ratings&username='+encodeURIComponent(seller));
+      const sum=res.json?.summary||{count:0,avg:null};
+      const txt=res.json?.configured===false?'':(sum.count?tf('ld_rep2',{count:sum.count,avg:sum.avg!=null?Number(sum.avg).toFixed(1):'—'}):t('ld_rep_none2'));
+      slots.filter(x=>x.dataset.repFor===seller&&document.contains(x)).forEach(x=>{x.textContent=txt;x.removeAttribute('data-rep-for');});
+    }catch{slots.filter(x=>x.dataset.repFor===seller).forEach(x=>x.removeAttribute('data-rep-for'));}
+  }
 }
 async function fillEstimates(root){
   const scope=root||document;
-  const slots=[...scope.querySelectorAll('[data-est-for]')];
+  fillSellerReps(scope);
+  const slots=[...scope.querySelectorAll('[data-est-for],[data-est-detail-for],[data-est-tags-for],[data-est-avatar-for]')];
   if(!slots.length)return;
-  const names=[...new Set(slots.map(s=>s.dataset.estFor))];
+  const names=[...new Set(slots.map(x=>x.dataset.estFor||x.dataset.estDetailFor||x.dataset.estTagsFor||x.dataset.estAvatarFor).filter(Boolean))];
   for(let i=0;i<names.length;i+=8){
     const chunk=names.slice(i,i+8);
     const estimates=await fetchEstimates(chunk);
     for(const slot of slots){
-      if(!chunk.includes(slot.dataset.estFor)||!document.contains(slot))continue;
-      const est=estimates[slot.dataset.estFor.toLowerCase()]||null;
-      slot.innerHTML=estimateHtml(est,Number(slot.dataset.estPrice)||0);
-      slot.removeAttribute('data-est-for');
+      if(!document.contains(slot))continue;
+      const name=slot.dataset.estFor||slot.dataset.estDetailFor||slot.dataset.estTagsFor||slot.dataset.estAvatarFor;
+      if(!name||!chunk.includes(name))continue;
+      const est=estimates[name.toLowerCase()]||null;
+      if(slot.dataset.estFor){slot.innerHTML=estimateHtml(est,Number(slot.dataset.estPrice)||0);slot.removeAttribute('data-est-for');}
+      else if(slot.dataset.estDetailFor){slot.innerHTML=listingDetailHtml(est,Number(slot.dataset.estPrice)||0);slot.removeAttribute('data-est-detail-for');}
+      else if(slot.dataset.estTagsFor){slot.innerHTML=highlightTagsHtml(est);slot.removeAttribute('data-est-tags-for');}
+      else if(slot.dataset.estAvatarFor){
+        if(est?.account?.avatar)slot.innerHTML=`<img src="${esc(est.account.avatar)}" alt="" loading="lazy">`;
+        slot.removeAttribute('data-est-avatar-for');
+      }
     }
   }
 }
 function listingCard(l){
-  return`<div class="listing"><h4>${esc(l.title||l.account_username||'')}</h4>
-   <div class="lprice">${nt(l.price_twd)}</div>
-   <div class="lmeta">${esc(t('mp_account'))}：${esc(l.account_username||'—')}<br>${estSlotHtml(l)}<br>
-   ${esc(t('mp_seller'))}：<button class="sellerbtn" type="button" data-seller="${esc(l.seller_username||'')}">${esc(l.seller_username||'—')}</button>・${esc(t('mp_posted'))} ${esc(dateOnly(l.created_at))}<br>
+  const acc=l.account_username||'';
+  const est=l._est||(acc?estStore.get(acc.toLowerCase()):null);
+  const avatar=est?.account?.avatar?`<img src="${esc(est.account.avatar)}" alt="" loading="lazy">`:'';
+  return`<div class="listing">
+   <div class="lhead"><span class="lavatar" ${acc&&!avatar?`data-est-avatar-for="${esc(acc)}"`:''}>${avatar}</span>
+    <div class="lheadmain"><h4>${esc(l.title||acc||'')}</h4>
+    <div class="lmeta">${esc(t('mp_account'))}：${esc(acc||'—')}${est?.account?.displayName&&est.account.displayName!==acc?'（'+esc(est.account.displayName)+'）':''}</div></div>
+    <div class="lprice">${nt(l.price_twd)}</div></div>
+   <div class="lmeta">${estSlotHtml(l)}</div>
+   <div class="htagrow" ${acc&&!est?`data-est-tags-for="${esc(acc)}"`:''}>${est?highlightTagsHtml(est):''}</div>
+   <div class="lmeta">${esc(t('mp_seller'))}：<button class="sellerbtn" type="button" data-seller="${esc(l.seller_username||'')}">${esc(l.seller_username||'—')}</button>
+    <span class="muted" ${l.seller_username?`data-rep-for="${esc(l.seller_username)}"`:''}></span>・${esc(relTime(l.created_at))}<br>
    ${esc(t('mp_contact'))}：${esc(l.contact||'—')}</div>
-   ${l.description?`<p class="ldesc">${esc(l.description)}</p>`:''}</div>`;
+   ${l.description?`<p class="ldesc">${esc(l.description)}</p>`:''}
+   <details class="lddetails"><summary>${esc(t('ld_detail'))}</summary>
+    <div ${acc&&!est?`data-est-detail-for="${esc(acc)}" data-est-price="${Number(l.price_twd)||0}"`:''}>${est?listingDetailHtml(est,Number(l.price_twd)||0):`<p class="small muted"><span class="estskel">${esc(t('ld_loading_detail'))}</span></p>`}</div>
+   </details>
+   <div class="controls lactions">
+    ${acc?`<button class="btn small" type="button" data-listing-full="${esc(acc)}">${esc(t('ld_full'))}</button>`:''}
+    <button class="btn ghost small" type="button" data-listing-copy data-title="${esc(l.title||'')}" data-acc="${esc(acc)}" data-price="${Number(l.price_twd)||0}" data-seller="${esc(l.seller_username||'')}" data-contact="${esc(l.contact||'')}" data-desc="${esc(l.description||'')}">${esc(t('ld_copy'))}</button>
+    <button class="btn ghost small" type="button" data-listing-share data-title="${esc(l.title||'')}" data-acc="${esc(acc)}" data-price="${Number(l.price_twd)||0}" data-seller="${esc(l.seller_username||'')}" data-contact="${esc(l.contact||'')}" data-desc="${esc(l.description||'')}">${esc(t('ld_share'))}</button>
+   </div></div>`;
 }
 function wantCard(w){
   return`<div class="listing"><h4>${esc(w.title||'')}</h4>
@@ -461,6 +551,7 @@ async function loadListings(){
   if(mp.q)qs.set('q',mp.q);
   if(mp.maxPrice)qs.set('maxPrice',mp.maxPrice);
   const res=await cachedGet('/api/admin-records?'+qs.toString());
+  if(!res.ok)throw new Error(res.json?.error||('HTTP '+res.status));
   if(res.json?.configured===false){mp.configured=false;mp.listings=[];return;}
   mp.listings=res.json?.listings||[];
 }
@@ -471,7 +562,13 @@ async function loadMarketplace(force){
     const[,w]=await Promise.all([loadListings(),cachedGet('/api/admin-records?action=wants')]);
     if(w.json?.configured===false)mp.configured=false;
     else mp.wants=w.json?.wants||[];
-  }catch{mp.listings=mp.listings||[];mp.wants=mp.wants||[];}
+  }catch(e){
+    mp.loaded=true;
+    const el=$('#marketplaceRoot');
+    if(el){el.innerHTML=`<div class="card"><h2>${esc(t('mp_title'))}</h2>${errorHtml(e.message||t('load_fail'))}</div>`;
+      const r=el.querySelector('[data-retry]');if(r)r.onclick=()=>{mp.loaded=false;clearCache('listings');clearCache('wants');loadMarketplace(true);};}
+    return;
+  }
   mp.loaded=true;renderMarketplace(true);
 }
 async function postUserData(action,body,method){
@@ -567,7 +664,6 @@ function bindMarketplace(){
   updateListingAssist();
   scheduleLfEstimate();
   fillEstimates($('#marketplaceRoot'));
-  $$('#marketplaceRoot [data-seller]').forEach(b=>b.onclick=()=>showSeller(b.dataset.seller));
   on('#lfFill',()=>{
     if(!current){toast(t('mp_fill_none'));return;}
     $('#lfAccount').value=current.profile.user.name;
@@ -575,29 +671,29 @@ function bindMarketplace(){
     if(!$('#lfPrice').value)$('#lfPrice').value=Math.round(compute(current).prices['合理市場價']);
     scheduleLfEstimate();updateListingAssist();saveMpDraft();toast(t('mp_fill_current')+' ✓');
   });
-  on('#lfSubmit',async()=>{const _btn=$('#lfSubmit');if(_btn){_btn.disabled=true;_btn.textContent=t('working');}try{
+  on('#lfSubmit',async()=>{const _btn=$('#lfSubmit');const _bt=_btn?_btn.textContent:'';if(_btn){_btn.disabled=true;_btn.textContent=t('working');}try{
     const body={account_username:$('#lfAccount').value.trim(),title:$('#lfTitle').value.trim(),
       price_twd:Number($('#lfPrice').value),
       description:$('#lfDesc').value.trim(),contact:$('#lfContact').value.trim()};
     const badL=[!body.account_username&&'lfAccount',!body.title&&'lfTitle',!(body.price_twd>0)&&'lfPrice',!body.contact&&'lfContact'].filter(Boolean);if(badL.length)return markInvalid(badL);
     try{await postUserData('listing',body);mp.msg=t('mp_posted_ok');toast(t('mp_posted_ok'));try{localStorage.removeItem('rv_mp_draft');}catch{}clearCache('listings');await loadListings();renderMarketplace(false);}
     catch(e){toast(e.message,'err');if(!mp.configured)renderMarketplace(true);}
-  }finally{if(_btn&&document.contains(_btn))_btn.disabled=false;}});
-  on('#wfSubmit',async()=>{const _btn=$('#wfSubmit');if(_btn){_btn.disabled=true;_btn.textContent=t('working');}try{
+  }finally{if(_btn&&document.contains(_btn)){_btn.disabled=false;_btn.textContent=_bt;}}});
+  on('#wfSubmit',async()=>{const _btn=$('#wfSubmit');const _bt=_btn?_btn.textContent:'';if(_btn){_btn.disabled=true;_btn.textContent=t('working');}try{
     const body={title:$('#wfTitle').value.trim(),budget_twd:Number($('#wfBudget').value),
       description:$('#wfDesc').value.trim(),contact:$('#wfContact').value.trim()};
     const badW=[!body.title&&'wfTitle',!(body.budget_twd>0)&&'wfBudget',!body.contact&&'wfContact'].filter(Boolean);if(badW.length)return markInvalid(badW);
     try{await postUserData('want',body);mp.msg=t('mp_posted_ok');toast(t('mp_posted_ok'));clearCache('wants');
       const w=await cachedGet('/api/admin-records?action=wants');mp.wants=w.json?.wants||[];renderMarketplace(false);}
     catch(e){toast(e.message,'err');if(!mp.configured)renderMarketplace(true);}
-  }finally{if(_btn&&document.contains(_btn))_btn.disabled=false;}});
-  on('#tfSubmit',async()=>{const _btn=$('#tfSubmit');if(_btn){_btn.disabled=true;_btn.textContent=t('working');}try{
+  }finally{if(_btn&&document.contains(_btn)){_btn.disabled=false;_btn.textContent=_bt;}}});
+  on('#tfSubmit',async()=>{const _btn=$('#tfSubmit');const _bt=_btn?_btn.textContent:'';if(_btn){_btn.disabled=true;_btn.textContent=t('working');}try{
     const body={counterparty_username:$('#tfCounterparty').value.trim(),price_twd:Number($('#tfPrice').value),
       rating:Number($('#tfRating').value),comment:$('#tfComment').value.trim()};
     const badT=[!body.counterparty_username&&'tfCounterparty',!(body.price_twd>0)&&'tfPrice'].filter(Boolean);if(badT.length)return markInvalid(badT);
     try{await postUserData('trade',body);mp.msg=t('mp_trade_ok');toast(t('mp_trade_ok'));clearCache('ratings');renderMarketplace(false);}
     catch(e){toast(e.message,'err');if(!mp.configured)renderMarketplace(true);}
-  }finally{if(_btn&&document.contains(_btn))_btn.disabled=false;}});
+  }finally{if(_btn&&document.contains(_btn)){_btn.disabled=false;_btn.textContent=_bt;}}});
 }
 async function showSeller(username){
   if(!username)return;
@@ -608,9 +704,9 @@ async function showSeller(username){
     const j=res.json||{},sum=j.summary||{count:0,avg:null};
     mp.sellerPanel=`<div class="listing" style="margin:12px 0"><h4>${esc(t('mp_rep'))}：${esc(username)}</h4>
      ${j.configured===false?`<p class="muted">${esc(t('mp_soon'))}</p>`
-       :sum.count?`<p><span class="stars">${'★'.repeat(Math.round(sum.avg||0))}${'☆'.repeat(5-Math.round(sum.avg||0))}</span>
+       :sum.count?`<p><span class="stars">${'★'.repeat(Math.max(0,Math.min(5,Math.round(sum.avg||0))))}${'☆'.repeat(5-Math.max(0,Math.min(5,Math.round(sum.avg||0))))}</span>
          ${esc(tf('mp_rep_summary',{count:sum.count,avg:sum.avg!=null?Number(sum.avg).toFixed(1):'—'}))}</p>
-         ${(j.recent||[]).map(r=>`<p class="small"><span class="stars">${'★'.repeat(r.rating||0)}</span> ${esc(r.comment||'')} <span class="muted">${esc(dateOnly(r.created_at))}</span></p>`).join('')}`
+         ${(j.recent||[]).map(r=>`<p class="small"><span class="stars">${'★'.repeat(Math.max(0,Math.min(5,Math.round(r.rating||0))))}</span> ${esc(r.comment||'')} <span class="muted">${esc(dateOnly(r.created_at))}</span></p>`).join('')}`
        :`<p class="muted">${esc(t('mp_rep_none'))}</p>`}
      <div class="controls"><button class="btn ghost small" type="button" id="sellerClose">${esc(t('mp_close'))}</button></div></div>`;
   }catch{mp.sellerPanel=`<div class="listing" style="margin:12px 0">${errorHtml(t('load_fail'))}</div>`;}
@@ -655,7 +751,7 @@ function renderProfile(){
     ${(mine.wants||[]).length?(mine.wants).map(w=>wantCard(w)+`<div class="controls"><button class="btn ghost small" type="button" data-del-want="${esc(w.id)}">${esc(t('prof_delete'))}</button></div>`).join(''):`<div class="emptybox"><p>${esc(t('prof_empty_wants'))}</p><button class="btn ghost small" type="button" data-goto-tab="marketplace">${esc(t('prof_goto_market'))}</button></div>`}
     <h3>${esc(t('prof_my_trades'))}</h3>
     ${(mine.trades||[]).length?table([t('col_time'),t('f_counterparty'),t('f_trade_price'),t('f_rating')],
-      mine.trades.map(tr=>`<tr><td>${esc(dateOnly(tr.created_at))}</td><td>${esc(tr.counterparty_username||'')}</td><td class="num">${nt(tr.price_twd)}</td><td><span class="stars">${'★'.repeat(tr.rating||0)}</span> ${esc(tr.comment||'')}</td></tr>`))
+      mine.trades.map(tr=>`<tr><td>${esc(dateOnly(tr.created_at))}</td><td>${esc(tr.counterparty_username||'')}</td><td class="num">${nt(tr.price_twd)}</td><td><span class="stars">${'★'.repeat(Math.max(0,Math.min(5,Math.round(tr.rating||0))))}</span> ${esc(tr.comment||'')}</td></tr>`))
       :`<p class="muted">${esc(t('no_data'))}</p>`}</div>
    <div class="card"><h3>${esc(t('prof_watch'))}</h3>
     ${watch.length?table([t('col_account'),t('prof_last_price'),t('col_time')],
@@ -688,8 +784,9 @@ async function loadProfile(){
 }
 /* ---- more tools: compare / W-F-L / name value / acquisition ---- */
 async function compareAccounts(){
-  const a=$('#cmpA').value.trim(),b=$('#cmpB').value.trim(),el=$('#cmpResult');
-  if(!a||!b)return;
+  const a=normalizeUsername($('#cmpA').value),b=normalizeUsername($('#cmpB').value),el=$('#cmpResult');
+  if(!a||!b){toast('請輸入兩個 username');return;}
+  if(a.toLowerCase()===b.toLowerCase()){toast('兩個帳號相同，請換一個比較');return;}
   el.innerHTML=skeletonHtml(3);
   const run=async name=>{try{const d=await fetchAll(name);return{data:d,v:compute(d)};}catch(e){return{error:e.message,name};}};
   const [ra,rb]=await Promise.all([run(a),run(b)]); /* parallel */
@@ -751,7 +848,7 @@ async function calcWfl(){
 }
 async function checkNames(){
   const el=$('#nvResult');
-  const names=$('#nvInput').value.split('\n').map(s=>s.trim().replace(/^@/,'')).filter(Boolean).slice(0,100);
+  const allNames=$('#nvInput').value.split('\n').map(s=>s.trim().replace(/^@/,'')).filter(Boolean);const names=allNames.slice(0,25);if(allNames.length>25)toast('一次最多查 25 個名字，已截取前 25 個');
   if(!names.length)return;
   el.innerHTML=skeletonHtml(3);
   try{
@@ -791,7 +888,7 @@ function parseListing(text){
   const rb=text.match(/([\d,]+)\s*(?:robux|R\$)/i)||text.match(/robux\s*[:：]?\s*([\d,]+)/i);
   if(rb)out.robux=Number(rb[1].replace(/,/g,''));
   const ym=text.match(/(20[0-2]\d|200[6-9])\s*年/)||text.match(/(?:created|建立|創建)[^\d]{0,12}(20[0-2]\d|200[6-9])/i);
-  if(ym){const y=Number(ym[1]);if(y>=2006&&y<=2026)out.year=y;}
+  if(ym){const y=Number(ym[1]);if(y>=2006&&y<=new Date().getFullYear())out.year=y;}
   return out;
 }
 async function acquireEval(){
@@ -829,7 +926,7 @@ async function acquireEval(){
     if(p.askingNT<offer)offer=p.askingNT;
   }
   risks.push('帳號買賣違反 Roblox 條款，有被找回或封禁風險；確認信箱可換綁、要求賣家公開道具欄核對資產，不要先匯款給陌生人。');
-  const script=`你好，我對 ${p.username||'這個帳號'} 有興趣。依公開資料估價，合理價約 ${nt(reasonable)}，我可以出 ${nt(offer)} 收購。交易前想確認：信箱是否可換綁？道具欄可以公開讓我核對收藏品與禮包嗎？確認沒問題我們再談付款方式，謝謝。`;
+  const script=reasonable>0?`你好，我對 ${p.username||'這個帳號'} 有興趣。依公開資料估價，合理價約 ${nt(reasonable)}，我可以出 ${nt(offer)} 收購。交易前想確認：信箱是否可換綁？道具欄可以公開讓我核對收藏品與禮包嗎？確認沒問題我們再談付款方式，謝謝。`:'解析不到可估資產，請跟賣家要 username 完整估價後再出價，不要直接出價。';
   const parsedRows=[
     [t('f_account'),p.username||t('acq_unknown')],[t('acq_asking'),p.askingNT!=null?nt(p.askingNT):t('acq_unknown')],
     ['Headless',p.headless?'✓':'—'],['Korblox',p.korblox?'✓':'—'],
@@ -875,8 +972,30 @@ function gotoTab(tab){
 document.addEventListener('click',e=>{
   const ds=e.target.closest('#discordShare');
   if(ds){discordShare(ds);return;}
+  const sb=e.target.closest('[data-seller]');
+  if(sb){if($('#tab-marketplace').hidden)gotoTab('marketplace');showSeller(sb.dataset.seller);return;}
   const gt=e.target.closest('[data-goto-tab]');
   if(gt){gotoTab(gt.dataset.gotoTab);return;}
+  const lf=e.target.closest('[data-listing-full]');
+  if(lf){gotoTab('single');const u=$('#username');if(u){u.value=lf.dataset.listingFull;$('#searchForm')?.requestSubmit();window.scrollTo({top:0,behavior:'smooth'});}return;}
+  const lc=e.target.closest('[data-listing-copy],[data-listing-share]');
+  if(lc){
+    const d=lc.dataset,est=d.acc?estStore.get(d.acc.toLowerCase()):null;
+    const site=location.protocol.startsWith('http')?location.origin+'/':'https://roblox-account-value-tw.vercel.app/';
+    const lines=[d.title||d.acc,'帳號：'+d.acc,'售價：'+nt(Number(d.price)||0)];
+    if(est?.ok)lines.push('本站實時估價：'+nt(est.estimateTwd));
+    if(est?.highlights?.headless)lines.push('含 Headless Horseman');
+    if(est?.highlights?.korblox)lines.push('含 Korblox Deathspeaker');
+    if(est?.highlights?.totalRap)lines.push('收藏品總 RAP：'+fmt(est.highlights.totalRap));
+    if(d.seller)lines.push('賣家：'+d.seller);
+    if(d.contact)lines.push('聯絡方式：'+d.contact);
+    if(d.desc)lines.push(d.desc);
+    lines.push(site);
+    const text=lines.join('\n');
+    if(lc.hasAttribute('data-listing-share')&&navigator.share){navigator.share({title:d.title||d.acc,text}).catch(()=>{});}
+    else copyText(text,true).then(()=>toast(t('ld_copied')));
+    return;
+  }
   const vf=e.target.closest('[data-verify]');
   if(vf){
     if(typeof openVerify==='function')openVerify();
@@ -960,6 +1079,7 @@ if(authArea&&window.MutationObserver){
   }).observe(authArea,{childList:true,subtree:true});
 }
 window.Platform={
+  rerenderAll(){renderDashboard();if(marketLoaded)renderMarket();if(mp.loaded)renderMarketplace(true);if(!$('#tab-profile').hidden)renderProfile();},
   onTab(tab){
     if(tab==='market'&&!marketLoaded)loadMarket();
     else if(tab==='market')renderMarket();

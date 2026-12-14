@@ -115,3 +115,115 @@ details.plainfold>summary{font-size:17px;font-weight:750;cursor:pointer;padding:
 .estskel{color:var(--muted);animation:estpulse 1.2s ease-in-out infinite}
 @keyframes estpulse{0%,100%{opacity:.45}50%{opacity:1}}
 .estbox{border:1px solid var(--border);border-radius:10px;padding:10px 12px;background:var(--surface2);font-size:14px;min-height:42px;display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+
+/* v3.3 刊登詳細化 */
+.lhead{display:flex;gap:12px;align-items:flex-start}
+.lavatar{width:52px;height:52px;flex:none;border-radius:12px;background:var(--surface);border:1px solid var(--border);overflow:hidden;display:flex;align-items:center;justify-content:center}
+.lavatar img{width:100%;height:100%;object-fit:contain}
+.lheadmain{flex:1;min-width:0}
+.lhead .lprice{white-space:nowrap}
+.htagrow{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.htagrow:empty{margin:0}
+.htag{font-size:12px;font-weight:650;border:1px solid var(--border2);border-radius:999px;padding:3px 10px;background:var(--surface);color:var(--muted)}
+details.lddetails{margin:10px 0 0;border-top:1px solid var(--border);padding-top:8px}
+details.lddetails summary{cursor:pointer;font-weight:700;font-size:14px;min-height:36px;display:flex;align-items:center;color:var(--accent2)}
+.lddetail h5{margin:14px 0 6px;font-size:14px}
+.ldgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin-top:8px}
+.ldgrid div{display:flex;flex-direction:column;gap:2px;font-size:13.5px}
+.ldgrid .muted{font-size:12px}
+.bdrow{display:grid;grid-template-columns:86px 1fr auto 44px;gap:10px;align-items:center;font-size:13.5px;padding:3px 0}
+.bdrow b{font-variant-numeric:tabular-nums}
+.bdrow .muted{text-align:right;font-variant-numeric:tabular-nums}
+.bdbar{height:8px;border-radius:999px;background:var(--surface);border:1px solid var(--border);overflow:hidden}
+.bdbar i{display:block;height:100%;background:var(--accent2);border-radius:999px}
+.ldlist{margin:2px 0;padding-left:18px;font-size:13.5px;line-height:1.7}
+.lactions{margin:12px 0 0}
+@media(max-width:640px){.lhead .lprice{font-size:18px}.bdrow{grid-template-columns:74px 1fr auto 40px;gap:8px}.ldgrid{grid-template-columns:1fr 1fr}}
+
+/* v3.3 全站視覺打磨：專業交易平台質感，沉穩配色、層級與留白。
+   無霓虹、無紫粉漸層；淺深色共用同一套節奏。 */
+:root{
+ --bg:#eef1f6;--surface:#ffffff;--surface2:#f6f8fb;--surface3:#e9eef5;
+ --text:#14202e;--muted:#54657a;--faint:#64768c;
+ --border:#dde5ee;--border2:#c3d0de;
+ --accent:#17456e;--accent2:#1f639e;--btn:#17456e;--btn-text:#ffffff;
+ --good:#1e7a52;--warn:#96600c;--bad:#a83a29;
+ --shadow:0 1px 2px rgba(20,32,46,.05),0 8px 24px rgba(20,32,46,.06),0 24px 48px -24px rgba(20,32,46,.12);
+ --radius:18px;--radius-s:12px;
+}
+html[data-theme=dark]{
+ --bg:#080d14;--surface:#101926;--surface2:#0c141f;--surface3:#172435;
+ --text:#e8eff7;--muted:#a3b4c7;--faint:#8498ae;
+ --border:#1e2c3f;--border2:#2e435f;
+ --accent:#9cc7ec;--accent2:#a9cfee;--btn:#8fc0e8;--btn-text:#08131f;
+ --good:#5cb894;--warn:#d9a84e;--bad:#e07a63;
+ --shadow:0 1px 2px rgba(0,0,0,.4),0 12px 32px rgba(0,0,0,.35),0 28px 56px -28px rgba(0,0,0,.6);
+}
+body{font-size:15.5px;line-height:1.65;text-rendering:optimizeLegibility}
+.wrap{max-width:1140px}
+h1,h2,h3,h4{letter-spacing:-.015em}
+.card{border-radius:var(--radius);box-shadow:var(--shadow);padding:28px;margin:20px 0}
+.card h2{font-size:23px;font-weight:800}
+.card h3{font-size:17px;font-weight:750}
+.hero{padding:64px 20px 10px}
+.hero h1{font-weight:860}
+.hero p.sub{font-size:16.5px;line-height:1.75}
+.eyebrow{color:var(--accent2);font-weight:750}
+.searchrow{border-radius:20px;padding:9px;box-shadow:var(--shadow)}
+.searchrow:focus-within{border-color:var(--accent2);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent2) 16%,transparent),var(--shadow)}
+.btn{border-radius:12px;font-weight:720;letter-spacing:.01em;box-shadow:0 1px 2px rgba(20,32,46,.12)}
+.btn:hover{opacity:1;filter:brightness(1.07)}
+.btn.ghost{box-shadow:none;background:var(--surface)}
+.btn.ghost:hover{background:var(--surface3);filter:none}
+.btn.small{min-height:40px}
+.tabs button{font-weight:650}
+.tabs button.on{box-shadow:0 2px 8px rgba(20,32,46,.18)}
+.mainTabs,.searchrow{border-color:var(--border)}
+input[type=text],input[type=number],select,textarea{border-radius:12px;background:var(--surface)}
+input[type=text]:focus,input[type=number]:focus,select:focus,textarea:focus{border-color:var(--accent2);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent2) 15%,transparent);outline:none}
+::placeholder{color:var(--faint)}
+.feature,.idxcard,.listing,.pricecard,.itemcard{border-radius:16px}
+.feature{padding:22px}
+.feature h3{font-size:16.5px;font-weight:750}
+.idxcard{padding:20px}
+.idxcard .ilabel{font-size:12.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--faint)}
+.idxcard .ivalue{font-size:25px;font-weight:850}
+.listing{padding:18px;background:var(--surface);box-shadow:0 1px 3px rgba(20,32,46,.05)}
+.listing h4{font-size:16.5px;font-weight:780}
+.listing .lprice{font-size:22px;font-weight:860;letter-spacing:-.015em}
+.badge{font-weight:680;padding:3px 10px}
+.htag{font-weight:660;background:var(--surface2)}
+.tblwrap{border-radius:16px}
+th{color:var(--muted);background:var(--surface2);font-size:12px;letter-spacing:.05em}
+th,td{padding:11px 13px}
+.pricecard{padding:18px}
+.pricecard b{font-size:22px;font-weight:840}
+.big{font-weight:860}
+.avatar,.lavatar{border-radius:18px}
+.modal .box{border-radius:22px;padding:30px}
+details.guide,details.lddetails{border-radius:14px}
+.invguide{border-color:#b45309;border-width:1.5px}
+.invguide .tag{background:#b45309}
+.invguide .why b,.invguide .after b{color:#b45309}
+html[data-theme=dark] .invguide{border-color:#d97706}
+html[data-theme=dark] .invguide .why b,html[data-theme=dark] .invguide .after b{color:#e8a33d}
+.invbanner{border-color:#b45309;border-width:1.5px}
+.invbanner b{color:#b45309}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}
+.headright select,.authbtn{min-height:40px}
+footer{padding-top:44px}
+.rankrow{padding:11px 2px}
+.sellerbtn{min-height:36px}
+@media(max-width:640px){
+ .card{padding:20px 18px;margin:16px 0}
+ .hero{padding:40px 4px 6px}
+ .headright{width:100%;justify-content:flex-start}
+ .listing .lprice{font-size:19px}
+ .idxcard .ivalue{font-size:22px}
+}
+@media print{
+ :root,html[data-theme=dark]{--bg:#fff;--surface:#fff;--surface2:#fff;--surface3:#f2f2f2;--text:#111;--muted:#444;--faint:#555;--border:#ccc;--border2:#bbb;--accent:#17456e;--accent2:#17456e;--btn:#17456e;--btn-text:#fff;--shadow:none}
+ body{background:#fff;color:#111}
+ #dashboard,#dashListings,#leaderboard,.invguide,.features{display:none!important}
+}

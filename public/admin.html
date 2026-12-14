@@ -5,10 +5,11 @@
 <title>搜尋紀錄後台｜Roblox 帳號一鍵估價</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#173f5f">
+<script>try{var _t=localStorage.getItem('rv_theme')||'system';document.documentElement.dataset.theme=(_t==='dark'||(_t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))?'dark':'light';}catch(e){}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23173f5f'/%3E%3Ctext x='50' y='68' font-size='56' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3ER%3C/text%3E%3C/svg%3E">
 <style>
-:root{--bg:#f4f6f9;--surface:#ffffff;--surface2:#f7f9fc;--surface3:#eef2f7;--text:#17222e;--muted:#647386;--faint:#8a97a8;--border:#e0e7ef;--border2:#ccd7e3;--accent:#1d5c99;--accent2:#2f7fc4;--btn:#1d5c99;--btn-text:#ffffff;--good:#237a55;--bad:#b3402e;--shadow:0 1px 2px rgba(23,34,46,.04),0 12px 32px rgba(23,34,46,.06);--radius:18px}
-html[data-theme=dark]{--bg:#0a0f15;--surface:#111923;--surface2:#0d141e;--surface3:#182434;--text:#e9eff6;--muted:#9fb0c3;--faint:#71859c;--border:#1f2d3f;--border2:#2c405a;--accent:#8fc0e8;--accent2:#a9cfee;--btn:#7fb6e0;--btn-text:#0a1622;--good:#5cb894;--bad:#e07a63;--shadow:0 1px 2px rgba(0,0,0,.3),0 16px 40px rgba(0,0,0,.35)}
+:root{--bg:#eef1f6;--surface:#ffffff;--surface2:#f6f8fb;--surface3:#e9eef5;--text:#14202e;--muted:#54657a;--faint:#64768c;--border:#dde5ee;--border2:#c3d0de;--accent:#17456e;--accent2:#1f639e;--btn:#17456e;--btn-text:#ffffff;--good:#1e7a52;--bad:#a83a29;--shadow:0 1px 2px rgba(20,32,46,.05),0 8px 24px rgba(20,32,46,.06),0 24px 48px -24px rgba(20,32,46,.12);--radius:18px}
+html[data-theme=dark]{--bg:#080d14;--surface:#101926;--surface2:#0c141f;--surface3:#172435;--text:#e8eff7;--muted:#a3b4c7;--faint:#8498ae;--border:#1e2c3f;--border2:#2e435f;--accent:#9cc7ec;--accent2:#a9cfee;--btn:#8fc0e8;--btn-text:#08131f;--good:#5cb894;--bad:#e07a63;--shadow:0 1px 2px rgba(0,0,0,.4),0 12px 32px rgba(0,0,0,.35),0 28px 56px -28px rgba(0,0,0,.6)}
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI","Noto Sans TC","PingFang TC",sans-serif;background:var(--bg);color:var(--text);line-height:1.6;-webkit-font-smoothing:antialiased}
 a{color:var(--accent2);text-decoration:none}a:hover{text-decoration:underline}
@@ -37,11 +38,11 @@ input:focus{border-color:var(--accent2);outline:none}
 .muted{color:var(--muted)}.small{font-size:13px}.err{color:var(--bad);font-weight:650}
 .controls{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.controls>*{flex:1;min-width:150px}.controls .btn{flex:0}
 .tblwrap{max-height:620px;overflow:auto;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
-table{width:100%;border-collapse:collapse;font-size:14px}
+table{width:100%;min-width:760px;border-collapse:collapse;font-size:14px}td{word-break:break-word}
 th,td{padding:10px 12px;border-bottom:1px solid var(--border);text-align:left;vertical-align:middle}
 tbody tr{transition:background .12s}tbody tr:hover{background:var(--surface2)}
 tbody tr:last-child td{border-bottom:0}
-th{color:var(--faint);font-weight:650;font-size:12px;letter-spacing:.06em;position:sticky;top:0;background:var(--surface);z-index:1;box-shadow:0 1px 0 var(--border)}
+th{color:var(--muted);background:var(--surface2);font-weight:650;font-size:12px;letter-spacing:.06em;position:sticky;top:0;background:var(--surface);z-index:1;box-shadow:0 1px 0 var(--border)}
 .num{font-variant-numeric:tabular-nums;text-align:right}
 .badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--surface3);color:var(--muted);white-space:nowrap;margin:2px 2px 2px 0}
 .pager{display:flex;gap:10px;align-items:center;justify-content:center;margin:16px 0 4px;flex-wrap:wrap}
@@ -58,6 +59,7 @@ code{background:var(--surface3);border:1px solid var(--border);border-radius:6px
 <div><a href="/" class="small">回估價網站</a>
 <select id="themeSel" aria-label="主題" style="margin-left:10px"><option value="system">跟隨系統</option><option value="light">淺色</option><option value="dark">深色</option></select></div></header>
 
+<div id="loadingBox" class="card" style="text-align:center;padding:48px 24px"><p class="muted">載入中…</p></div>
 <div id="setupBox" class="card" hidden>
   <h2>尚未設定搜尋紀錄</h2>
   <p id="setupDetail" class="muted"></p>
@@ -163,7 +165,7 @@ async function load(){
   $('#prevBtn').disabled=page<=1;$('#nextBtn').disabled=page>=totalPages;
 }
 async function showDash(){
-  $('#loginBox').hidden=true;$('#setupBox').hidden=true;$('#dash').hidden=false;
+  $('#loginBox').hidden=true;$('#setupBox').hidden=true;$('#loadingBox').hidden=true;$('#dash').hidden=false;
   try{await load();$('#dashErr').textContent='';}
   catch(e){$('#dashErr').textContent=e.message;
     if(e.status===401){sessionStorage.removeItem('rv_admin_pw');pw='';$('#dash').hidden=true;$('#loginBox').hidden=false;$('#loginErr').textContent='密碼錯誤或已失效，請重新登入。';}}
@@ -191,7 +193,7 @@ $('#csvBtn').onclick=async()=>{
     const r=await fetch('/api/admin-records?action=status');
     const s=await r.json();
     if(!s.configured){
-      $('#setupBox').hidden=false;
+      $('#loadingBox').hidden=true;$('#setupBox').hidden=false;
       const missing=[];
       if(!s.supabaseConfigured)missing.push('Supabase 環境變數（SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY）');
       if(!s.adminConfigured)missing.push('ADMIN_PASSWORD');
@@ -199,7 +201,7 @@ $('#csvBtn').onclick=async()=>{
       return;
     }
   }catch{}
-  if(pw)showDash();else $('#loginBox').hidden=false;
+  if(pw)showDash();else{$('#loadingBox').hidden=true;$('#loginBox').hidden=false;}
 })();
 </script>
 </body></html>
