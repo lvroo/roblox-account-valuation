@@ -6,9 +6,89 @@ const CURRENCIES={TWD:{sym:'NT$',per:1},USD:{sym:'US$',per:32},HKD:{sym:'HK$',pe
 let currency=localStorage.getItem('rv_currency')||'TWD';if(!CURRENCIES[currency])currency='TWD';
 let fxNote='固定匯率（US$1≈NT$32、HK$1≈NT$4.1，2026-12-14）';
 function toast(msg,type){let box=document.getElementById('toastBox');if(!box){box=document.createElement('div');box.id='toastBox';box.setAttribute('aria-live','polite');document.body.appendChild(box);}const el=document.createElement('div');el.className='toast'+(type==='err'?' err':'');el.textContent=msg;box.appendChild(el);requestAnimationFrame(()=>el.classList.add('show'));setTimeout(()=>{el.classList.remove('show');setTimeout(()=>el.remove(),250);},3200);}
+/* ---- 站內自訂彈窗（取代瀏覽器原生 prompt/confirm/alert） ---- */
+let uiModalState=null;
+function closeUiModal(value){
+  const s=uiModalState;if(!s)return;uiModalState=null;
+  document.removeEventListener('keydown',s.onKey,true);
+  s.el.classList.remove('open');
+  setTimeout(()=>s.el.remove(),180);
+  document.body.style.overflow=s.prevOverflow||'';
+  if(s.prevFocus&&s.prevFocus.focus)s.prevFocus.focus();
+  s.resolve(value);
+}
+function askModal(opts){
+  opts=opts||{};
+  if(uiModalState)closeUiModal(null);
+  return new Promise(resolve=>{
+    const el=document.createElement('div');
+    el.className='modal uimodal';
+    const hasInput=!!opts.input;
+    const inputHtml=hasInput
+      ?(opts.input==='textarea'
+        ?`<label class="uimodal-field"><span>${esc(opts.inputLabel||'')}</span><textarea class="uimodal-input" rows="${opts.rows||4}" ${opts.maxlength?`maxlength="${opts.maxlength}"`:''} placeholder="${esc(opts.placeholder||'')}" ${opts.readonly?'readonly':''}>${esc(opts.value||'')}</textarea>${opts.maxlength?`<span class="uimodal-count" aria-live="polite"></span>`:''}</label>`
+        :`<label class="uimodal-field"><span>${esc(opts.inputLabel||'')}</span><input class="uimodal-input" type="${opts.input==='password'?'password':'text'}" ${opts.input==='password'?'inputmode="numeric" autocomplete="off"':''} ${opts.maxlength?`maxlength="${opts.maxlength}"`:''} placeholder="${esc(opts.placeholder||'')}" value="${esc(opts.value||'')}" ${opts.readonly?'readonly':''}></label>`)
+      :'';
+    el.innerHTML=`<div class="box uimodal-box" role="dialog" aria-modal="true" aria-labelledby="uimodalTitle">
+      <h2 id="uimodalTitle">${esc(opts.title||'')}</h2>
+      ${opts.desc?`<p class="uimodal-desc">${esc(opts.desc)}</p>`:''}
+      ${inputHtml}
+      <div class="uimodal-actions">
+        <button class="btn ghost" type="button" data-uimodal-cancel>${esc(opts.cancelText||'取消')}</button>
+        <button class="btn${opts.danger?' danger':''}" type="button" data-uimodal-ok>${esc(opts.confirmText||'確定')}</button>
+      </div></div>`;
+    document.body.appendChild(el);
+    const prevOverflow=document.body.style.overflow;
+    document.body.style.overflow='hidden';
+    const input=el.querySelector('.uimodal-input');
+    const count=el.querySelector('.uimodal-count');
+    const syncCount=()=>{if(count&&input)count.textContent=input.value.length+' / '+opts.maxlength;};
+    if(input){input.addEventListener('input',syncCount);syncCount();}
+    const onKey=e=>{
+      if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeUiModal(null);}
+      else if(e.key==='Enter'&&!(opts.input==='textarea'&&!e.ctrlKey&&!e.metaKey)){e.preventDefault();submit();}
+      else if(e.key==='Tab'){
+        const f=[...el.querySelectorAll('button,input,textarea')].filter(x=>!x.disabled);
+        if(!f.length)return;
+        const first=f[0],last=f[f.length-1];
+        if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+        else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+      }
+    };
+    function submit(){
+      if(opts.copyText!=null){closeUiModal(true);return;}
+      closeUiModal(hasInput?input.value:true);
+    }
+    uiModalState={el,resolve,onKey,prevOverflow,prevFocus:document.activeElement};
+    document.addEventListener('keydown',onKey,true);
+    el.addEventListener('mousedown',e=>{if(e.target===el)closeUiModal(null);});
+    el.querySelector('[data-uimodal-cancel]').onclick=()=>closeUiModal(null);
+    el.querySelector('[data-uimodal-ok]').onclick=async()=>{
+      if(opts.copyText!=null&&input){
+        try{await navigator.clipboard.writeText(opts.copyText);toast(opts.copiedText||'已複製');closeUiModal(true);return;}
+        catch{input.focus();input.select();toast(opts.copyHint||'已全選，請按複製','err');return;}
+      }
+      submit();
+    };
+    requestAnimationFrame(()=>{
+      el.classList.add('open');
+      if(input){input.focus();if(opts.readonly||opts.selectAll)input.select();}
+      else el.querySelector('[data-uimodal-ok]').focus();
+    });
+  });
+}
+function confirmModal(title,opts){
+  opts=opts||{};
+  return askModal({title,desc:opts.desc,confirmText:opts.confirmText||'確定',cancelText:opts.cancelText,danger:opts.danger}).then(v=>v===true);
+}
+function copyFallbackModal(title,text,opts){
+  opts=opts||{};
+  return askModal({title,desc:opts.desc,input:'textarea',rows:Math.min(10,Math.max(3,String(text).split('\n').length+1)),value:text,readonly:true,selectAll:true,copyText:text,confirmText:opts.confirmText||'複製',cancelText:opts.cancelText,copiedText:opts.copiedText,copyHint:opts.copyHint});
+}
+window.askModal=askModal;window.confirmModal=confirmModal;window.copyFallbackModal=copyFallbackModal;
 function skeletonHtml(n){return '<div class="skelwrap" aria-label="載入中">'+Array.from({length:n||3},()=>'<div class="skel skelrow"></div>').join('')+'</div>';}
 function errorHtml(msg){return '<div class="emptybox errbox"><b>發生錯誤</b><p>'+esc(msg||'請稍後再試')+'</p><button class="btn ghost small" type="button" data-retry>重試</button></div>';}
-async function copyText(text,silent){try{await navigator.clipboard.writeText(text);if(!silent)toast('已複製');}catch{prompt('請手動複製：',text);}}
+async function copyText(text,silent){try{await navigator.clipboard.writeText(text);if(!silent)toast('已複製');}catch{await copyFallbackModal('請手動複製',text);}}
 const nt=n=>{if(n==null||isNaN(n))return '—';const v=n/CURRENCIES[currency].per;const a=Math.abs(v);const txt=a>0&&a<100?v.toFixed(2):fmt(v);return (v<0?'-':'')+CURRENCIES[currency].sym+txt.replace(/^-/,'');};
 function safeParse(key,fallback){try{const v=JSON.parse(localStorage.getItem(key)||'null');return v==null?fallback:v;}catch{return fallback;}}
 function fmtLocalTime(iso){const d=new Date(iso);if(isNaN(d))return String(iso||'').slice(0,16);return d.toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false}).replace(/\//g,'-');}
@@ -24,6 +104,7 @@ const DISCORD_INVITE_URL='https://discord.gg/6nHcaTSxsa';
 
 // 更新紀錄：新版本往陣列最前面加一筆即可（version / date / tag 可選 / items 條列）。
 const CHANGELOG=[
+ {version:'v4.2',date:'2026-12-14',tag:'交易平台體驗',items:['全站交易體驗重設計：頂部導航（搜尋、通知鈴、幣別語言）、手機底部導航列（首頁／市集／發布／私訊／我的）','市集商品卡網格：大圖封面、售價醒目、實時估價折扣徽章、賣家信譽、熱門關鍵字與篩選列','私訊升級完整聊天介面：對話列表搜尋、訊息泡泡、已讀狀態、快捷訊息、刊登卡片、15 秒輪詢新訊息、手機全屏／桌機雙欄','發布刊登分步引導與即時預覽、賣家主頁封面與信譽統計、通知下拉面板','全面移除瀏覽器原生 prompt／confirm 對話框，改站內自訂彈窗（跟隨主題、手機底部呈現）']},
  {version:'v4.1',date:'2026-12-14',tag:'視覺操作性',items:['全站操作層級重設計：主要操作實心醒目、次要操作描邊、刪除與危險操作紅色標示，選中／停用／焦點狀態更清楚','首頁搜尋與儀表板、估價結果價格卡、市集刊登卡與詳情、刊登表單、行情圖表、個人頁點數與通知、更多工具、討論與私訊、出價拍賣、後台逐區單獨調整版面','主分頁與估價結果分頁捲動時保持可見，長頁面不用滑回頂部找功能；摺疊區加展開方向提示','手機觸控目標加大、表單與按鈕單欄節奏整理、彈窗改底部呈現，淺色與深色模式同步驗證','只改呈現與操作，估價規則與功能邏輯不變']},
  {version:'v4.0.1',date:'2026-12-14',tag:'點數修正',items:['修正每日簽到、每日任務領取與邀請兌換顯示「資料庫尚未設定」：點數與通知的防重複寫入改為先查後寫，簽到與任務可正常領取且不重複發點','錯誤訊息分清楚：只有資料表真的不存在才顯示尚未設定，其他暫時性錯誤改顯示「操作失敗，請稍後再試」']},
  {version:'v4.0',date:'2026-12-14',tag:'完整大更新',items:['結果頁懶載入：分頁首次點開才產生內容，飾品搜尋／篩選／排序／檢視只重繪飾品區不跳頁，補填只更新該分頁與摘要價格，大帳號列表上限明示','估價信心細項與帳號健檢評分（安全／資產／活躍／公開四面向），規則式估價說明與售價建議、相似成交參考（無資料自動隱藏）','搜尋自動完成：即時建議＋本機歷史，支援鍵盤上下／Enter／Esc','更多工具改子分頁：安全・追蹤／遊戲資產／比較・交易／名字・收購／監控・記帳／換算・API，介面不亂並記住上次分頁','新增換帳補差價、多帳號總覽、名字釋出監控、收藏品價格警報、交易利潤記帳、Robux 匯率換算器與 API 文件','資產匯出：明細匯出 Excel（CSV）與 1080 寬長圖 PNG；列印改「匯出 PDF 報告」優化版面','PWA：可安裝到主畫面、離線顯示外殼（API 不快取個人資料）；主題色自訂色票','語言新增簡體中文／日本語選項（主要介面字串翻譯）；無障礙：跳到內容、tablist 與方向鍵、表單標籤','追蹤帳號漲跌達 5% 站內通知；估價完成／分享卡任務點數（登入後）','估價規則不變：官方貴飾品、UGC 低折算、Game Pass 與角色禮包市場價原則維持原樣']},
@@ -356,7 +437,7 @@ function renderHistory(){
     +(myHistory.length?'<div class="controls"><button class="btn ghost small" id="clearHistory" type="button">清除我的搜尋紀錄</button></div>':'');
   const btn=$('#clearHistory');
   if(btn)btn.onclick=async()=>{
-    if(!confirm('確定清除你的全部搜尋紀錄？'))return;
+    if(!await confirmModal('清除搜尋紀錄',{desc:'確定清除你的全部搜尋紀錄？此操作無法復原。',confirmText:'清除',danger:true}))return;
     try{
       const r=await fetch('/api/user-data?action=history',{method:'DELETE'});
       if(!r.ok)throw new Error('HTTP '+r.status);
@@ -683,11 +764,11 @@ function renderSnapshots(){
   const list=snapshots();
   $('#snapList').innerHTML=list.length?table(['時間','帳號','合理市場價','操作'],list.map((s,i)=>`<tr><td>${esc(fmtLocalTime(s.at))}</td><td>${esc(s.username)}</td><td class="num">${nt(s.marketNT)}</td><td><button class="btn ghost small" onclick="delSnap(${i})">刪除</button></td></tr>`)):'<p class="muted" style="text-align:center;padding:28px 0">尚無快照。在估價結果頁按「儲存快照」，之後就能比較漲跌。</p>';
 }
-window.delSnap=i=>{if(!confirm('確定刪除這筆快照？'))return;const l=snapshots();const removed=l.splice(i,1)[0];localStorage.setItem('rv_snapshots',JSON.stringify(l));if(removed){const d=localDeletedSnaps();d.push(snapKey(removed));localStorage.setItem('rv_snapshot_deleted',JSON.stringify(d.slice(-500)));}queueSync('snapshots');renderSnapshots();renderTrend();};
+window.delSnap=async i=>{if(!await confirmModal('刪除快照',{desc:'確定刪除這筆快照？',confirmText:'刪除',danger:true}))return;const l=snapshots();const removed=l.splice(i,1)[0];localStorage.setItem('rv_snapshots',JSON.stringify(l));if(removed){const d=localDeletedSnaps();d.push(snapKey(removed));localStorage.setItem('rv_snapshot_deleted',JSON.stringify(d.slice(-500)));}queueSync('snapshots');renderSnapshots();renderTrend();};
 async function copyReport(v,chk){
   const u=current.profile.user;
   const txt=`Roblox 帳號估價報告\n帳號：${u.name}（${u.displayName}）帳齡 ${v.ageYears.toFixed(1)} 年\n合理市場價：${nt(v.prices['合理市場價'])}\n保守 ${nt(v.prices['保守價'])}／樂觀 ${nt(v.prices['樂觀價'])}／快速成交 ${nt(v.prices['快速成交價'])}／刊登 ${nt(v.prices['刊登參考價'])}\n組成：${Object.entries(v.groups).filter(([,x])=>x>0).map(([k,x])=>k+' '+nt(x*params.rate)).join('、')}\n信心分數 ${chk.score}/100\n估價僅供參考，資料來源 Roblox 公開 API 與 Rolimons。`;
-  try{await navigator.clipboard.writeText(txt);toast('報告已複製');}catch{prompt('複製以下報告',txt);}
+  try{await navigator.clipboard.writeText(txt);toast('報告已複製');}catch{await copyFallbackModal('複製以下報告',txt);}
 }
 
 // single search

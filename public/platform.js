@@ -64,7 +64,7 @@ zh:{
  acq_offer_logic:'建議出價＝合理價 ×0.8–0.9（取 ×0.85），且不超過賣家售價；售價已低於區間時直接以售價為準並提高警覺。',
  acq_risks:'風險提醒',acq_script:'議價話術（一鍵複製）',acq_copy:'複製話術',acq_copied:'已複製',
  acq_no_user:'解析不到 username，改依刊登關鍵字粗估；建議跟賣家要 username 完整估價再出價。',
- discord_copied:'Discord 分享文已複製',copy_fail:'自動複製失敗，請手動複製：',
+ discord_copied:'Discord 分享文已複製',copy_fail:'自動複製失敗，請手動複製：',modal_cancel:'取消',modal_ok:'確定',modal_delete:'刪除',modal_send:'送出',modal_copy:'複製',modal_copied:'已複製',modal_copy_hint:'已全選，請按複製',msg_ph:'輸入想跟賣家說的話…',chat_today:'今天',chat_yesterday:'昨天',chat_you:'你',chat_start:'開始對話',chat_empty:'還沒有訊息，打聲招呼開始吧。',chat_pick:'從左邊選一個對話，或到刊登卡私訊賣家。',chat_search:'搜尋對話',chat_no_result:'找不到符合的對話。',chat_back:'返回對話列表',chat_read:'已讀',chat_sent:'已送出',chat_failed:'送出失敗',chat_retry:'重試',chat_new:'有新訊息',chat_warn:'防詐提醒：不要先匯款給陌生人，確認信箱可換綁與道具欄資產再交易。',chat_q1:'還在嗎？',chat_q2:'可以議價嗎？',chat_q3:'超商繳費可以嗎？',chat_q4:'什麼時候方便交易？',chat_report_desc:'檢舉這位賣家的刊登？站方會審核處理。',chat_report_nolisting:'此對話沒有關聯刊登，無法檢舉。',pin_title2:'交易 PIN',
  ld_detail:'查看詳情',ld_full:'完整估價',ld_copy:'複製刊登文',ld_share:'分享',ld_copied:'刊登文已複製',ld_age:'帳齡',ld_created:'建立於',ld_years:'{y} 年',ld_followers:'追蹤者',ld_friends:'好友',ld_verified:'已驗證徽章',ld_breakdown:'實時估價組成',ld_highlights:'主要資產亮點',ld_top_coll:'Top 收藏品',ld_total_rap:'收藏品總 RAP',ld_coll_count:'收藏品 {types} 種・{qty} 件',ld_notable_gp:'知名 Game Pass',ld_gp_count:'共 {n} 個計價 Game Pass',ld_bundles:'角色禮包',ld_bundle_count:'共 {n} 個禮包',ld_inv_public:'道具欄公開',ld_inv_private2:'道具欄未公開',ld_suggest:'建議售價區間',ld_quick:'快速成交',ld_fair2:'合理刊登',ld_opt:'樂觀',ld_rep_none2:'賣家尚無評價',ld_rep2:'賣家評價 {count} 筆・平均 {avg} 星',ld_prev_names:'曾用名 {n} 個',ld_risk:'風險調整 {pct}%',ld_loading_detail:'帳號資料載入中…',ld_ago_min:'{n} 分鐘前',ld_ago_hr:'{n} 小時前',ld_ago_day:'{n} 天前',ld_just:'剛剛',ld_official_count:'官方飾品 {n} 件',ld_ugc_count:'UGC 飾品 {n} 件',
  mp_count:'共 {n} 筆刊登',mp_wants_count:'共 {n} 筆需求',mp_clear:'清除篩選',mp_retry:'重試',
  mp_empty_t:'目前沒有符合的刊登',mp_empty_p:'換個關鍵字或放寬最高價試試；也可以發布第一筆刊登，讓買家找到你。',
@@ -134,7 +134,7 @@ en:{
  acq_offer_logic:'Suggested offer = fair price ×0.8–0.9 (×0.85 used), capped at the asking price; if asking is already below the range, use asking and be extra careful.',
  acq_risks:'Risk reminders',acq_script:'Negotiation script (one-click copy)',acq_copy:'Copy script',acq_copied:'Copied',
  acq_no_user:'No username parsed; rough estimate from listing keywords. Ask the seller for the username and run a full valuation before offering.',
- discord_copied:'Discord share text copied',copy_fail:'Auto-copy failed; copy manually:',
+ discord_copied:'Discord share text copied',copy_fail:'Auto-copy failed; copy manually:',modal_cancel:'Cancel',modal_ok:'OK',modal_delete:'Delete',modal_send:'Send',modal_copy:'Copy',modal_copied:'Copied',modal_copy_hint:'Selected — press copy',msg_ph:'Type your message to the seller…',chat_today:'Today',chat_yesterday:'Yesterday',chat_you:'You',chat_start:'Start chatting',chat_empty:'No messages yet. Say hello to start.',chat_pick:'Pick a conversation, or message a seller from a listing.',chat_search:'Search conversations',chat_no_result:'No matching conversations.',chat_back:'Back to conversations',chat_read:'Read',chat_sent:'Sent',chat_failed:'Failed',chat_retry:'Retry',chat_new:'New message',chat_warn:'Safety: never pay a stranger first; verify email transfer and inventory before trading.',chat_q1:'Is this still available?',chat_q2:'Is the price negotiable?',chat_q3:'Can I pay at a convenience store?',chat_q4:'When can we trade?',chat_report_desc:'Report this seller listing for review?',chat_report_nolisting:'No listing linked to this chat.',pin_title2:'Trade PIN',
  ld_detail:'Details',ld_full:'Full valuation',ld_copy:'Copy listing',ld_share:'Share',ld_copied:'Listing copied',ld_age:'Account age',ld_created:'Created',ld_years:'{y} years',ld_followers:'Followers',ld_friends:'Friends',ld_verified:'Verified badge',ld_breakdown:'Live estimate breakdown',ld_highlights:'Key assets',ld_top_coll:'Top collectibles',ld_total_rap:'Total collectible RAP',ld_coll_count:'{types} collectible types · {qty} items',ld_notable_gp:'Notable Game Passes',ld_gp_count:'{n} priced Game Passes',ld_bundles:'Bundles',ld_bundle_count:'{n} bundles',ld_inv_public:'Inventory public',ld_inv_private2:'Inventory private',ld_suggest:'Suggested price range',ld_quick:'Quick sale',ld_fair2:'Fair listing',ld_opt:'Optimistic',ld_rep_none2:'No seller ratings yet',ld_rep2:'Seller: {count} ratings · avg {avg} stars',ld_prev_names:'{n} previous names',ld_risk:'Risk adjustment {pct}%',ld_loading_detail:'Loading account data…',ld_ago_min:'{n} min ago',ld_ago_hr:'{n} hr ago',ld_ago_day:'{n} days ago',ld_just:'Just now',ld_official_count:'{n} official accessories',ld_ugc_count:'{n} UGC accessories',
  mp_count:'{n} listings',mp_wants_count:'{n} requests',mp_clear:'Clear filters',mp_retry:'Retry',
  mp_empty_t:'No matching listings',mp_empty_p:'Try another keyword or raise the max price — or post the first listing.',
@@ -293,7 +293,7 @@ async function withPin(fn){
   try{return await fn(null);}
   catch(e){
     if(!e.needPin)throw e;
-    const pin=prompt(t('pin_prompt'));
+    const pin=await askModal({title:t('pin_title2'),desc:t('pin_prompt'),input:'password',maxlength:8,placeholder:'••••',confirmText:t('modal_ok'),cancelText:t('modal_cancel')});
     if(!pin)throw e;
     return fn(pin);
   }
@@ -960,7 +960,9 @@ function listingCard(l){
   const est=l._est||(acc?estStore.get(acc.toLowerCase()):null);
   const avatar=est?.account?.avatar?`<img src="${esc(est.account.avatar)}" alt="" loading="lazy">`:'';
   const shareUrl=location.protocol.startsWith('http')?location.origin+location.pathname+'?listing='+encodeURIComponent(l.id??''):location.href;
+  const disc=est?.ok&&est.estimateTwd>0&&Number(l.price_twd)>0?Math.round((1-Number(l.price_twd)/est.estimateTwd)*100):null;
   return`<div class="listing${isPromoted(l)?' is-promoted':''}${isAuction(l)?' is-auction':''}${isAuction(l)&&l.auction_ends_at&&new Date(l.auction_ends_at)<new Date()?' is-ended':''}" ${l.id!=null?`data-listing-card="${esc(l.id)}" data-acc="${esc(acc)}" data-price="${Number(l.price_twd)||0}"`:''}>
+   <div class="lcover" ${acc&&!avatar?`data-est-avatar-for="${esc(acc)}"`:''}>${avatar}${disc!=null&&disc>=5?`<span class="discbadge">-${disc}%</span>`:''}${isAuction(l)?`<span class="coverbadge">${esc(t('auction'))}</span>`:''}</div>
    <div class="lhead"><span class="lavatar" ${acc&&!avatar?`data-est-avatar-for="${esc(acc)}"`:''}>${avatar}</span>
     <div class="lheadmain"><h4>${esc(l.title||acc||'')}</h4>
     <div class="lmeta">${esc(t('mp_account'))}：${esc(acc||'—')}${est?.account?.displayName&&est.account.displayName!==acc?'（'+esc(est.account.displayName)+'）':''}</div></div>
@@ -1055,7 +1057,7 @@ function renderMarketplace(keepForm){
   const listings=mp.listings||[],wants=mp.wants||[];
   const anyFilter=mp.q||mp.minPrice||mp.maxPrice||mp.type||mp.ageMin||mp.discount||mp.hasHeadless||mp.hasKorblox;
   const listingsPanel=notConfigured?`<div class="card"><p class="muted" style="text-align:center;padding:28px 0">${esc(t('mp_soon'))}</p></div>`:`<div class="card">
-   <div class="controls"><input type="text" id="mpQ" list="mpSuggest" autocomplete="off" placeholder="${esc(t('mp_search_ph'))}" value="${esc(mp.q)}"><datalist id="mpSuggest"></datalist>
+   <div class="hotkeys"><span class="small muted">熱門：</span><button class="btn ghost small" type="button" data-hotkey="Headless">Headless</button><button class="btn ghost small" type="button" data-hotkey="Korblox">Korblox</button><button class="btn ghost small" type="button" data-hotkey="Dark Blade">Dark Blade</button><button class="btn ghost small" type="button" data-hotkey="Fruit Notifier">Fruit Notifier</button><button class="btn ghost small" type="button" data-hotkey="2010">2010</button><button class="btn ghost small" type="button" data-hotkey="OG">OG</button></div><div class="controls filterbar"><input type="text" id="mpQ" list="mpSuggest" autocomplete="off" placeholder="${esc(t('mp_search_ph'))}" value="${esc(mp.q)}"><datalist id="mpSuggest"></datalist>
     <input type="number" id="mpMin" placeholder="${esc(t('f_min_price'))}" value="${esc(mp.minPrice)}">
     <input type="number" id="mpMax" placeholder="${esc(t('mp_max_ph'))}" value="${esc(mp.maxPrice)}">
     <select id="mpSort" aria-label="sort"><option value="new" ${mp.sort==='new'?'selected':''}>${esc(t('mp_sort_new'))}</option>
@@ -1087,7 +1089,7 @@ function renderMarketplace(keepForm){
    ${wants.length?`<div class="listinggrid">${wants.map(wantCard).join('')}</div>`:`<div class="emptybox"><b>${esc(t('mp_want_empty_t'))}</b><p>${esc(t('mp_want_empty_p'))}</p><button class="btn small" type="button" data-subtab-go="mp:post">${esc(t('mp_post_want'))}</button></div>`}</div>`;
   const locked=!!authUser;
   const postPanel=`<div class="grid g2">
-   <div class="card"><h3 style="margin-top:0">${esc(t('mp_post_listing'))}</h3>${loginHintHtml()}
+   <div class="card"><h3 style="margin-top:0">${esc(t('mp_post_listing'))}</h3><ol class="poststeps"><li class="on">選帳號</li><li>定價</li><li>說明</li><li>預覽發布</li></ol>${loginHintHtml()}
     <div class="formgrid">
      <div><label class="f" for="lfAccount">${esc(t('f_account'))} <span class="req">*</span></label>
       <input type="text" id="lfAccount" maxlength="20" value="${esc(authUser?authUser.username:'')}" ${locked?'readonly aria-readonly="true"':''}>
@@ -1147,28 +1149,75 @@ function msgPeerOf(m){
   const from=m.sender_username||m.from_username||'',to=m.recipient_username||m.to_username||'';
   return from.toLowerCase()===me?to:from;
 }
+function chatAvatar(name){return `<span class="chatavatar" aria-hidden="true">${esc(String(name||'?').slice(0,1).toUpperCase())}</span>`;}
+function chatTime(iso){const d=new Date(iso);if(isNaN(d))return'';const today=new Date();const same=d.toDateString()===today.toDateString();return same?d.toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',hour12:false}):relTime(iso);}
+function chatDateLabel(iso){const d=new Date(iso);if(isNaN(d))return'';const today=new Date();const y=new Date(today);y.setDate(today.getDate()-1);if(d.toDateString()===today.toDateString())return t('chat_today');if(d.toDateString()===y.toDateString())return t('chat_yesterday');return d.toLocaleDateString('zh-TW');}
+function convGroups(){
+  const byPeer=new Map();
+  for(const m of v4.messages||[]){const peer=msgPeerOf(m)||'—';if(!byPeer.has(peer))byPeer.set(peer,[]);byPeer.get(peer).push(m);}
+  for(const list of byPeer.values())list.sort((a,b)=>String(a.created_at||'').localeCompare(String(b.created_at||'')));
+  return [...byPeer.entries()].sort((a,b)=>String(b[1][b[1].length-1]?.created_at||'').localeCompare(String(a[1][a[1].length-1]?.created_at||'')));
+}
+function chatListingCard(){
+  const id=v4.msgListingId||(convGroups().find(([p])=>p===v4.msgPeer)?.[1].filter(m=>m.listing_id).pop()?.listing_id);
+  const l=id?findListing(id):null;
+  if(!l)return'';
+  const est=estStore.get(String(l.account_username||'').toLowerCase());
+  return`<button class="chatlisting" type="button" data-chat-listing="${esc(l.id)}">
+    <span class="lavatar" data-est-avatar-for="${esc(l.account_username||'')}">${est?.account?.avatar?`<img src="${esc(est.account.avatar)}" alt="">`:''}</span>
+    <span class="chatlisting-main"><b>${esc(l.title||l.account_username||'')}</b>
+    <span class="small muted">${esc(l.account_username||'')}${est?.ok?'・'+esc(t('mp_estimate'))+' '+nt(est.estimateTwd):''}</span></span>
+    <b class="chatlisting-price">${nt(l.price_twd)}</b></button>`;
+}
 function inboxHtml(){
   if(!authUser)return`<div class="card"><h3 style="margin-top:0">${esc(t('sub_inbox'))}</h3>${loginHintHtml()}</div>`;
   if(v4.configured.messages===false&&v4.configured.offers===false)
     return`<div class="card"><h3 style="margin-top:0">${esc(t('sub_inbox'))}</h3><p class="muted">${esc(t('not_configured'))}</p></div>`;
   if(v4.messages==null&&v4.offers==null)return`<div class="card"><h3 style="margin-top:0">${esc(t('sub_inbox'))}</h3>${skeletonHtml(3)}</div>`;
-  const msgs=v4.messages||[];
-  const byPeer=new Map();
-  for(const m of msgs){const peer=msgPeerOf(m)||'—';if(!byPeer.has(peer))byPeer.set(peer,[]);byPeer.get(peer).push(m);}
-  const peers=[...byPeer.entries()].sort((a,b)=>String(b[1][b[1].length-1]?.created_at||'').localeCompare(String(a[1][a[1].length-1]?.created_at||'')));
-  const convHtml=peers.length?peers.map(([peer,list])=>{
-    const unread=list.filter(isUnreadMsg).length;
-    const open=v4.msgPeer===peer;
-    return`<div class="conv"><button class="convhead" type="button" data-conv="${esc(peer)}" aria-expanded="${open}">
-      <b>${esc(peer)}</b>${unread?`<span class="countbadge">${unread}</span>`:''}
-      <span class="muted small">${esc(relTime(list[list.length-1]?.created_at))}</span></button>
-     ${open?`<div class="convbody">${list.map(m=>{
-        const mine=(m.sender_username||m.from_username||'').toLowerCase()===(authUser.username||'').toLowerCase();
-        return`<div class="msgbubble${mine?' mine':''}"><p>${esc(m.body||'')}</p><span class="small muted">${esc(relTime(m.created_at))}${m.listing_id?'・#'+esc(m.listing_id):''}</span></div>`;}).join('')}
-      <div class="controls"><input type="text" id="msgReply" maxlength="1000" placeholder="${esc(t('msg_reply_ph'))}">
-       <button class="btn small" type="button" data-msg-send="${esc(peer)}">${esc(t('msg_send'))}</button></div></div>`:''}
-    </div>`;}).join('')
-    :`<div class="emptybox"><p>${esc(t('msg_empty'))}</p></div>`;
+  const peers=convGroups();
+  if(v4.msgPeer&&!peers.some(([p])=>p===v4.msgPeer))peers.unshift([v4.msgPeer,[]]);
+  const q=(v4.msgSearch||'').toLowerCase();
+  const shown=peers.filter(([peer,list])=>!q||peer.toLowerCase().includes(q)||list.some(m=>String(m.body||'').toLowerCase().includes(q)));
+  const listHtml=shown.length?shown.map(([peer,list])=>{
+    const last=list[list.length-1],unread=list.filter(isUnreadMsg).length;
+    return`<button class="convrow${v4.msgPeer===peer?' on':''}" type="button" data-conv="${esc(peer)}" aria-current="${v4.msgPeer===peer}">
+      ${chatAvatar(peer)}
+      <span class="convrow-main"><span class="convrow-top"><b>${esc(peer)}</b><span class="small muted">${esc(last?chatTime(last.created_at):'')}</span></span>
+      <span class="convrow-preview">${esc(last?((last.sender_username||'').toLowerCase()===(authUser.username||'').toLowerCase()?t('chat_you')+'：':'')+(last.body||''):t('chat_start'))}</span></span>
+      ${unread?`<span class="countbadge">${unread}</span>`:''}</button>`;
+  }).join(''):`<div class="emptybox"><p>${esc(q?t('chat_no_result'):t('msg_empty'))}</p></div>`;
+  const peer=v4.msgPeer;
+  const list=peer?(peers.find(([p])=>p===peer)?.[1]||[]):[];
+  let lastDate='';
+  const bubbles=list.length?list.map(m=>{
+    const mine=(m.sender_username||m.from_username||'').toLowerCase()===(authUser.username||'').toLowerCase();
+    const dl=chatDateLabel(m.created_at);
+    const sep=dl&&dl!==lastDate?`<div class="chatdate"><span>${esc(dl)}</span></div>`:'';
+    lastDate=dl||lastDate;
+    return sep+`<div class="msgrow${mine?' mine':''}">${mine?'':chatAvatar(peer)}
+      <div class="msgbubble${mine?' mine':''}${m._failed?' failed':''}"><p>${esc(m.body||'')}</p>
+      <span class="msgtime">${esc(chatTime(m.created_at))}${mine?'・'+esc(m._failed?t('chat_failed'):m.is_read||m.read_at?t('chat_read'):t('chat_sent')):''}</span>
+      ${m._failed?`<button class="linkbtn" type="button" data-msg-retry>${esc(t('chat_retry'))}</button>`:''}</div></div>`;
+  }).join(''):`<div class="emptybox chatempty"><p>${esc(t('chat_empty'))}</p></div>`;
+  const quick=[t('chat_q1'),t('chat_q2'),t('chat_q3'),t('chat_q4')];
+  const chatHtml=peer?`
+    <div class="chathead">
+      <button class="btn ghost small chatback" type="button" data-chat-back aria-label="${esc(t('chat_back'))}">‹</button>
+      ${chatAvatar(peer)}
+      <div class="chathead-main"><b>${esc(peer)}</b><span class="small muted" data-rep-for="${esc(peer)}"></span></div>
+      <button class="btn ghost small" type="button" data-chat-report>${esc(t('report'))}</button>
+    </div>
+    ${chatListingCard()}
+    <div class="chatbody" id="chatBody" aria-live="polite">${bubbles}</div>
+    <div class="quickmsgs">${quick.map(x=>`<button class="btn ghost small" type="button" data-quick-msg="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+    <div class="chatcomposer">
+      <label class="sr-only" for="msgReply">${esc(t('msg_reply_ph'))}</label>
+      <textarea id="msgReply" rows="1" maxlength="1000" placeholder="${esc(t('msg_reply_ph'))}">${esc(v4.msgDraft||'')}</textarea>
+      <span class="chatcount" id="msgCount"></span>
+      <button class="btn" type="button" data-msg-send="${esc(peer)}">${esc(t('msg_send'))}</button>
+    </div>
+    <p class="small muted chatwarn">${esc(t('chat_warn'))}</p>`
+    :`<div class="emptybox chatempty"><p>${esc(t('chat_pick'))}</p></div>`;
   const offers=v4.offers||[];
   const me=(authUser.username||'').toLowerCase();
   const received=(v4.offersReceived&&v4.offersReceived.length)||(v4.offersSent&&v4.offersSent.length)
@@ -1180,7 +1229,7 @@ function inboxHtml(){
     const amt=o.amount_twd??o.amount??o.price_twd;
     const who=o.bidder_username||o.buyer_username||o.sender_username||o.seller_username||'';
     return`<div class="offerrow"><div><b>${nt(amt)}</b> <span class="badge">${esc(o.kind||'offer')}</span>
-      <span class="muted small">${esc(t('offer_status'))}：${esc(o.status||'pending')}${who?'・'+esc(who):''}${o.listing_id?'・#'+esc(o.listing_id):''}・${esc(relTime(o.created_at))}</span>
+      <span class="muted small">${esc(t('offer_status'))}：${esc(o.status||'pending')}${who?'・'+esc(who):''}・${esc(relTime(o.created_at))}</span>
       ${o.counter_amount?`<div class="small muted">${esc(t('offer_counter'))}：${nt(o.counter_amount)}</div>`:''}
       ${o.listing?.title?`<div class="small muted">${esc(o.listing.title)}</div>`:''}</div>
      ${canRespond&&(!o.status||o.status==='pending')?`<div class="controls offeracts">
@@ -1189,13 +1238,70 @@ function inboxHtml(){
       <input type="number" min="1" inputmode="numeric" id="counter-${esc(o.id)}" placeholder="${esc(t('offer_counter_ph'))}">
       <button class="btn ghost small" type="button" data-offer-respond="counter" data-offer-id="${esc(o.id)}">${esc(t('offer_counter'))}</button></div>`:''}
     </div>`;};
-  return`<div class="grid g2">
-   <div class="card"><h3 style="margin-top:0">${esc(t('msg_title'))}</h3>${convHtml}</div>
+  return`<div class="card chatcard${peer?' has-peer':''}">
+    <div class="chatlayout">
+      <aside class="chatlist">
+        <h3>${esc(t('msg_title'))}</h3>
+        <input type="search" id="chatSearch" placeholder="${esc(t('chat_search'))}" value="${esc(v4.msgSearch||'')}" aria-label="${esc(t('chat_search'))}">
+        <div class="convlist">${listHtml}</div>
+      </aside>
+      <section class="chatpane">${chatHtml}</section>
+    </div></div>
    <div class="card"><h3 style="margin-top:0">${esc(t('offers_received'))}</h3>
     ${received.length?received.map(o=>offerRow(o,true)).join(''):`<p class="muted">${esc(t('offers_empty'))}</p>`}
     <h3>${esc(t('offers_mine'))}</h3>
-    ${mine.length?mine.map(o=>offerRow(o,false)).join(''):`<p class="muted">${esc(t('offers_empty'))}</p>`}</div>
-  </div>`;
+    ${mine.length?mine.map(o=>offerRow(o,false)).join(''):`<p class="muted">${esc(t('offers_empty'))}</p>`}</div>`;
+}
+function scrollChatBottom(){const b=$('#chatBody');if(b)b.scrollTop=b.scrollHeight;}
+function bindChat(){
+  const root=$('#inboxRoot');if(!root)return;
+  fillEstimates(root);
+  scrollChatBottom();
+  const search=$('#chatSearch');
+  if(search)search.oninput=()=>{v4.msgSearch=search.value;const pos=search.selectionStart;root.innerHTML=inboxHtml();bindChat();const s2=$('#chatSearch');if(s2){s2.focus();s2.setSelectionRange(pos,pos);}};
+  const ta=$('#msgReply'),count=$('#msgCount');
+  const sync=()=>{if(!ta)return;v4.msgDraft=ta.value;ta.style.height='auto';ta.style.height=Math.min(140,ta.scrollHeight)+'px';if(count)count.textContent=ta.value.length+' / 1000';};
+  if(ta){ta.oninput=sync;sync();
+    ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();root.querySelector('[data-msg-send]')?.click();}};}
+}
+async function markChatRead(){
+  if(!v4.msgPeer)return;
+  const ids=(v4.messages||[]).filter(m=>msgPeerOf(m)===v4.msgPeer&&isUnreadMsg(m)).map(m=>m.id).filter(Boolean);
+  if(!ids.length)return;
+  try{await userApi('messages-read',{ids});
+    (v4.messages||[]).forEach(m=>{if(ids.includes(m.id))m.is_read=true;});
+    syncNotifBadge();
+  }catch{}
+}
+let chatPollTimer=null;
+function startChatPoll(){
+  if(chatPollTimer)return;
+  chatPollTimer=setInterval(async()=>{
+    if(document.hidden||!authUser||v4.mpSub!=='inbox'||$('#tab-marketplace')?.hidden)return;
+    const before=(v4.messages||[]).length;
+    const body=$('#chatBody');
+    const nearBottom=!body||body.scrollHeight-body.scrollTop-body.clientHeight<120;
+    try{
+      const j=await userApi('messages');
+      const msgs=arrOf(j,['messages','items']);
+      if(JSON.stringify(msgs.map(m=>m.id))===JSON.stringify((v4.messages||[]).map(m=>m.id)))return;
+      v4.messages=msgs;
+      const root=$('#inboxRoot');if(root){root.innerHTML=inboxHtml();bindChat();if(!nearBottom&&body){const b2=$('#chatBody');if(b2)b2.scrollTop=body.scrollTop;}}
+      await markChatRead();syncNotifBadge();
+      if(msgs.length>before&&!nearBottom)toast(t('chat_new'));
+    }catch{}
+  },15000);
+}
+async function openChat(peer,listingId){
+  if(needLogin())return;
+  v4.msgPeer=peer;if(listingId)v4.msgListingId=listingId;
+  v4.msgDraft='';
+  gotoTab('marketplace');switchSubTab('mp','inbox');
+  mp.inboxLoaded=false;await loadInbox(true);
+  await markChatRead();
+  const root=$('#inboxRoot');if(root){root.innerHTML=inboxHtml();bindChat();}
+  startChatPoll();
+  $('#msgReply')?.focus();
 }
 async function loadInbox(force){
   if(!authUser)return;
@@ -1208,8 +1314,8 @@ async function loadInbox(force){
     v4.offersSent=o.status==='fulfilled'?arrOf(o.value,['sent']):[];
   }catch{v4.messages=v4.messages||[];v4.offers=v4.offers||[];}
   mp.inboxLoaded=true;
-  const r=$('#inboxRoot');if(r)r.innerHTML=inboxHtml();
-  syncNotifBadge();
+  const r=$('#inboxRoot');if(r){r.innerHTML=inboxHtml();bindChat();}
+  startChatPoll();syncNotifBadge();
 }
 /* ---- v4 discussion ---- */
 const DISC_CATS=['general','trade','help','showcase'];
@@ -1492,8 +1598,8 @@ async function showSeller(username){
   const reviews=(j.ratings?.recent||[]).length?j.ratings.recent:(rj.recent||[]);
   const stats=j.seller||j.stats||{};
   const following=v4.follows.has(username.toLowerCase());
-  mp.sellerPanel=`<div class="listing sellerpage" style="margin:12px 0">
-   <div class="lhead"><span class="lavatar">${j.user?.avatar||j.avatar?`<img src="${esc(j.user?.avatar||j.avatar)}" alt="">`:''}</span>
+  mp.sellerPanel=`<div class="listing sellerpage" style="margin:12px 0"><div class="sellercover"></div>
+   <div class="lhead sellerhead"><span class="lavatar">${j.user?.avatar||j.avatar?`<img src="${esc(j.user?.avatar||j.avatar)}" alt="">`:''}</span>
     <div class="lheadmain"><h4>${esc(t('seller_page'))}：${esc(username)}</h4>
     <div class="sellerbadges" data-seller-info-for="${esc(username)}">${sellerBadgesHtml(info)}</div></div></div>
    ${j.configured===false&&rj.configured===false?`<p class="muted">${esc(t('not_configured'))}</p>`:''}
@@ -1740,7 +1846,7 @@ function renderProfile(){
 function bindProfile(){
   const on=(id,fn)=>{const e=$(id);if(e)e.onclick=fn;};
   const del=async(action,id)=>{
-    if(!confirm(t('prof_del_confirm')))return;
+    if(!await confirmModal(t('prof_delete'),{desc:t('prof_del_confirm'),confirmText:t('modal_delete'),cancelText:t('modal_cancel'),danger:true}))return;
     try{
       await withPin(async pin=>{
         const res=await fetchJson(`/api/user-data?action=${action}&id=${encodeURIComponent(id)}${pin?'&pin='+encodeURIComponent(pin):''}`,{method:'DELETE'});
@@ -1766,7 +1872,7 @@ function bindProfile(){
   $$('#profileRoot [data-batch]').forEach(b=>b.onclick=async()=>{
     const ids=$$('#profileRoot [data-batch-id]').filter(c=>c.checked).map(c=>c.dataset.batchId);
     if(!ids.length){toast(t('mp_required'),'err');return;}
-    if(b.dataset.batch==='delete'&&!confirm(t('prof_del_confirm')))return;
+    if(b.dataset.batch==='delete'&&!await confirmModal(t('prof_delete'),{desc:t('prof_del_confirm'),confirmText:t('modal_delete'),cancelText:t('modal_cancel'),danger:true}))return;
     b.disabled=true;
     let ok=0;
     for(const id of ids){
@@ -1999,7 +2105,7 @@ async function acquireEval(){
    <div class="controls"><button class="btn small" id="acqCopy" type="button">${esc(t('acq_copy'))}</button></div>`;
   $('#acqCopy').onclick=async()=>{
     try{await navigator.clipboard.writeText(script);$('#acqCopy').textContent=t('acq_copied');}
-    catch{prompt(t('copy_fail'),script);}
+    catch{await copyFallbackModal(t('copy_fail'),script,{confirmText:t('modal_copy'),cancelText:t('modal_cancel'),copiedText:t('modal_copied'),copyHint:t('modal_copy_hint')});}
   };
 }
 /* ---- Discord share text ---- */
@@ -2019,7 +2125,7 @@ async function discordShare(btn){
   try{
     await navigator.clipboard.writeText(text);
     toast(t('discord_copied'));if(btn){const old=btn.textContent;btn.textContent=t('discord_copied');setTimeout(()=>{btn.textContent=old;},2000);}
-  }catch{prompt(t('copy_fail'),text);}
+  }catch{await copyFallbackModal(t('copy_fail'),text,{confirmText:t('modal_copy'),cancelText:t('modal_cancel'),copiedText:t('modal_copied'),copyHint:t('modal_copy_hint')});}
 }
 /* ---- v4 global actions ---- */
 async function loadSimilarAndOffers(detailEl){
@@ -2091,14 +2197,7 @@ document.addEventListener('click',async e=>{
   const msgBtn=e.target.closest('[data-msg-seller]');
   if(msgBtn){
     if(needLogin())return;
-    const seller=msgBtn.dataset.msgSeller;
-    const body=prompt(t('msg_seller')+'：'+seller);
-    if(!body||!body.trim())return;
-    try{
-      await userApi('message',{recipient_username:seller,body:body.trim(),listing_id:msgBtn.dataset.msgListing||null});
-      toast(t('msg_ok'));mp.inboxLoaded=false;v4.msgPeer=seller;
-      gotoTab('marketplace');switchSubTab('mp','inbox');
-    }catch(err){toast(err.message,'err');}
+    await openChat(msgBtn.dataset.msgSeller,msgBtn.dataset.msgListing||null);
     return;
   }
   const fol=e.target.closest('[data-follow]');
@@ -2143,23 +2242,42 @@ document.addEventListener('click',async e=>{
     return;
   }
   const conv=e.target.closest('[data-conv]');
-  if(conv){v4.msgPeer=v4.msgPeer===conv.dataset.conv?null:conv.dataset.conv;
-    const r=$('#inboxRoot');if(r)r.innerHTML=inboxHtml();
-    if(v4.msgPeer){
-      const ids=(v4.messages||[]).filter(m=>msgPeerOf(m)===v4.msgPeer&&isUnreadMsg(m)).map(m=>m.id).filter(Boolean);
-      if(ids.length)userApi('messages-read',{ids}).then(()=>{
-        (v4.messages||[]).forEach(m=>{if(ids.includes(m.id))m.is_read=true;});
-        syncNotifBadge();const r2=$('#inboxRoot');if(r2)r2.innerHTML=inboxHtml();
-      }).catch(()=>{});
-    }
+  if(conv){v4.msgPeer=conv.dataset.conv;v4.msgDraft='';
+    const r=$('#inboxRoot');if(r){r.innerHTML=inboxHtml();bindChat();}
+    await markChatRead();
+    const r2=$('#inboxRoot');if(r2){r2.innerHTML=inboxHtml();bindChat();}
     return;}
+  if(e.target.closest('[data-chat-back]')){v4.msgPeer=null;const r=$('#inboxRoot');if(r){r.innerHTML=inboxHtml();bindChat();}return;}
+  const quick=e.target.closest('[data-quick-msg]');
+  if(quick){const ta=$('#msgReply');if(ta){ta.value=quick.dataset.quickMsg;ta.dispatchEvent(new Event('input'));ta.focus();}return;}
+  const chatListing=e.target.closest('[data-chat-listing]');
+  if(chatListing){v4.highlightListing=chatListing.dataset.chatListing;switchSubTab('mp','listings');return;}
+  if(e.target.closest('[data-chat-report]')){
+    const lid=v4.msgListingId||(v4.messages||[]).filter(m=>msgPeerOf(m)===v4.msgPeer&&m.listing_id).pop()?.listing_id;
+    if(!lid){toast(t('chat_report_nolisting'),'err');return;}
+    if(await confirmModal(t('report'),{desc:t('chat_report_desc'),confirmText:t('report'),cancelText:t('modal_cancel'),danger:true})){
+      try{await userApi('report',{listing_id:lid,reason:'other',detail:'chat:'+v4.msgPeer});toast(t('report_ok'));}
+      catch(err){toast(err.message,'err');}
+    }
+    return;
+  }
+  if(e.target.closest('[data-msg-retry]')){
+    const failed=(v4.messages||[]).find(m=>m._failed);
+    if(failed){v4.messages=v4.messages.filter(m=>m!==failed);v4.msgDraft=failed.body;
+      const r=$('#inboxRoot');if(r){r.innerHTML=inboxHtml();bindChat();}
+      $('#inboxRoot [data-msg-send]')?.click();}
+    return;
+  }
   const send=e.target.closest('[data-msg-send]');
   if(send){
     const body=$('#msgReply')?.value.trim();if(!body)return;
     send.disabled=true;
-    try{await userApi('message',{recipient_username:send.dataset.msgSend,body});
+    const temp={id:'tmp-'+Date.now(),sender_username:authUser.username,recipient_username:send.dataset.msgSend,body,listing_id:v4.msgListingId||null,created_at:new Date().toISOString(),is_read:false};
+    v4.messages=[...(v4.messages||[]),temp];v4.msgDraft='';
+    const r=$('#inboxRoot');if(r){r.innerHTML=inboxHtml();bindChat();}
+    try{await userApi('message',{recipient_username:send.dataset.msgSend,body,listing_id:v4.msgListingId||null});
       mp.inboxLoaded=false;await loadInbox(true);}
-    catch(err){toast(err.message,'err');send.disabled=false;}
+    catch(err){temp._failed=true;const r2=$('#inboxRoot');if(r2){r2.innerHTML=inboxHtml();bindChat();}toast(err.message,'err');}
     return;
   }
   const discCat=e.target.closest('[data-disc-cat]');
@@ -2343,6 +2461,61 @@ window.Platform={
   t,applyI18n,notify:platformNotify,
   openListing(id){listingParamHandled=false;const u=new URL(location.href);u.searchParams.set('listing',id);history.replaceState(null,'',u);maybeOpenListingParam();},
 };
+
+/* ---- v4.2 header / bottom nav / notifications dropdown ---- */
+function syncBottomNav(){
+  const cur=$$('#mainTabs button').find(b=>b.classList.contains('on'))?.dataset.tab||'single';
+  $$('.bottomnav [data-bottom]').forEach(b=>{
+    const map={single:'single',marketplace:'marketplace',post:'marketplace',inbox:'marketplace',profile:'profile'};
+    b.classList.toggle('on',map[b.dataset.bottom]===cur&&!(b.dataset.bottom==='marketplace'&&(v4.mpSub==='post'||v4.mpSub==='inbox')));
+  });
+}
+document.addEventListener('click',e=>{
+  const bn=e.target.closest('[data-bottom]');
+  if(bn){
+    const k=bn.dataset.bottom;
+    if(k==='post'){gotoTab('marketplace');switchSubTab('mp','post');}
+    else if(k==='inbox'){gotoTab('marketplace');switchSubTab('mp','inbox');}
+    else gotoTab(k);
+    syncBottomNav();window.scrollTo({top:0,behavior:'smooth'});
+    return;
+  }
+  const hk=e.target.closest('[data-hotkey]');
+  if(hk){mp.q=hk.dataset.hotkey;loadMarketplace(true);return;}
+  if(!e.target.closest('.bellwrap')){const d=$('#notifDrop');if(d)d.hidden=true;$('#bellBtn')?.setAttribute('aria-expanded','false');}
+});
+$('#mainTabs')?.addEventListener('click',()=>setTimeout(syncBottomNav,0));
+const headForm=$('#headSearchForm');
+if(headForm)headForm.onsubmit=e=>{
+  e.preventDefault();
+  const q=$('#headSearch').value.trim();if(!q)return;
+  if(/^[A-Za-z0-9_]{3,20}$/.test(q)&&!mp.loaded){gotoTab('single');const u=$('#username');if(u){u.value=q;$('#searchForm')?.requestSubmit();}}
+  else{mp.q=q;gotoTab('marketplace');switchSubTab('mp','listings');loadMarketplace(true);}
+};
+const bell=$('#bellBtn');
+if(bell)bell.onclick=async()=>{
+  const drop=$('#notifDrop');if(!drop)return;
+  const open=drop.hidden;
+  drop.hidden=!open;bell.setAttribute('aria-expanded',String(open));
+  if(!open)return;
+  drop.innerHTML=skeletonHtml(2);
+  await loadNotifications();
+  const cloud=(v4.notifications||[]).map(n=>({...n,_cloud:true}));
+  const all=[...cloud,...localNotifs()].sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')));
+  drop.innerHTML=`<div class="notifdrop-head"><b>${esc(t('notif_title'))}</b><button class="linkbtn" type="button" id="notifDropAll">${esc(t('notif_read_all'))}</button></div>`+
+    (all.length?all.slice(0,12).map(n=>{const read=n.read_at||n.is_read||n.read;
+      return`<div class="notif${read?'':' unread'}"><b>${esc(n.title||'')}</b><p>${esc(n.body||'')}</p><span class="small muted">${esc(relTime(n.created_at))}</span></div>`;}).join('')
+    :`<p class="muted" style="padding:14px">${esc(t('notif_empty'))}</p>`);
+  const allBtn=$('#notifDropAll');
+  if(allBtn)allBtn.onclick=async()=>{
+    localNotifs().forEach(n=>n.read=true);saveLocalNotifs();
+    try{await userApi('notifications-read',{});}catch{}
+    (v4.notifications||[]).forEach(n=>n.is_read=true);
+    syncNotifBadge();drop.hidden=true;
+    if(!$('#tab-profile').hidden)renderProfile();
+  };
+};
+syncBottomNav();
 applyI18n();
 initToolUx();
 loadDashboard();
